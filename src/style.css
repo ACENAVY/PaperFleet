@@ -239,7 +239,8 @@ h2 { font-size: 24px; gap: 9px; line-height: 1.45; font-weight: 750; color: var(
   padding: 23px 24px 17px; box-shadow: var(--elevation); color: var(--ink);
 }
 .review-tile:hover { transform: translateY(-3px); border-color: #a9c9eb; box-shadow: 0 9px 25px #16355c0d; }
-.tile-top { width: 100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:5px;flex-wrap:wrap; }
+.tile-top {width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.tile-meta {display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
 .tile-count {display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;}
 .badge {
   width: fit-content; align-self: flex-start; flex: none; gap: 5px; font-size: 13px; line-height: 1.45;
@@ -250,6 +251,12 @@ h2 { font-size: 24px; gap: 9px; line-height: 1.45; font-weight: 750; color: var(
 .crew.explain { background-position: right top; }
 .crew.pending { background-position: left bottom; }
 .crew.problem, .crew.finding { background-position: right bottom; }
+.review-tile .crew {width:80px;height:80px;margin:-13px -6px -6px 0;}
+@media (max-width:1100px) {.review-tile .crew {width:73px;height:73px;margin:-8px -4px -4px 0;}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .review-tile .crew {transition:transform .2s ease-out}
+  .review-tile:hover .crew {transform:rotate(5deg)}
+}
 .review-tile h3 { font-size: 19px; line-height: 1.5; min-height: 3em; font-weight: 700; text-wrap: pretty; overflow-wrap: anywhere; }
 .paper-title { color: var(--copy); font-size: 13px; gap: 6px; margin-top: 10px; max-width: 100%; line-height: 1.55; align-items:flex-start; }
 .paper-title svg { flex:none; margin-top:2px; color:var(--muted); }

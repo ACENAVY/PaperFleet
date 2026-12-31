@@ -35,7 +35,13 @@ const titles = {
 function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
   const votes=participation(card)
   return <button className={'review-tile ' + styles[card.verdict].name} onClick={onSelect}>
-    <div className="tile-top"><Badge value={card.verdict} active={votes.count>0}/><span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span></div>
+    <div className="tile-top">
+      <div className="tile-meta">
+        <Badge value={card.verdict} active={votes.count>0}/>
+        <span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span>
+      </div>
+      {crew(card.verdict)}
+    </div>
     <h3>{card.headline}</h3>
     <div className="paper-title"><FileText size={15} /><span>{card.paper}</span></div>
     <p>{card.summary}</p>
