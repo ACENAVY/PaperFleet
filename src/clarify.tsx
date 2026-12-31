@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Handoff } from './handoff'
-import { ArrowRight, BookOpen, ChevronDown, Copy, FilePenLine, Link2, Search, UsersRound } from 'lucide-react'
-import { caseLink, index, repoUrl, type Card } from './reviews'
-import { discussionFor, forIssue, opinions, panelStatus, progressText, roundFor, rounds, splitOpinions, type Opinion, type RecordEntry } from './cases'
+import { ArrowRight, BookOpen, ChevronDown, Copy, FilePenLine, Link2, Search, MessageSquareText } from 'lucide-react'
+import { intakePrompt } from './intake'
+import { requests } from './requests'
+import { merged } from './merged'
+import { originals, caseLink, index, repoUrl, type Card } from './reviews'
+import { discussionFor, forIssue, opinions, progressText, roundFor, rounds, splitOpinions, type Opinion, type RecordEntry } from './cases'
 import { participation } from './participation'
 import { Discussion } from './features'
-import { Badge, crew, Out, styles, type Feedback } from './ui'
+import { Badge, Out, styles, type Feedback } from './ui'
 
 type Go = (record: RecordEntry) => void
 export const address = (id: string) => location.origin + location.pathname + '#case/' + id
@@ -25,66 +28,89 @@ export function Distribution({ votes }: { votes: Opinion[] }) {
   </div>
 }
 
-function Demo() {
-  const [updated, setUpdated] = useState(false)
-  const panel: Opinion[] = ['合理解释', '合理解释', updated ? '合理解释' : '证据不足']
-  const votes: Opinion[] = ['合理解释','合理解释','合理解释','合理解释','合理解释','合理解释','原文支持','原文支持','质疑成立','证据不足']
-  return <div className="pilot">
-    <div className="small-meta">虚构示例 · 以下人数、意见和材料仅供演示</div>
-    <h4>同一个模型，为什么有 84 分和 87 分？</h4>
-    <p>社区 · {votes.length} 人提交有效意见，引用 2 组材料</p>
-    <Distribution votes={votes} />
-    <p className="hint">百分比只描述参与者的意见。多人引用同一材料时，证据可能重复。</p>
-    <div className="switch-row">
-      <button aria-pressed={!updated} onClick={() => setUpdated(false)}>补证前</button>
-      <button aria-pressed={updated} onClick={() => setUpdated(true)}>作者补证后</button>
-    </div>
-    <div aria-live="polite">
-      <h4>{panelStatus(panel, 2)} · 3 位受邀专家 / 2 家机构</h4>
-      <p>{updated ? '公开评测记录显示，84 是验证集成绩，87 是测试集成绩。三位专家分别核实后都认为差异有合理解释。维护者核对依据后，可以将这条质疑标为已澄清。' :
-        '两位专家认为可能用了不同数据集，一位认为缺少评测记录。此时保留分歧，等待可核对的材料。'}</p>
-    </div>
-  </div>
-}
+const replies=rounds.flatMap(round=>{
+  const events=round.events.filter(e=>['作者回应','作者说明','撤回','更正'].includes(e.kind))
+  if (!events.length) return []
+  const root=forIssue(round.record.id).find(c=>c.version===round.version)
+  return [{round,events,root}]
+}).sort((a,b)=>b.events[0].date.localeCompare(a.events[0].date))
 
-export function Clarifications({ start, show, feedback }: { start: () => void; show: Go; feedback: Feedback }) {
-  const done = rounds.filter(r => r.status === '已澄清')
-  const updates = rounds.flatMap(r=>r.events.filter(e=>e.kind==='更正').map(event=>({event,record:r.record})))
-    .sort((a,b)=>b.event.date.localeCompare(a.event.date))
-  const example = index.records.find(r => r.id === 'PIR-2026-000175')
-  return <div className="reading">
-    <div className="agent-intro">{crew('原文支持')}<div>
-      <h3>让澄清和质疑一样容易被找到</h3>
-      <p>论文受到质疑？找到对应条目，查看复算、补充原文或作者回应。每条质疑有独立链接，后续更正保留在同一页。</p>
-    </div></div>
-    <div className="actions">
-      <button className="button primary" onClick={start}><Search size={17} />查找我的论文</button>
-      {example && <button className="button" onClick={() => show(example)}>查看版本对照示例 <ArrowRight size={16}/></button>}
+const tabs=['全部','作者说明','版本变动','社区补证'] as const
+type Tab=typeof tabs[number]
+
+export function Clarifications({show,card,supported,feedback}: {
+  show:Go;card:(c:Card)=>void;supported:()=>void;feedback:Feedback
+}) {
+  const [text,search]=useState('')
+  const [tab,select]=useState<Tab>('全部')
+  const match=(...terms:(string|undefined)[])=>terms.some(t=>t?.toLowerCase().includes(text.trim().toLowerCase()))
+  const visible=replies.filter(({round,root,events})=>{
+    const r=round.record
+    return match(r.title,r.id,r.keywords,r.url,r.doi,r.claim,root?.headline,...events.map(e=>e.text)) &&
+      (tab==='全部' || tab==='作者说明' && events.some(e=>e.kind.startsWith('作者')) ||
+        tab==='版本变动' && events.some(e=>e.kind==='更正'||e.kind==='撤回'))
+  })
+  const incoming=requests.filter(r=>['申请澄清','补充证据'].includes(r.kind) && match(r.paper,r.paperUrl,r.claim,r.note,r.topicId) &&
+    (tab==='全部'||tab==='社区补证')).reverse()
+  const submit=(context:object)=>feedback.copy(intakePrompt('补充证据',context),'已复制回应指令，把它和公开材料交给 Agent')
+  return <section className="reading responses">
+    <div className="account-hero">
+      <div>
+        <h1>作者回应与更正</h1>
+        <p>查看作者怎么解释、论文改了什么，以及哪些问题还在复核。</p>
+        <div className="actions">
+          <button className="button primary" onClick={()=>submit({论文题名:text.trim()||'由随附题名、截图或链接识别'})}><Copy size={17}/>提交回应 · 复制指令</button>
+          <button className="text-button" onClick={supported}>去论文澄清馆 <ArrowRight/></button>
+        </div>
+      </div>
+      <img src="./art/shore.svg" alt="" width="840" height="240"/>
     </div>
-    <details className="request-box">
-      <summary><FilePenLine /> 申请澄清或新增复核 <ChevronDown /></summary>
-      <Reply />
-    </details>
-    {!!updates.length && <>
-      <h3>可核对的版本更正</h3>
-      <p className="hint">旧截图可能来自不同版本。以下记录展示原文改动，单独标注会审进度。</p>
-      {updates.map(({record,event})=><button className="case-ref" key={record.id+event.url} onClick={()=>show(record)}>
-        {event.text} <ArrowRight size={15}/><small>{event.date} · {record.id}</small>
-      </button>)}
-    </>}
-    <h3>已澄清的质疑</h3>
-    {done.length ? done.map(({record, decision}) => <button key={record.id} className="case-ref" onClick={() => show(record)}>{record.title}<small>{decision?.text}</small></button>) :
-      <p className="hint">目前还没有通过会审的澄清。AI 示例和本机草稿均不计入。</p>}
-    <h3>一条质疑如何得到澄清？</h3>
-    <ol>
-      <li>任何人都可以核对原文、复算并提交卡片。维护者按同一问题和同一版本分组，核验身份、来源和利益关系。每人只保留一份当前意见。</li>
-      <li>受邀专家通过 GitHub 关联 ORCID，维护者再核对机构主页和相关研究。邀请覆盖至少两家机构，有利益冲突的人员回避。</li>
-      <li>试行标准为至少三位受邀专家独立复核，全部意见一致后由维护者公开依据。只有原文支持或有据可查的合理解释才能标为已澄清。分歧继续保留，出现新证据可以重审。</li>
-    </ol>
-    <details className="request-box"><summary><UsersRound /> 看一次多人复核演示 <ChevronDown /></summary><Demo /></details>
-    <p className="hint">同一论文可以有多条不同结论。意见占比按参与者人数计算。学术不端依有权机构的正式决定登记。</p>
-    {feedback.feedback}
-  </div>
+    <div className="account-filters reply-filters">
+      <div className="filters">{tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>select(t)}>{t}</button>)}</div>
+      <div className="query-line"><Search size={18}/><input type="search" aria-label="搜索作者回应" placeholder="搜论文、作者、DOI 或编号" value={text} onChange={e=>search(e.target.value)}/></div>
+    </div>
+    {!visible.length&&!incoming.length && <div className="empty-board">
+      <strong>暂时没有匹配的回应</strong>
+      <button className="text-button" onClick={()=>submit({论文题名:text.trim()})}>复制指令，交给 Agent 查找 <ArrowRight/></button>
+    </div>}
+    {visible.map(({round,root,events})=>{
+      const {record:r}=round
+      const status=round.decision||round.stale?round.status:root&&participation(root).count?'复核中':'待独立复核'
+      return <article key={r.id} className="response">
+        <div className="detail-status"><span className="progress-label">{status}</span> {r.id} · {r.category}</div>
+        <h2>{r.title}</h2>
+        <div className="response-content">
+          <section>
+            <h4><MessageSquareText size={17}/>原始质疑</h4>
+            <p>{r.claim}</p>
+            <div className="actions"><Out href={caseLink(r.id)}>查看原帖</Out><Out href={r.url}>论文原文</Out></div>
+            {!r.sourceUrl && <div className="small-meta">Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></div>}
+          </section>
+          <section>{events.map(e=><div key={e.date+e.url} className="timeline">
+            <h4>{e.kind==='更正'?'版本更新':e.kind} <Out href={e.url}>{e.date} · 查看出处</Out></h4>
+            <p>{e.text}</p>
+          </div>)}</section>
+        </div>
+        <div className="actions response-actions">
+          {root && <button className="text-button" onClick={()=>card(root)}>查看复核卡 <ArrowRight/></button>}
+          <button className="text-button" onClick={()=>show(r)}>完整时间线 <ArrowRight/></button>
+          <button className="text-button" onClick={()=>submit({topicId:r.id,cardId:root?.id,paper:root?.paper||r.title,paperUrl:r.url,claim:r.claim,source:caseLink(r.id)})}><Copy/>补充回应</button>
+        </div>
+      </article>
+    })}
+    {incoming.map(r=>{
+      const root=originals.find(c=>c.id===(r.cardId||r.id))
+      const pr=merged.find(row=>row.cardId===r.id)?.pr
+      return <article className="response" key={r.id}>
+        <div className="detail-status">社区补证 · {r.kind}</div>
+        <h2>{r.paper}</h2><p>{r.claim}</p><p>{r.note}</p>
+        <div className="actions"><Out href={r.evidence}>补充依据</Out>
+          {pr&&<Out href={repoUrl+'/pull/'+pr}>PR #{pr}</Out>}
+          {root&&<button className="text-button" onClick={()=>card(root)}>查看复核卡 <ArrowRight/></button>}</div>
+      </article>
+    })}
+    <p className="hint">提交回应时，把指令和论文题名或截图交给 Agent。它会核对公开来源，等你确认后提 PR。读者提交的材料收在“社区补证”。</p>
+  </section>
 }
 
 export function Progress({ record, review, card, feedback }: {

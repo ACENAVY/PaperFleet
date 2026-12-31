@@ -9,7 +9,7 @@
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#statements">说法核查</a>
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#supported">论文澄清馆</a>
   &nbsp; · &nbsp; <a href="#用自己的-agent-复核">复制 Prompt</a>
-  &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#clarify">澄清与回应</a>
+  &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#clarify">作者回应与更正</a>
   &nbsp; · &nbsp; <a href="docs/review-process.md">复核与更正机制</a>
 </p>
 

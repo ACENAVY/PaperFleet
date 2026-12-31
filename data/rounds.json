@@ -39,6 +39,12 @@
       "entries": [],
       "events": [
         {
+          "date": "2022-07-23",
+          "kind": "作者说明",
+          "text": "作者在 2022 年说明了预期的数据划分。前 500 条用于测试，接下来 1,000 条用于验证，训练从索引 1,500 开始。",
+          "url": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1193203192"
+        },
+        {
           "date": "2026-12-31",
           "kind": "补充材料",
           "text": "社区提交了修正训练集起点与原始键匹配的 PR。该方案可以用公开数据得到论文记载的训练样本总数。",
@@ -60,7 +66,7 @@
           "url": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities#case-pIJ0FMoWhq"
         },
         {
-          "kind": "更正",
+          "kind": "撤回",
           "date": "2026-12-21",
           "text": "Guanting Dong 在 arXiv 撤回预印本。原文与撤回记录均可按版本查阅。",
           "url": "https://arxiv.org/abs/2610.17953v2"

@@ -10,7 +10,7 @@ type Entry = {
   cardId: string; githubId: number; pr: number; evidenceGroup: string
   noConflict: true; invited?: boolean
 }
-type Event = { date: string; kind: '作者回应' | '补充材料' | '更正' | '重新复核'; text: string; url: string }
+type Event = { date: string; kind: '作者回应' | '作者说明' | '撤回' | '补充材料' | '更正' | '重新复核'; text: string; url: string }
 type Decision = { date: string; verdict: Opinion; text: string; url: string }
 type Round = {
   id: string; sourceUpdated: string; field: string; version: string
@@ -85,7 +85,7 @@ export function readRounds(data: Ledger, library: Card[], records: RecordEntry[]
       return { ...entry, card, expert, vote: card.verdict }
     })
     for (const event of round.events) {
-      if (!['作者回应', '补充材料', '更正', '重新复核'].includes(event.kind) ||
+      if (!['作者回应', '作者说明', '撤回', '补充材料', '更正', '重新复核'].includes(event.kind) ||
         !validDate(event.date) || !isLink(event.url) || !nonempty(event.text)) invalid('进展记录必须附时间、摘要和来源')
     }
     const publicEntries = entries.filter(e => !e.expert)
