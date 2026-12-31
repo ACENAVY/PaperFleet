@@ -51,7 +51,7 @@ export function Sources() {
     <h3>机构公告</h3>
     <p>按论文整理 <Out href="https://ori.hhs.gov/content/case_summary">美国科研诚信办公室（ORI）公告</Out>。每张卡标注 DOI、公告日期和涉事图表或段落。多个条目可能出自同一份公告。</p>
     <h3>论文检索和本地数据</h3>
-    <p>检索时，标题、DOI 或 arXiv 编号会发送到 Crossref、DataCite 等公开文献索引。PIR 编号在本地匹配。每篇论文、出版物和外部材料按原来源许可使用。</p>
+    <p>检索时，标题、DOI 或 arXiv 编号会发送到 Hugging Face、Crossref、DataCite 等公开文献索引。PIR 编号在本地匹配。每篇论文、出版物和外部材料按原来源许可使用。</p>
     <p>BibTeX 生成、截图打包、复核卡预览和导出都在浏览器内完成。交给 Agent 前，先确认要分享的摘录和附件。本机草稿建议及时导出备份。</p>
     <div className="actions">
       <button className="button" onClick={() => saveFile('paper-broadside-index.json', JSON.stringify(index, null, 2), 'application/json')}><Download size={17} />下载质疑索引</button>

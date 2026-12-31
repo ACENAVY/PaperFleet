@@ -8,7 +8,7 @@ import {
   buildPrompt, cards, downloadSkill, draftKey, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
   type Review, type Verdict,
 } from './reviews'
-import { cachedSearch, matchPapers, samePaper, searchOnline, withMetadata, type Paper } from './papers'
+import { cachedSearch, matchPapers, sameCitation, samePaper, searchOnline, withMetadata, type Paper } from './papers'
 import { Badge, crew, Modal, Out, styles, useFeedback } from './ui'
 import { AgentPanel, CardPanel, Guidelines, ImportPanel, PaperActions, PaperPanel, Sources } from './panels'
 import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
@@ -62,10 +62,10 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
 
   const combined = [
     ...local.map(item => {
-      const online = remote.find(p => samePaper(p.url, item.url) || (item.doi && item.doi.toLowerCase() === p.doi?.toLowerCase()))
+      const online = remote.find(p=>sameCitation(item,p))
       return withMetadata(item,online)
     }),
-    ...remote.filter(p => !local.some(item => samePaper(item.url, p.url) || (item.doi && item.doi.toLowerCase() === p.doi?.toLowerCase()))),
+    ...remote.filter(p=>!local.some(item=>sameCitation(item,p))),
   ].sort((a,b) => Number(roundFor(b.issue?.id || '')?.status === '已澄清') - Number(roundFor(a.issue?.id || '')?.status === '已澄清'))
   return <>
     <div className="section-head search-head">
@@ -74,13 +74,13 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
     </div>
     <div className="result-info" role="status">
       <span>“{query}”{(combined.length > 0 || state!=='loading') && ' · '+searchLabel(combined.length)}</span>
-      {state === 'loading' && <span><LoaderCircle className="spin" size={15} />{combined.length ? '正在补充更多结果' : '查找论文中'}</span>}
+      {state === 'loading' && !combined.length && <span><LoaderCircle className="spin" size={15} />查找论文中</span>}
       {state === 'partial' && !combined.length && <span>部分索引暂无响应，仍可交给 Agent 查找。</span>}
     </div>
     <div className="results">
       {combined.slice(0, visible).map(p => <article className="paper-row" key={p.issue?.id || p.url}>
         <div className="paper-info">
-          <div className="small-meta">{[p.origin, p.issue?.id, p.citation, p.doi].filter(Boolean).join('  ·  ')}</div>
+          <div className="small-meta">{[p.sources?.join(' / ') || p.origin, p.issue?.id, p.citation, p.doi].filter(Boolean).join('  ·  ')}</div>
           <h3><button onClick={() => open({ page: 'paper', paper: p })}>{p.title}</button></h3>
           {p.issue && <SearchProgress id={p.issue.id} open={open} />}
           <div className="paper-links">

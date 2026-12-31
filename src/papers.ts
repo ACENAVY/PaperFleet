@@ -10,6 +10,7 @@ export interface Paper {
   authors?: string[]
   year?: number
   journal?: string
+  sources?: string[]
   citation?: string
   issue?: { id: string; claim: string; updated: string; assessment: string }
   abstract?: string
@@ -21,6 +22,14 @@ export interface Paper {
 const clean = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const canonical = (s: string) => s.toLowerCase().replace(/\/$/, '')
 export const samePaper = (a: string, b: string) => canonical(a) === canonical(b)
+
+// Keep different editions, versioned preprints and separate PIR entries addressable.
+export function sameCitation(a:Paper,b:Paper) {
+  const left=arxivId(a.url), right=arxivId(b.url)
+  if (left && right) return left.toLowerCase()===right.toLowerCase()
+  if (a.doi && b.doi) return a.doi.toLowerCase()===b.doi.toLowerCase()
+  return samePaper(a.url,b.url)
+}
 
 export function pdfUrl(url: string) {
   if (/^https:\/\/arxiv\.org\/abs\//.test(url)) return url.replace('/abs/', '/pdf/')
@@ -51,7 +60,7 @@ const local: Paper[] = [
     title:'RDTF: Resource-efficient Dual-mask Training Framework for Multi-frame Animated Sticker Generation',
     url:'https://arxiv.org/abs/2503.17735', doi:'10.48550/arXiv.2503.17735', year:2025,
     authors:['Zhiqiang Yuan','Ting Zhang','Peixiang Luo','Ying Deng','Jiapei Zhang','Zexi Jia','Jinchao Zhang','Jie Zhou'],
-    origin:'arXiv', citation:'Zhiqiang Yuan 等 · 2025 · arXiv:2503.17735',
+    origin:'本地题录', citation:'Zhiqiang Yuan 等 · 2025 · arXiv:2503.17735',
   },
   ...cards.filter((c,i) => !records.some(r => samePaper(r.url, c.paperUrl)) &&
     cards.findIndex(other=>samePaper(c.paperUrl, other.paperUrl)) === i).map(c => ({
@@ -67,26 +76,34 @@ export function arxivId(q: string) {
 }
 const doiOf = (q: string) => q.trim().match(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/[^\s]+)$/i)?.[1]
 
+const searchable=local.map(p=>({
+  p, id:arxivId(p.url)?.toLowerCase(), title:clean(p.title),
+  fields:[p.title,p.issue?.id,p.doi,p.url,p.issue?.claim,p.keywords,p.citation,p.authors?.join(' ')].filter(Boolean).map(s=>clean(s!)),
+}))
+
 export function matchPapers(q: string) {
   const arxiv = arxivId(q)
   const pir = q.match(/(?:^|\/)((?:PIR|PF)-\d{4}-\d{6})(?:\/|$)/i)?.[1]
   const term = clean(pir || arxiv || doiOf(q) || q)
   if (!term) return []
-  return local.filter(p => {
-    if (arxiv) return arxivId(p.url)?.replace(/v\d+$/i, '') === arxiv.replace(/v\d+$/i, '')
-    return [p.title, p.issue?.id, p.doi, p.url, p.issue?.claim, p.keywords, p.citation]
-      .some(s => s && clean(s).includes(term))
-  }).filter(p => !arxiv || !/v\d+$/i.test(arxiv) || arxivId(p.url)?.toLowerCase() === arxiv.toLowerCase())
-    .sort((a, b) => Number(clean(b.title) === term) - Number(clean(a.title) === term))
+  return searchable.filter(({p,id,fields}) => {
+    if (arxiv) return /v\d+$/i.test(arxiv) ? id===arxiv.toLowerCase() : id?.replace(/v\d+$/i,'')===arxiv
+    if (pir) return p.issue?.id===pir.toUpperCase()
+    return fields.some(s=>s.includes(term))
+  }).sort((a,b)=>Number(b.title===term)-Number(a.title===term)).map(row=>row.p)
 }
 
 function plain(text: string | undefined) {
   return text?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6500)
 }
 
-async function get(url: string, signal: AbortSignal) {
-  const res = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) })
+const cooldown=new Map<string,number>()
+async function get(url: string, signal: AbortSignal, timeout=7000) {
+  const host=new URL(url).host
+  if ((cooldown.get(host)||0)>Date.now()) throw Error('索引暂时限流')
+  const res = await fetch(url, { headers:{Accept:'application/json'},signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]) })
   if (res.status === 404) return null
+  if (res.status === 429) cooldown.set(host,Date.now()+600000)
   if (!res.ok) throw Error('暂时无法访问文献索引')
   return res.json()
 }
@@ -95,7 +112,8 @@ interface Crossref {
   'container-title'?: string[]; author?: { family?: string; given?: string; name?: string }[]; link?: { 'content-type': string; URL: string }[]
 }
 async function crossref(q: string, doi: string | undefined, signal: AbortSignal): Promise<Paper[]> {
-  const suffix = doi ? '/' + doi.split('/').map(encodeURIComponent).join('/') : '?rows=8&query.title=' + encodeURIComponent(q)
+  const suffix = doi ? '/' + doi.split('/').map(encodeURIComponent).join('/') :
+    '?rows=8&select=DOI,title,author,published,container-title,link&query.title=' + encodeURIComponent(q)
   const data = (await get('https://api.crossref.org/works' + suffix, signal))?.message
   if (!data) return []
   const items: Crossref[] = doi ? [data] : data.items
@@ -115,7 +133,7 @@ interface DataCite {
 async function dataCite(q: string, doi: string | undefined, signal: AbortSignal): Promise<Paper[]> {
   const suffix = doi ? '/' + doi.split('/').map(encodeURIComponent).join('/')
     : '?page[size]=6&query=' + encodeURIComponent('titles.title:(' + q.replace(/[^\p{L}\p{N}\s]/gu, ' ') + ') AND prefix:10.48550')
-  const data = (await get('https://api.datacite.org/dois' + suffix, signal))?.data
+  const data = (await get('https://api.datacite.org/dois' + suffix, signal,doi ? 6500 : 4500))?.data
   if (!data) return []
   const items: { attributes: DataCite }[] = doi ? [data] : data
   return items.map(x => x.attributes).filter(x => x.titles?.[0]?.title && x.doi).map(item => {
@@ -131,6 +149,20 @@ async function dataCite(q: string, doi: string | undefined, signal: AbortSignal)
     }
   })
 }
+type HFPaper = { id:string; title:string; publishedAt?:string; authors?:{name?:string}[] }
+async function huggingFace(query:string,signal:AbortSignal):Promise<Paper[]> {
+  const data:{paper:HFPaper}[]=await get('https://huggingface.co/api/papers/search?q='+encodeURIComponent(query)+'&limit=6',signal,3600)
+  return (data||[]).slice(0,6).flatMap(({paper})=>{
+    const id=arxivId(paper?.id || '')
+    if (!id || !paper.title) return []
+    const year=Number(paper.publishedAt?.slice(0,4)) || undefined
+    const authors=paper.authors?.flatMap(a=>a.name?[a.name]:[])
+    return [{title:plain(paper.title)!,origin:'Hugging Face',authors,year,
+      url:'https://arxiv.org/abs/'+id,doi:'10.48550/arXiv.'+id,
+      citation:[authors?.[0],year,'arXiv:'+id].filter(Boolean).join(' · ')}]
+  })
+}
+
 type SearchResponse = { results: Paper[]; failed: number }
 const searches=new Map<string,{time:number;value:SearchResponse}>()
 export function cachedSearch(q:string) {
@@ -144,26 +176,28 @@ export async function searchOnline(q: string, signal: AbortSignal, partial?:(ite
   const doi = id ? '10.48550/arXiv.' + id.replace(/v\d+$/i, '') : doiOf(q)
   if (/(?:PIR|PF)-\d/i.test(q) || (isLink(q) && !doi) || q.length < 2) return { results: [], failed: 0 }
   const requests = [dataCite(q, doi, signal)]
+  if (!doi) requests.push(huggingFace(q,signal))
   if (!id) requests.push(crossref(q, doi, signal))
   const results:Paper[]=[]
-  const seen = new Set<string>()
   const term=clean(q)
   const responses = await Promise.allSettled(requests.map(async request=>{
     const batch=await request
     if (signal.aborted) return
     for (const p of batch) {
-      if (!isLink(p.url) || seen.has(canonical(p.url))) continue
-      seen.add(canonical(p.url))
-      results.push(p)
+      if (!isLink(p.url)) continue
+      const existing=results.findIndex(r=>sameCitation(p,r))
+      if (existing<0) results.push(p)
+      else results[existing]=p.origin==='DataCite' ? withMetadata(p,results[existing]) : withMetadata(results[existing],p)
     }
-    results.sort((a,b)=>Number(clean(b.title).includes(term))-Number(clean(a.title).includes(term)))
+    const rank=(p:Paper)=>clean(p.title)===term?3:clean(p.title).startsWith(term)?2:clean(p.title).includes(term)?1:0
+    results.sort((a,b)=>rank(b)-rank(a))
     if (results.length) partial?.([...results])
   }))
   if (!results.length && doi && !signal.aborted && isLink(manualPaper(q).url)) {
     results.push({ ...manualPaper(q), citation: '按编号直达原文，请核实题名与版本' })
   }
   const value = { results, failed: responses.filter(r => r.status === 'rejected').length }
-  if (results.length && !signal.aborted && !value.failed) {
+  if (results.some(r=>r.origin!=='手动填写') && !signal.aborted) {
     if (searches.size>=40) searches.delete(searches.keys().next().value!)
     searches.set(q.trim().toLowerCase(),{time:Date.now(),value})
   }
@@ -183,7 +217,8 @@ export function externalFor(paper: Paper) {
 
 export function withMetadata(paper:Paper, found?:Paper):Paper {
   if (!found) return paper
-  return { ...paper, authors:paper.authors || found.authors, doi:paper.doi || found.doi,
+  return { ...paper, authors:paper.authors?.length ? paper.authors : found.authors, doi:paper.doi || found.doi,
+    sources:[...new Set([...(paper.sources||[paper.origin]),...(found.sources||[found.origin])])],
     year:paper.year || found.year, journal:paper.journal || found.journal,
     abstract:paper.abstract || found.abstract, pdf:paper.pdf || found.pdf }
 }
