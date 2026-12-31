@@ -529,6 +529,13 @@ details .text-button, .extraction .actions { margin-top: 10px; }
 .case-ref small:first-child { color: var(--muted); margin: 0 0 4px; }
 .request-box { margin: 18px 0; }
 .request-box summary { display:flex; }
+.request-box .response-task {margin-top:14px}
+.reply-next {padding:14px 16px;background:var(--soft);border-radius:12px}
+.reply-next strong {display:flex;gap:7px;align-items:center;color:var(--blue)}
+.reply-next p {margin:5px 0 0}
+.reply-caption {font-size:14px;color:var(--ink);font-weight:600}
+.response-task textarea {line-height:1.65;max-height:min(245px,28dvh);margin-bottom:16px}
+.response-task .actions .text-button {margin-top:0}
 .request-box + h3 { margin-top: 24px; }
 .query-line { width: 100%; gap: 10px; }
 .query-line input { min-width: 0; margin: 0; font-size: 14px; }

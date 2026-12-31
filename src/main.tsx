@@ -319,7 +319,7 @@ function App() {
       </div>
     </header>
     <main className="wrap">
-      {view==='clarify' ? <Clarifications show={showRecord} card={show} supported={()=>browse('supported')} feedback={feedback}/> :
+      {view==='clarify' ? <Clarifications show={showRecord} card={show} supported={()=>browse('supported')}/> :
        view==='statements' ? <Statements show={show} register={()=>open({page:'registration'})}/> : view==='supported' ? <Supported show={show}/> : <>
       <section className="hero" aria-label="论文检索">
         <img className="fleet" fetchPriority="high" src="./art/fleet.webp" width="1536" height="1024" alt="海军企鹅站在舰首，朝岸上的陆军企鹅发射一架纸飞机" />

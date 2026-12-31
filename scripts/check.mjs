@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const { cards, parseDraft, verifyReview, buildPrompt, submissionPrompt, topics, headline, cardText } = await server.ssrLoadModule('/src/reviews.ts')
   const { matchPapers, materialFor, searchOnline, paperPrompt, bibTeX, sameCitation } = await server.ssrLoadModule('/src/papers.ts')
-  const { validateIntake, intakePrompt, packScreenshots, platforms } = await server.ssrLoadModule('/src/intake.ts')
+  const { validateIntake, intakePrompt, replyPrompt, packScreenshots, platforms } = await server.ssrLoadModule('/src/intake.ts')
   const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
   const { participation,validateTarget,supportGroup,highlights } = await server.ssrLoadModule('/src/participation.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus,rounds } = await server.ssrLoadModule('/src/cases.ts')
@@ -114,6 +114,10 @@ try {
     assert.ok(prompt.includes(row.claim) && prompt.includes(row.url))
   }
   assert.equal(linkedId(headline),'PF-2026-000001')
+  assert.ok(replyPrompt().includes('论文题目') && !replyPrompt().includes('登记说法'))
+  assert.ok(replyPrompt({query:' RDTF '}).includes('RDTF'))
+  const response=replyPrompt({card:headline,topic:topics.find(r=>r.id===linkedId(headline))})
+  assert.ok([headline.paper,headline.paperUrl,headline.id,linkedId(headline),'等我明确同意后','SKILL.md'].every(s=>response.includes(s)))
   assert.equal(matchPapers('姚顺雨')[0].issue.id, linkedId(headline))
   const webshop = matchPapers('PF-2026-000001')[0]
   assert.ok(paperPrompt(webshop).includes('"reviewOf":"webshop"'))

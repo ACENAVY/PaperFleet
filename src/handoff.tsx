@@ -1,8 +1,42 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, ChevronDown, Copy, Download, ImagePlus, X } from 'lucide-react'
-import { downloadIntake, intakePrompt, packScreenshots, type RequestKind } from './intake'
+import { Bot, Check, ChevronDown, Copy, Download, ImagePlus, X } from 'lucide-react'
+import { downloadIntake, intakePrompt, packScreenshots, replyPrompt, type ReplyTarget, type RequestKind } from './intake'
 import { saveFile } from './reviews'
 import { useFeedback } from './ui'
+
+export function ResponseTask({target}:{target:ReplyTarget}) {
+  const prompt=replyPrompt(target)
+  const preview=useRef<HTMLTextAreaElement>(null)
+  const [result,setResult]=useState<'ready'|'copied'|'manual'>('ready')
+  const specific=!!(target.card || target.topic)
+  const copied=result==='copied'
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt)
+      setResult('copied')
+    } catch {
+      setResult('manual')
+      preview.current?.focus()
+      preview.current?.select()
+    }
+  }
+  return <section className="response-task">
+    <div className="reply-next" role="status">
+      <strong>{copied ? <Check size={18}/> : <Bot size={18}/>}
+        {copied?'指令已复制，尚未提交':result==='manual'?'请手动复制下方已选中的文字':'把指令发给本地 Agent'}
+      </strong>
+      <p>{copied?'现在打开 Codex 或其他 Agent，粘贴到聊天框。':'复制下方文字，粘贴到 Codex 等工具的聊天框。'}
+        {specific?'已带上论文和质疑，有新材料可以一起发。':target.query?.trim()?'已带上搜索词，也可以附上回应链接或截图。':'再附上论文题目、回应链接或截图，任选一样即可。'}</p>
+    </div>
+    <p>Agent 会查原文、整理回应，先给你看草稿。你确认后，它才会向 GitHub 提交公开的修改申请（PR）。</p>
+    <div className="reply-caption">完整指令</div>
+    <textarea aria-label="发给 Agent 的完整回应指令" ref={preview} readOnly rows={7} value={prompt}/>
+    <div className="actions">
+      <button className="button primary" onClick={copy}><Copy size={16}/>{copied?'再次复制指令':'复制给 Agent 的指令'}</button>
+      <button className="text-button" onClick={()=>saveFile('paper-fleet-response.txt',prompt,'text/plain;charset=utf-8')}><Download/>下载指令</button>
+    </div>
+  </section>
+}
 
 function Thumb({file}:{file:File}) {
   const [url,setUrl] = useState('')

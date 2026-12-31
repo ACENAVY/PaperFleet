@@ -1,21 +1,18 @@
 import { useState } from 'react'
-import { Handoff } from './handoff'
+import { ResponseTask } from './handoff'
 import { ArrowRight, BookOpen, ChevronDown, Copy, FilePenLine, Link2, Search, MessageSquareText } from 'lucide-react'
-import { intakePrompt } from './intake'
+import type { ReplyTarget } from './intake'
 import { requests } from './requests'
 import { merged } from './merged'
 import { originals, caseLink, index, repoUrl, type Card } from './reviews'
 import { discussionFor, forIssue, opinions, progressText, roundFor, rounds, splitOpinions, type Opinion, type RecordEntry } from './cases'
 import { participation } from './participation'
 import { Discussion } from './features'
-import { Badge, Out, styles, type Feedback } from './ui'
+import { Badge, Modal, Out, styles, type Feedback } from './ui'
 
 type Go = (record: RecordEntry) => void
 export const address = (id: string) => location.origin + location.pathname + '#case/' + id
 const local = () => ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
-function Reply({record}: {record?:RecordEntry}) {
-  return <Handoff kind={record?'补充证据':'申请澄清'} context={record?{topicId:record.id,paper:record.title,paperUrl:record.url,claim:record.claim,source:caseLink(record.id)}:undefined}/>
-}
 
 export function Distribution({ votes }: { votes: Opinion[] }) {
   const lines = splitOpinions(votes)
@@ -38,9 +35,10 @@ const replies=rounds.flatMap(round=>{
 const tabs=['全部','作者说明','版本变动','社区补证'] as const
 type Tab=typeof tabs[number]
 
-export function Clarifications({show,card,supported,feedback}: {
-  show:Go;card:(c:Card)=>void;supported:()=>void;feedback:Feedback
+export function Clarifications({show,card,supported}: {
+  show:Go;card:(c:Card)=>void;supported:()=>void
 }) {
+  const [task,setTask]=useState<ReplyTarget|null>(null)
   const [text,search]=useState('')
   const [tab,select]=useState<Tab>('全部')
   const match=(...terms:(string|undefined)[])=>terms.some(t=>t?.toLowerCase().includes(text.trim().toLowerCase()))
@@ -52,14 +50,16 @@ export function Clarifications({show,card,supported,feedback}: {
   })
   const incoming=requests.filter(r=>['申请澄清','补充证据'].includes(r.kind) && match(r.paper,r.paperUrl,r.claim,r.note,r.topicId) &&
     (tab==='全部'||tab==='社区补证')).reverse()
-  const submit=(context:object)=>feedback.copy(intakePrompt('补充证据',context),'已复制回应指令，把它和公开材料交给 Agent')
+  const preview=()=>setTask(text.trim() && visible.length===1 && !incoming.length
+    ? {topic:visible[0].round.record,card:visible[0].root}
+    : {query:text.trim()})
   return <section className="reading responses">
     <div className="account-hero">
       <div>
         <h1>作者回应与更正</h1>
-        <p>查看作者怎么解释、论文改了什么，以及哪些问题还在复核。</p>
+        <p>想补充回应？把指令和论文题目、链接或截图发给 Agent。它会查证并起草，等你确认后再提 PR。</p>
         <div className="actions">
-          <button className="button primary" onClick={()=>submit({论文题名:text.trim()||'由随附题名、截图或链接识别'})}><Copy size={17}/>提交回应 · 复制指令</button>
+          <button className="button primary" onClick={preview}><FilePenLine size={17}/>预览给 Agent 的指令</button>
           <button className="text-button" onClick={supported}>去论文澄清馆 <ArrowRight/></button>
         </div>
       </div>
@@ -71,7 +71,7 @@ export function Clarifications({show,card,supported,feedback}: {
     </div>
     {!visible.length&&!incoming.length && <div className="empty-board">
       <strong>暂时没有匹配的回应</strong>
-      <button className="text-button" onClick={()=>submit({论文题名:text.trim()})}>复制指令，交给 Agent 查找 <ArrowRight/></button>
+      <button className="text-button" onClick={preview}>让 Agent 查找回应 · 预览指令 <ArrowRight/></button>
     </div>}
     {visible.map(({round,root,events})=>{
       const {record:r}=round
@@ -94,7 +94,7 @@ export function Clarifications({show,card,supported,feedback}: {
         <div className="actions response-actions">
           {root && <button className="text-button" onClick={()=>card(root)}>查看复核卡 <ArrowRight/></button>}
           <button className="text-button" onClick={()=>show(r)}>完整时间线 <ArrowRight/></button>
-          <button className="text-button" onClick={()=>submit({topicId:r.id,cardId:root?.id,paper:root?.paper||r.title,paperUrl:r.url,claim:r.claim,source:caseLink(r.id)})}><Copy/>补充回应</button>
+          <button className="text-button" onClick={()=>setTask({topic:r,card:root})}><FilePenLine/>补充此文回应</button>
         </div>
       </article>
     })}
@@ -109,7 +109,8 @@ export function Clarifications({show,card,supported,feedback}: {
           {root&&<button className="text-button" onClick={()=>card(root)}>查看复核卡 <ArrowRight/></button>}</div>
       </article>
     })}
-    <p className="hint">提交回应时，把指令和论文题名或截图交给 Agent。它会核对公开来源，等你确认后提 PR。读者提交的材料收在“社区补证”。</p>
+    <p className="hint">读者提交的材料在 PR 合并后收录到“社区补证”。</p>
+    {task && <Modal title="补充作者回应或更正" close={()=>setTask(null)}><ResponseTask target={task}/></Modal>}
   </section>
 }
 
@@ -145,7 +146,9 @@ export function Progress({ record, review, card, feedback }: {
       <button className="button" onClick={() => feedback.copy(progressText(record,link),'已复制进展与来源')}><Copy size={16}/>{cleared ? '复制澄清说明' : '复制进展'}</button>
       <button className="button" onClick={() => feedback.copy(link, local() ? '已复制本机链接，暂不能对外分享' : '链接已复制')}><Link2 size={16}/>复制链接</button>
     </div>
-    <details className="request-box"><summary><FilePenLine /> 补充证据或作者回应 · Agent 投稿 <ChevronDown /></summary><Reply record={record} /></details>
+    <details className="request-box"><summary><FilePenLine /> 补充证据或作者回应 · 预览指令 <ChevronDown /></summary>
+      <ResponseTask target={{topic:record,card:related.find(c=>c.version===current?.version) ?? (related.length===1 ? related[0] : undefined)}}/>
+    </details>
     <Discussion posts={discussionFor(record.id)} expanded/>
     <details className="original"><summary><BookOpen /> 查看原始质疑与限定条件 <ChevronDown /></summary>
       <p>{record.claim}</p>

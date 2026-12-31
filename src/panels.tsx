@@ -15,7 +15,7 @@ import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
 import { requests } from './requests'
 import { merged } from './merged'
-import { intakePrompt } from './intake'
+import { ResponseTask } from './handoff'
 import { participation, supportGroup, recentVotes, windowDays } from './participation'
 import { Share } from './share'
 import { Distribution } from './clarify'
@@ -212,8 +212,11 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     <div className="next-step">
       <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>
       {draft && <button className="text-button danger" onClick={() => setConfirmDelete(!confirmDelete)}><Trash2 />删除草稿</button>}
-      {!draft && <button className="text-button" onClick={()=>feedback.copy(intakePrompt('补充证据',{cardId:card.id,paper:card.paper,paperUrl:card.paperUrl,claim:card.challenge,sources:card.sources}), '已复制这张卡的补证与回应指令')}><Copy/>复制补证或回应指令</button>}
     </div>
+    {!draft && <details className="request-box">
+      <summary>补充证据或作者回应 · 预览指令 <ChevronDown /></summary>
+      <ResponseTask target={{card:opinions.root,topic:linkedCase}}/>
+    </details>}
     {confirmDelete && <div className="next-step">
       <span>删除此设备中的这份草稿？</span>
       <button className="text-button danger" onClick={() => { try { remove(card.id) } catch (e) { feedback.toast(errText(e)) } }}>确认删除</button>
