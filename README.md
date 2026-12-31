@@ -80,4 +80,6 @@
 
 使用 Node.js 22，依次执行 `npm ci`、`npm run dev`。运行 `npm run build` 会校验卡片、索引和提示词，生成 `dist/`。
 
-`main` 保存源码、数据、插画和 Skill，`gh-pages` 仅保存静态产物。仓库 Settings → Pages 的 Source 选 GitHub Actions。合入主分支后，工作流会更新静态分支，并把同一份构建部署到 Pages。需要手动更新静态分支时，在完成构建后执行 `node scripts/publish.mjs`。
+`main` 保存源码、数据、插画和 Skill，`gh-pages` 仅保存静态产物。在 [Settings → Pages](https://github.com/ACENAVY/PaperFleet/settings/pages) 选择 **Deploy from a branch → gh-pages → / (root) → Save**。网站地址为 [acenavy.github.io/PaperFleet/](https://acenavy.github.io/PaperFleet/)。
+
+合入 `main` 后，工作流同步构建产物到 `gh-pages`，确认发布源为该分支根目录后请求 GitHub Pages 刷新。也可在本机执行 `npm run build` 后运行 `node scripts/publish.mjs`。无需单独租用服务器。
