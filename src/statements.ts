@@ -1,5 +1,5 @@
 import raw from '../data/statements.json'
-import { cards, isLink, type Card } from './reviews'
+import { cards, isLink, repoUrl, type Card } from './reviews'
 import { requests, type Intake } from './requests'
 import { merged, mergeOrder, verified, type Merged } from './merged'
 
@@ -10,6 +10,7 @@ export interface Statement {
   role: string; group: string; reviewRequired?: boolean; profileUrl?: string
   response?: string; review?: { reviewers: number[]; decision: string; date: string; noConflict: boolean }
   registration?:number
+  claimType?:string
   checks?:{pr:number; result:string; note:string; evidence:string}[]
 }
 
@@ -28,14 +29,35 @@ export function publicIdentity(row:Statement) {
   return ''
 }
 
+export function counted(s:Statement) {
+  return s.status==='已核实失实' && !s.reviewRequired && !!s.review && !!publicIdentity(s) && s.claimType==='事实断言'
+}
+
 export function tally(rows: Statement[]) {
   return {
     total: rows.length,
     supported: rows.filter(s=>s.status === '复算吻合').length,
-    falseClaims: new Set(rows.filter(s=>s.status === '已核实失实' && !s.reviewRequired && s.review && publicIdentity(s))
+    falseClaims: new Set(rows.filter(counted)
       .map(s=>JSON.stringify([s.platform,publicIdentity(s),s.topic]))).size,
     corrected: rows.filter(s=>s.status === '已更正').length,
   }
+}
+
+export function accountRows<T extends Statement>(rows:T[]) {
+  const accounts=new Map<string,T[]>()
+  for (const s of rows) {
+    const identity=publicIdentity(s)
+    if (!identity) continue
+    const key=JSON.stringify([s.platform,identity])
+    const group=accounts.get(key)||[]
+    group.push(s)
+    accounts.set(key,group)
+  }
+  return [...accounts].map(([key,posts])=>{
+    posts.sort((a,b)=>b.date.localeCompare(a.date))
+    const {platform,account,profileUrl,date}=posts[0]
+    return {key,platform,account,profileUrl,date,posts,...tally(posts)}
+  }).sort((a,b)=>b.falseClaims-a.falseClaims || b.date.localeCompare(a.date) || a.key.localeCompare(b.key))
 }
 
 function validDate(s:string) {
@@ -64,7 +86,7 @@ export function checkStatements(rows: Statement[], library: Card[]) {
     if (row.status === '已更正' && !row.response) throw Error('请附公开更正链接')
     if (row.status === '已核实失实') {
       const review = row.review
-      if (!publicIdentity(row) || !review || !isLink(review.decision) || review.decision === row.url || row.evidence === row.url ||
+      if (row.claimType!=='事实断言' || !publicIdentity(row) || !review || !isLink(review.decision) || review.decision === row.url || row.evidence === row.url ||
         review.noConflict !== true || !validDate(review.date) || review.date < row.date ||
         new Set(review.reviewers).size < 2 || !review.reviewers.every(n => Number.isSafeInteger(n) && n > 0)) {
         throw Error('失实记录必须有独立反证、两位人工复核人及公开决定')
@@ -78,7 +100,7 @@ export function resolveStatements(seed:Statement[], intake:Intake[], authors:Mer
   const identities=new Map(authors.filter(verified).map(a=>[a.cardId,a]))
   const additions:Statement[]=intake.filter(r=>r.kind==='登记说法').map(r=>({
     id:r.id,cardId:r.cardId||r.id,topic:r.cardId||r.id,platform:r.platform!,account:r.account!,
-    date:r.date!,url:r.url!,profileUrl:r.profileUrl,claim:r.claim,explanation:r.note,
+    date:r.date!,url:r.url!,profileUrl:r.profileUrl,claim:r.claim,claimType:r.claimType,explanation:r.note,
     evidence:r.evidence,group:r.evidence,role:'社区登记',status:'待核实',registration:identities.get(r.id)?.pr,
   }))
   const rows=checkStatements([...additions.reverse(),...seed],library)
@@ -107,7 +129,7 @@ export function resolveStatements(seed:Statement[], intake:Intake[], authors:Mer
     if (correction) return {...row,checks,status:correction.correction==='公开更正'?'已更正':'复议中',response:correction.evidence,review:undefined}
     const peers=[...latest.values()].sort((a,b)=>mergeOrder(a.author,b.author))
     const last=peers.at(-1)
-    if (!last || !publicIdentity(row) || row.reviewRequired || row.status==='已更正' || row.status==='复议中') return {...row,checks}
+    if (!last || row.claimType!=='事实断言' || !publicIdentity(row) || row.reviewRequired || row.status==='已更正' || row.status==='复议中') return {...row,checks}
     if (peers.some(({r})=>r.result!=='直接反证')) {
       if (row.status==='已核实失实' || peers.some(({r})=>r.result==='直接反证')) return {...row,checks,status:'复议中',review:undefined}
       return {...row,checks}
@@ -115,7 +137,7 @@ export function resolveStatements(seed:Statement[], intake:Intake[], authors:Mer
     if (peers.length<2 || peers.some(({r})=>canonicalLink(r.evidence)===canonicalLink(row.url))) return {...row,checks}
     return {...row,checks,status:'已核实失实',review:{
       reviewers:peers.map(e=>e.author.githubId),noConflict:true,date:last.author.mergedAt.slice(0,10),
-      decision:'https://github.com/ACENAVY/PaperFleet/pull/'+last.author.pr,
+      decision:repoUrl+'/pull/'+last.author.pr,
     }}
   })
 }

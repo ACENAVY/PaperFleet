@@ -15,7 +15,7 @@ try {
   const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
   const { participation,validateTarget,supportGroup,highlights } = await server.ssrLoadModule('/src/participation.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus } = await server.ssrLoadModule('/src/cases.ts')
-  const { statements, checkStatements, tally, publicIdentity, resolveStatements } = await server.ssrLoadModule('/src/statements.ts')
+  const { statements, checkStatements, tally, publicIdentity, resolveStatements, accountRows } = await server.ssrLoadModule('/src/statements.ts')
   assert.ok(verdicts.every(v=>cards.filter(c=>c.verdict===v).length>=11))
   assert.ok(new Set(cards.filter(c=>c.kind==='机构公告').map(c=>c.paperUrl)).size>=12)
   for (const c of featured) assert.ok(forIssue(linkedId(c)).includes(c))
@@ -27,7 +27,7 @@ try {
   assert.ok(paperPrompt(rdtf).includes(bibTeX(rdtf)))
   assert.ok(!sameCitation({...rdtf,url:rdtf.url+'v1'},{...rdtf,url:rdtf.url+'v2'}))
   assert.ok(['小红书','抖音','脉脉'].every(p=>platforms.includes(p)))
-  const intake={kind:'登记说法',paper:headline.paper,paperUrl:headline.paperUrl,cardId:headline.id,
+  const intake={kind:'登记说法',claimType:'事实断言',paper:headline.paper,paperUrl:headline.paperUrl,cardId:headline.id,
     claim:'核对',note:'补充材料',evidence:headline.paperUrl,platform:'脉脉',account:'测试',date:'2025-01-04',url:'https://example.org/source'}
   assert.equal(publicIdentity(intake),'')
   assert.ok(validateIntake(intake))
@@ -178,6 +178,12 @@ try {
   assert.equal(recorded(reviewed,[ids[0],{...ids[1],githubId:1},ids[2]]),0)
   assert.equal(recorded([{...input,profileUrl:undefined},...checks]),0)
   assert.equal(recorded([{...input,account:'匿名'},...checks]),0)
+  assert.equal(recorded([{...input,claimType:'提问'},...checks]),0)
+  const [one]=compute(reviewed)
+  const counts=accountRows([example,one,{...one,topic:'second'},{...one,profileUrl:'https://example.org/user/78'},
+    {...one,account:'匿名'},{...one,platform:'小红书'},{...one,status:'已更正'}])
+  assert.deepEqual(counts.map(r=>r.falseClaims),[2,1,1,0])
+  assert.equal(counts[0].corrected,1)
   for (const patch of [{noConflict:false},{independentlyChecked:false},{evidence:input.url+'?utm_campaign=1'}]) {
     assert.equal(recorded([input,checks[0],{...checks[1],...patch}]),0)
   }

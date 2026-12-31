@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
+import { ArrowRight, ImagePlus, Scale, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
 import { headline, index, saveFile, topics, repoUrl, type Card } from './reviews'
 import { forIssue, roundFor, type RecordEntry } from './cases'
-import { publicIdentity, statements, tally, type Statement } from './statements'
+import { accountRows, counted, publicIdentity, statements, tally, type Statement } from './statements'
 import { Out, useFeedback } from './ui'
-import { Handoff } from './handoff'
 import { windowDays, type highlights } from './participation'
 import { intakePrompt, platforms } from './intake'
 import checkWebshop from '../scripts/check-webshop.mjs?raw'
@@ -124,42 +123,90 @@ function original(s:Statement & {card:Card}) {
     date:s.date,cardId:s.cardId,paper:s.card.paper,paperUrl:s.card.paperUrl,version:s.card.version,evidenceToCheck:s.evidence}
 }
 
-export function Statements({ show }: {show:(c:Card)=>void}) {
+export function Statements({show,register}:{show:(c:Card)=>void; register:()=>void}) {
   const feedback=useFeedback()
-  const [platform, setPlatform] = useState('')
-  const [account, setAccount] = useState('')
-  const filter = account.trim().replace(/^@/,'').toLowerCase()
-  const found = statements.filter(s=>(!platform || s.platform === platform) && (!filter || s.account.toLowerCase().includes(filter) || s.profileUrl===account.trim()))
-  const matches = found.filter(s=>s.platform===platform && (s.account.toLowerCase()===filter || s.profileUrl===account.trim()))
-  const exact = matches.length && publicIdentity(matches[0]) && new Set(matches.map(publicIdentity)).size===1 ? matches : []
-  const counts = tally(exact)
-  const rows = exact.length ? exact : found
-  const [errorsOnly,only]=useState(false)
-  const errors=rows.filter(s=>tally([s]).falseClaims)
-  const shown=errorsOnly ? errors : rows
-  return <div className="reading">
-    <h3>核对原帖究竟说了什么</h3>
-    <p className="hint">按原帖的具体断言核查。每一笔错误记录都能追溯到原帖、反证和复核 PR。</p>
-    <Handoff kind="登记说法" screenshots context={{平台提示:platform || '从截图识别',公开账号提示:account.trim()||'从原帖核实'}}/>
-    <h4>按平台查账号</h4>
-    <div className="query-line">
-      <input aria-label="查找具体用户" value={account} onChange={e=>{only(false);setAccount(e.target.value)}} placeholder={platform==='脉脉'?'脉脉用户名或公开主页链接':'输入具体用户名、@账号或主页链接'}/>
-      <select aria-label="选择平台" value={platform} onChange={e=>{only(false);setPlatform(e.target.value)}}><option value="">全部平台</option>
-        {platforms.map(p=><option key={p}>{p}</option>)}</select>
+  const [platform,setPlatform]=useState('')
+  const [account,setAccount]=useState('')
+  const [all,setAll]=useState(false)
+  const [selected,select]=useState('')
+  const [limit,more]=useState(10)
+  const [pageSize,expand]=useState(6)
+  const query=account.trim().replace(/^@/,'').toLowerCase()
+  const filtered=statements.filter(s=>(!platform || platform===s.platform) &&
+    (!query || s.account.toLowerCase().includes(query) || s.profileUrl===account.trim()))
+  const accounts=accountRows(filtered)
+  const counts=tally(filtered)
+  const ranked=accounts.filter(a=>a.falseClaims>0)
+  const directory=all || query ? accounts : ranked
+  const active=accounts.find(a=>a.key===selected)
+  const shown=[...(active?.posts||filtered)].sort((a,b)=>
+    (active?Number(counted(b))-Number(counted(a)):0) || b.date.localeCompare(a.date))
+  function reset() { select('');more(10);expand(6) }
+  function inspect(key:string) {
+    select(key)
+    expand(6)
+    requestAnimationFrame(()=>document.getElementById('public-posts')?.scrollIntoView({block:'start'}))
+  }
+  return <section className="reading accounts">
+    <div className="account-hero">
+      <div>
+        <h1>公开说法核查</h1>
+        <p>哪条说法出了错，原帖怎么写，后来改了吗？</p>
+        <button className="button primary" onClick={register}><ImagePlus size={17}/>截图登记</button>
+      </div>
+      <img src="./art/shore.svg" alt="" width="840" height="240"/>
     </div>
-    {exact.length ? <div className="clue"><strong>{platform} · @{exact[0].account}</strong>　<Out href={exact[0].profileUrl}>公开主页</Out>
-      <p>已核实错误 <strong>{counts.falseClaims} 次</strong>　已更正 {counts.corrected} 条　共收录 {counts.total} 条</p>
-      <p className="hint">同一事项只计一次。复议期间暂停计数，公开更正后单列。</p></div> :
-      <p className="hint">{found.length?'匹配 '+found.length+' 条。点击账号查看错误次数和更正记录。':'暂未收录匹配的公开说法。可在上方登记原帖。'}{platform==='脉脉' && ' 脉脉按公开主页区分同名用户，匿名帖只核对内容。'}</p>}
-    <div className="switch-row">
-      <button aria-pressed={!errorsOnly} onClick={()=>only(false)}>全部记录 {rows.length}</button>
-      <button aria-pressed={errorsOnly} onClick={()=>only(true)}>已核实错误 {errors.length}</button>
+    <section className="account-board">
+      <div className="account-filters">
+        <h2><Scale size={22}/>账号核查记录</h2>
+        <div className="query-line">
+          <select aria-label="选择平台" value={platform} onChange={e=>{reset();setPlatform(e.target.value)}}><option value="">全部平台</option>
+            {platforms.map(p=><option key={p}>{p}</option>)}</select>
+          <input type="search" aria-label="查找具体用户" value={account} onChange={e=>{reset();setAccount(e.target.value)}} placeholder={platform==='脉脉'?'脉脉用户名或公开主页链接':'查用户名、@账号或主页链接'}/>
+        </div>
+      </div>
+      <div className="board-status">
+        <div className="switch-row">
+          <button aria-pressed={!all&&!query} onClick={()=>{reset();setAccount('');setAll(false)}}>有错误记录 {ranked.length}</button>
+          <button aria-pressed={all||!!query} onClick={()=>{reset();setAll(true)}}>{query?'匹配账号':'全部账号'} {accounts.length}</button>
+        </div>
+        <span role="status">收录 {counts.total} 条 · 已核实错误 {counts.falseClaims} 次 · 已更正 {counts.corrected} 条</span>
+      </div>
+      {directory.length>0 ? <>
+        <div className="account-row account-heading">
+          <span>平台与账号</span><span>错误次数 ↓</span><span>已更正</span><span>收录</span><span>最近发帖</span><span/>
+        </div>
+        {directory.slice(0,limit).map(row=><button key={row.key} className="account-row account-hit" aria-pressed={row===active}
+          onClick={()=>inspect(row.key)}>
+          <span><strong>@{row.account}</strong><small>{row.platform}</small></span>
+          <span className={row.falseClaims?'has-errors':''}>{row.falseClaims}</span>
+          <span>{row.corrected}</span><span>{row.total}</span>
+          <span>{row.date}</span><ArrowRight size={16}/>
+        </button>)}
+        {directory.length>limit && <button className="text-button" onClick={()=>more(limit+10)}>更多账号 <ChevronDown/></button>}
+      </> : <div className="empty-board">
+        <strong>{all||query?'暂无匹配的公开账号':'当前没有已核实的错误记录'}</strong>
+        {!all&&!query && accounts.length>0 && <button className="text-button" onClick={()=>setAll(true)}>查看全部 {accounts.length} 个账号 <ArrowRight/></button>}
+      </div>}
+      <details className="account-rules">
+        <summary>错误次数怎么算？ <ChevronDown/></summary>
+        <p>按已核实错误次数从高到低排列，统计范围为本站收录的公开原帖。每个账号在同一平台的同一事项只记一次。带直接反证的复核须有至少两人亲自核对、声明无利益冲突并通过 PR 审阅。复议时暂停计数，公开更正后单列。</p>
+        <p>提问、观点、转述和证据不足的争议均保留在核查记录里。匿名发帖和身份不明确的账号只核对内容。脉脉等平台按公开主页区分同名用户。</p>
+      </details>
+    </section>
+    <div className="account-filters" id="public-posts">
+      <h2>{active?active.platform+' · @'+active.account:'最近核查'} <span>{shown.length} 条</span></h2>
+      {active && <div className="actions"><Out href={active.profileUrl}>公开主页</Out>
+        <button className="text-button" onClick={reset}>返回全部记录 <ArrowRight/></button>
+      </div>}
     </div>
-    {errorsOnly && !errors.length && <p className="hint" role="status">没有符合条件的错误记录。</p>}
+    {active && <p>已核实错误 {active.falseClaims} 次 · 已更正 {active.corrected} 条 · 共收录 {active.total} 条</p>}
+    {!shown.length && <p className="hint">暂未收录相关原帖。可把截图交给 Agent 登记。</p>}
     {feedback.feedback}
-    {shown.map(s => <section key={s.id} className="statement">
-      <div className="detail-status"><strong className="progress-label">{s.status}</strong>{s.role} · {s.platform} ·
-        {publicIdentity(s)?<button className="inline-link" onClick={()=>{only(false);setPlatform(s.platform);setAccount(s.profileUrl||s.account);document.querySelector('.modal-body .query-line')?.scrollIntoView({block:'start'})}}>@{s.account}</button>:s.account} · {s.date}</div>
+    <div className="post-grid">
+    {shown.slice(0,pageSize).map(s => <section key={s.id} className="statement">
+      <div className="detail-status"><strong className={'progress-label'+(counted(s)?' has-errors':'')}>{s.status}</strong>{s.claimType||s.role} · {s.platform} ·
+        {publicIdentity(s)?<button className="inline-link" onClick={()=>inspect(accounts.find(a=>a.posts.includes(s))!.key)}>@{s.account}</button>:s.account} · {s.date}</div>
       <h4>原帖要点</h4><p>{s.claim}</p>
       <h4>核查记录{s.reviewRequired && ' · 新材料待人工复核'}</h4><p>{s.explanation}</p>
       <div className="actions">
@@ -177,8 +224,7 @@ export function Statements({ show }: {show:(c:Card)=>void}) {
         <button className="text-button" onClick={()=>feedback.copy(intakePrompt('更正说法',original(s)), '已复制原帖和更正指令')}>复制反证或更正指令 <ArrowRight size={16}/></button>
       </div>
     </section>)}
-    <details><summary>什么情况下才会计为失实？ <ChevronDown/></summary>
-      <p>原帖有可证伪的具体断言，直接证据明确推翻该断言，经过两位无利益冲突的人工复核者核对并公开依据，才计为已核实失实。仅提出问题、结论有分歧、证据不足、转发同一事项都不增加计数。收到实质反证后暂停计数，公开更正后单列。</p>
-    </details>
-  </div>
+    </div>
+    {shown.length>pageSize && <button className="button more" onClick={()=>expand(n=>n+6)}>更多记录 <ChevronDown size={15}/></button>}
+  </section>
 }

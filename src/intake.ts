@@ -46,6 +46,10 @@ export function validateIntake(raw: unknown) {
   const check=row.kind==='复核说法'
   const social=row.kind==='登记说法' || row.kind==='更正说法' || check
   if (social) Object.assign(required,{platform:40,account:90,date:10,url:2048})
+  if (row.kind==='登记说法') {
+    required.claimType=12
+    if (!['事实断言','提问','观点或转述'].includes(row.claimType)) throw Error('请区分事实断言、提问和观点或转述')
+  }
   if (!row.cardId) required.version=250
   if (row.kind==='更正说法' || check) Object.assign(required,{statementId:120,cardId:120})
   if (row.kind==='更正说法' && !['公开更正','请求复议'].includes(row.correction)) throw Error('请选择公开更正或请求复议')

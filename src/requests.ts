@@ -7,6 +7,7 @@ export interface RequestData {
   cardId?:string; topicId?:string; version?:string
   platform?:string; account?:string; profileUrl?:string; url?:string; date?:string
   statementId?:string; result?:CheckResult; independentlyChecked?:boolean; noConflict?:boolean
+  claimType?:'事实断言'|'提问'|'观点或转述'
   correction?:'公开更正'|'请求复议'
 }
 export type Intake=RequestData & {id:string}

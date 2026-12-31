@@ -14,11 +14,13 @@ import { AgentPanel, CardPanel, Guidelines, ImportPanel, PaperActions, PaperPane
 import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Directory, Headline, Statements } from './features'
+import { Handoff } from './handoff'
 import { StarLink } from './star'
 import { highlights, participation, supportGroup } from './participation'
 import './style.css'
 
-type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'statements' }
+type View='home'|'cards'|'supported'|'statements'
+type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'registration' }
   | { page: 'card'; card: Card }
   | { page: 'case'; record: RecordEntry }
   | { page: 'paper'; paper: Paper }
@@ -26,7 +28,7 @@ type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'rec
 const titles = {
   card: '复核卡详情', paper: '论文复核', tools: 'Agent 工具', import: '导入复核卡',
   guide: '复核标准', sources: '数据来源与许可',
-  clarify: '澄清与回应', case: '复核进展', records: '质疑线索库', statements: '公开说法核查',
+  clarify: '澄清与回应', case: '复核进展', records: '质疑线索库', registration: '登记公开说法',
 }
 
 function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
@@ -172,7 +174,7 @@ function App() {
   const [filter, setFilter] = useState<Filter>('全部')
   const [limit, setLimit] = useState(12)
   const [menu, setMenu] = useState(false)
-  const [view, setView] = useState<'home' | 'cards' | 'supported'>(()=>location.hash==='#supported'?'supported':'home')
+  const [view, setView] = useState<View>(()=>location.hash==='#supported'?'supported':location.hash==='#statements'?'statements':'home')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [drafts, setDrafts] = useState(loadDrafts)
   const [top,setTop]=useState(()=>highlights())
@@ -193,9 +195,9 @@ function App() {
   useEffect(() => {
     const followLink = () => {
       const [page,id] = location.hash.slice(1).split('/')
-      if (page==='supported') {setView('supported');setPanel(null);return}
+      if (page==='supported' || page==='statements') {setView(page);setPanel(null);window.scrollTo(0,0);return}
       if (!page) setView('home')
-      if (page === 'clarify' || page === 'records' || page === 'statements') return setPanel({page})
+      if (page === 'clarify' || page === 'records' || page === 'registration') return setPanel({page})
       const record = topics.find(r=>r.id === id)
       if (page === 'case' && record) return setPanel({page, record})
       const card = cards.find(c=>c.id === id)
@@ -216,15 +218,15 @@ function App() {
     setMenu(false)
     const hash = next?.page === 'case' ? '#case/' + next.record.id :
       next?.page === 'card' && next.card.kind !== '本机草稿' ? '#card/' + next.card.id :
-      next && ['clarify','records','statements'].includes(next.page) ? '#' + next.page : view==='supported'?'#supported':''
+      next && ['clarify','records','registration'].includes(next.page) ? '#' + next.page : view==='supported'||view==='statements'?'#'+view:''
     history.replaceState(null, '', location.pathname + location.search + hash)
     setPanel(next)
   }
 
-  function browse(destination: 'home' | 'cards' | 'supported') {
+  function browse(destination: View) {
     setPanel(null)
     setMenu(false)
-    history.replaceState(null,'',location.pathname+location.search+(destination==='supported'?'#supported':''))
+    history.replaceState(null,'',location.pathname+location.search+(destination==='supported'||destination==='statements'?'#'+destination:''))
     setView(destination)
     setFilter('全部')
     setLimit(12)
@@ -256,7 +258,7 @@ function App() {
     }
   }
   function saveDraft(review: Review) {
-    if(view==='supported') setView('cards')
+    if(view==='supported'||view==='statements') setView('cards')
     const card: Card = { ...review, kind: '本机草稿', id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10) }
     const current = loadDrafts()
     const serialized = JSON.stringify(review)
@@ -302,7 +304,7 @@ function App() {
           <button className={view === 'supported' ? 'active' : ''} onClick={()=>browse('supported')}><BookOpenCheck/>论文澄清馆</button>
           <button onClick={() => open({ page: 'records' })}><LibraryBig />质疑线索</button>
           <button onClick={() => open({ page: 'clarify' })}><MessageSquareText />澄清与回应</button>
-          <button onClick={() => open({ page: 'statements' })}><Scale />说法核查</button>
+          <button className={view === 'statements' ? 'active' : ''} onClick={()=>browse('statements')}><Scale />说法核查</button>
         </nav>
         <div className="head-actions">
           <StarLink/>
@@ -314,7 +316,7 @@ function App() {
       </div>
     </header>
     <main className="wrap">
-      {view==='supported' ? <Supported show={show}/> : <>
+      {view==='statements' ? <Statements show={show} register={()=>open({page:'registration'})}/> : view==='supported' ? <Supported show={show}/> : <>
       <section className="hero" aria-label="论文检索">
         <img className="fleet" fetchPriority="high" src="./art/fleet.webp" width="1536" height="1024" alt="海军企鹅站在舰首，朝岸上的陆军企鹅发射一架纸飞机" />
         <div className="hero-content">
@@ -334,7 +336,7 @@ function App() {
               if (text.trim()) feedback.copy(invitePrompt(text),'已复制题目与发起指令，发给 Agent 即可')
               else {inputRef.current?.focus();feedback.toast('先输入论文题目，再点发起复核复制指令')}
             }}><UsersRound />发起复核</button>
-            <button onClick={() => open({page:'statements'})}><ImagePlus />截图登记</button>
+            <button onClick={() => open({page:'registration'})}><ImagePlus />截图登记</button>
             <button onClick={() => browse('supported')}><BookOpenCheck />论文澄清馆</button>
           </div>
         </div>
@@ -382,7 +384,7 @@ function App() {
     </footer>
     {panel && <Modal key={panel.page} title={titles[panel.page]} close={() => open(null)}>
       {panel.page === 'records' && <Directory show={showRecord} />}
-      {panel.page === 'statements' && <Statements show={show} />}
+      {panel.page === 'registration' && <div className="reading"><Handoff kind="登记说法" screenshots/><button className="text-button" onClick={()=>browse('statements')}>查看账号核查记录 <ArrowRight size={16}/></button></div>}
       {panel.page === 'clarify' && <Clarifications start={start} show={showRecord} feedback={feedback} />}
       {panel.page === 'case' && <Progress record={panel.record} review={()=>open({page:'paper',paper:matchPapers(panel.record.id)[0]})} card={show} feedback={feedback} />}
       {panel.page === 'guide' && <Guidelines tools={() => open({ page: 'tools' })} />}
