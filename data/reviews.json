@@ -1,0 +1,146 @@
+[
+  {
+    "id": "transformer-bleu",
+    "date": "2026-12-31",
+    "paper": "Attention Is All You Need",
+    "paperUrl": "https://arxiv.org/abs/1706.03762v7",
+    "version": "arXiv v7 · 2023-08-02",
+    "headline": "Transformer 的翻译成绩，真提升了 2 分以上吗？",
+    "verdict": "原文支持",
+    "summary": "英德翻译一列中，28.4 减去最强对照的 26.36，差值是 2.04 BLEU。",
+    "challenge": "自拟核查问题。原文把此前的集成模型也算进对照，提升还超过 2 个 BLEU 分数吗？",
+    "evidence": "在第 8 页表 2 的 EN-DE 列，ConvS2S Ensemble 为 26.36，GNMT + RL Ensemble 为 26.30。取两者中更高的 26.36，与 Transformer（big）的 28.4 相减，差值为 2.04。与该版第 6.1 节对英德任务的叙述一致。",
+    "alternative": "表 3 的 26.4 使用另一套评估条件。把那个数拿来相减会得到不同结果。核查同一项比较时应先对齐表格和翻译方向。",
+    "limit": "这里只复算了表中印出的分数。差值贴近 2 分，原始未舍入数值和重新训练的表现仍需单独验证。",
+    "sources": [
+      {
+        "label": "论文 v7 · 第 8 页，表 2 与第 6.1 节",
+        "url": "https://arxiv.org/pdf/1706.03762v7#page=8"
+      },
+      {
+        "label": "论文 v7 · 第 9 页，表 3 的评测条件",
+        "url": "https://arxiv.org/pdf/1706.03762v7#page=9"
+      }
+    ]
+  },
+  {
+    "id": "resnet-top5",
+    "date": "2026-12-31",
+    "paper": "Deep Residual Learning for Image Recognition",
+    "paperUrl": "https://arxiv.org/abs/1512.03385",
+    "version": "arXiv v1 · 2015-12-10",
+    "headline": "ResNet 的错误率，为什么一处写 4.49%，另一处写 3.57%？",
+    "verdict": "合理解释",
+    "summary": "4.49% 来自单模型验证集，3.57% 来自六个模型集成后的测试集。两张表回答的问题不同。",
+    "challenge": "自拟核查问题。两处都报告 ImageNet 的 Top-5 错误率，两组数值是否互相冲突？",
+    "evidence": "第 6 页表 4 中 ResNet-152 一行写的是单模型验证集错误率 4.49%。紧接着的表 5 列出集成模型在测试集上的错误率 3.57%。第 7 页说明该组合包含六个不同深度的模型。",
+    "alternative": "只比两个百分数会得到 0.92 个百分点的差距，但评测集合与模型配置同时变了。不能把整个差距都算作集成的收益。",
+    "limit": "原文的条件足以解释两处数字可以并存。要比较集成本身带来多少收益，还需要同一批样本的单模型与集成预测。",
+    "sources": [
+      {
+        "label": "论文第 6 页 · 表 4 与表 5",
+        "url": "https://arxiv.org/pdf/1512.03385#page=6"
+      },
+      {
+        "label": "论文第 7 页 · 集成的模型数量",
+        "url": "https://arxiv.org/pdf/1512.03385#page=7"
+      }
+    ]
+  },
+  {
+    "id": "vsi-bench-average",
+    "date": "2026-12-31",
+    "paper": "Thinking in Space: How Multimodal Large Language Models See, Remember, and Recall Spaces",
+    "paperUrl": "https://arxiv.org/abs/2412.14171v2",
+    "version": "arXiv v2 · 表 1",
+    "headline": "VSI-Bench 的八项分数，算得出表里的 34.0 吗？",
+    "verdict": "质疑成立",
+    "summary": "八个分项等权平均为 35.46，和表中 34.0 有差距。现有材料只能确认这处算术差异。",
+    "challenge": "复核 PIR-2026-000043 的局部主张。把表 1 频率基线的八个印刷值等权平均，结果是否和汇总列一致？",
+    "evidence": "依次读取 62.1、32.0、29.9、33.1、25.1、47.9、28.4、25.2。相加得到 283.7，除以 8 得 35.4625，保留一位小数是 35.5。若各项按最近的十分位取整，舍入误差无法解释约 1.46 分的差距。",
+    "alternative": "不同权重或不同的方向题编码都有可能改变汇总值。原登记也记录了候选解释，需要生成表格的原始脚本和输入确认究竟采用了哪种口径。",
+    "limit": "结论只针对这里展示的八个数及等权假设。尚不能确定应修改哪一列，也无法据此推断作者意图。",
+    "sources": [
+      {
+        "label": "论文 v2 · 第 5 页，表 1 的频率基线",
+        "url": "https://arxiv.org/pdf/2412.14171v2#page=5"
+      },
+      {
+        "label": "Paper Broadside · PIR-2026-000043 与证据局限",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000043/"
+      }
+    ]
+  },
+  {
+    "id": "eth-audit",
+    "date": "2026-12-31",
+    "paper": "Numerical Irregularities in ICLR 2027 Submissions",
+    "paperUrl": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities",
+    "version": "ETH Zürich SRI Lab · 2026-12-18",
+    "headline": "从 263 篇到 65 篇，能算出机审准确率吗？",
+    "verdict": "证据不足",
+    "summary": "65 ÷ 263 约为 24.7%。报告区分了投稿篇数和发现项数，这个比例无法说明机审准确率。",
+    "challenge": "自拟核查问题。报告列出 65 篇有显著异常的投稿，能否推断剩余的 198 篇都是机器误报？",
+    "evidence": "报告开头称自动检查覆盖 42,705 篇投稿，人工复核后列出有显著异常的 65 篇。文末方法说明，AI 筛选后留下 232 项发现，涉及 263 篇投稿。人工复核 57 项发现，排除 6 项，逐项呈现 51 项。一项发现可涉及多篇投稿。",
+    "alternative": "把 65 和 263 都当作篇数相除，能描述两组规模之比。但人工复核有筛选条件，未入选、较轻微与误报属于不同情形。",
+    "limit": "需要同一单位下的抽样与核验结果，尤其是未进入最终报告的个案和未被标记的对照，才能估计相应的准确率。",
+    "sources": [
+      {
+        "label": "ETH Zürich SRI Lab · 报告开头及文末 AI triage、Manual review",
+        "url": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities"
+      }
+    ]
+  },
+  {
+    "id": "alfred-metrics",
+    "date": "2026-12-31",
+    "paper": "ALFRED: A Benchmark for Interpreting Grounded Instructions for Everyday Tasks",
+    "paperUrl": "https://arxiv.org/abs/1912.01734v2",
+    "version": "arXiv v2 · 代码 cd23642",
+    "headline": "两种计分方法，能证明 ALFRED 的历史成绩被高估吗？",
+    "verdict": "证据不足",
+    "summary": "论文和公开代码的权重确实不同。分差的方向取决于哪类任务做得更好。",
+    "challenge": "PIR-2026-000034 指出回合平均与条件平均的区别。这里另问，这个区别能否证明当年的报告分数偏高？",
+    "evidence": "论文第 5.1 节描述逐回合平均，代码 get_metrics 用完成条件总数除以条件总数。设两个回合分别完成 2/2 与 1/4，回合平均为 62.5%，条件平均为 50%。若改成 0/2 与 3/4，回合平均为 37.5%，条件平均仍为 50%。",
+    "alternative": "两个构造样例出现了相反的大小关系，说明只知道权重差异，无法判断分差的方向。公开代码与历史评测入口也可能不同。",
+    "limit": "上述样例是独立算例。需要历史脚本、逐回合计数和缺失记录才能量化当时的差异。",
+    "sources": [
+      {
+        "label": "ALFRED · 第 6 页，第 5.1 节",
+        "url": "https://arxiv.org/pdf/1912.01734v2#page=6"
+      },
+      {
+        "label": "固定版本 · eval_task.py 的 get_metrics",
+        "url": "https://github.com/askforalfred/alfred/blob/cd2364252b146361e4cc860faeecdec5888a1eb0/models/eval/eval_task.py#L179-L211"
+      },
+      {
+        "label": "Paper Broadside · PIR-2026-000034",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000034/"
+      }
+    ]
+  },
+  {
+    "id": "kitchen-baseline",
+    "date": "2026-12-31",
+    "paper": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+    "paperUrl": "https://arxiv.org/abs/2303.04137v5",
+    "version": "arXiv v5 · 表 4",
+    "headline": "Kitchen 任务的 213% 提升，能从表 4 直接复算吗？",
+    "verdict": "质疑成立",
+    "summary": "把表中最强基线 0.44 和最佳变体 0.99 直接相比，相对提升为 125%。",
+    "challenge": "复核 PIR-2026-000033。用表 4 中最强基线作为分母，能否复算出第 5.3 节所列 Kitchen p4 的提升幅度？",
+    "evidence": "第 8 页表 4 的 Kitchen p4 列，BeT 为 0.44，DiffusionPolicy-C 为 0.99。相对提升是 (0.99 − 0.44) ÷ 0.44 = 1.25，即 125%。同样算法用于 BlockPush p2，(0.94 − 0.71) ÷ 0.71 约为 32.4%。",
+    "alternative": "若论文先按各次运行分别求相对提升再平均，结果可能有别于汇总值之比。需原始运行记录和分母定义才能检验这项解释。",
+    "limit": "可以确认指定算法和表中数字无法得到 213%。两种结果中最佳变体都优于该基线，对提升幅度的质疑应和对方法本身的判断分开。",
+    "sources": [
+      {
+        "label": "论文 v5 · 第 8 页，表 4 和第 5.3 节",
+        "url": "https://arxiv.org/pdf/2303.04137v5#page=8"
+      },
+      {
+        "label": "Paper Broadside · PIR-2026-000033",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000033/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "海军大反攻 · 论文复核"
+  short_description: "核对一条论文质疑的原文、反证和复算依据，生成可导入的复核卡。"
+  default_prompt: "请用 $paper-fleet-review 复核这篇论文的具体质疑，给出带有原始来源和局限的中文 JSON 复核卡。"
