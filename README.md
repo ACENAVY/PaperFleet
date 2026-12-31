@@ -4,6 +4,8 @@
 
 <p align="center"><strong>做科研要严谨，质疑科研也一样。</strong></p>
 
+<p align="center">🐧 欢迎各位海军同胞献力，维护美好家园！</p>
+
 <p align="center">
   <a href="https://acenavy.github.io/PaperFleet/"><strong>打开论文复核站</strong></a>
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#statements">说法核查</a>
