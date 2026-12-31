@@ -1,0 +1,48 @@
+{
+  "id": "webshop",
+  "date": "2026-12-31",
+  "paper": "WebShop: Towards Scalable Real-World Web Interaction with Grounded Language Agents",
+  "paperUrl": "https://arxiv.org/abs/2207.01206v3",
+  "version": "NeurIPS 2022 会议版 · 公开仓库 64fa2a5 · 搜索模型",
+  "headline": "WebShop 的公开脚本能还原当年的训练集吗？",
+  "verdict": "证据不足",
+  "summary": "公开脚本中，68 对验证样本全部进入训练集。当年实验采用的划分，仍需训练日志核对。",
+  "challenge": "姚顺雨（Shunyu Yao）与 Howard Chen 为论文并列第一作者。公开脚本的重叠是否涉及测试集？能否据此确定 2022 年实验使用的训练样本？",
+  "evidence": "按公开脚本清洗并取首次匹配的索引。训练从 500 开始，验证为 500 至 1499，测试为 0 至 499。1,479 对训练样本含全部 68 对验证样本，涉及 53 条指令。与 704 对测试样本的来源记录交集为 0。\n另按第三方 9 次训练的预测复算。训练量相同时，无重叠组比保留重叠组的搜索词 F1 在验证集低 6.66 个百分点，在测试集低 0.94 个百分点。两组样本内容仍有差异。",
+  "alternative": "仅将训练起点改为 1500 后有 1,411 对。脚本还在查找前单侧清理了键尾空格，导致 11 个键失配。改用原始键定位后，找回 10 对训练样本和 4 对测试样本。训练数为 1,421，符合论文第 4.2 节。",
+  "limit": "论文第 5.1 节说明用开发集调参与选择检查点。直接受影响的是用这份脚本重训 BART、按验证分数选模型的复现实验。核对原论文还需要当年的样本清单、训练日志和选模记录。端到端表现要看实际购物任务的成功率。",
+  "sources": [
+    {
+      "label": "NeurIPS 2022 · 第 6 页 §4.2 与第 7 页 §5.1",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2022/file/82ad13ec01f9fe44c01cb91814fd7b8c-Paper-Conference.pdf#page=6"
+    },
+    {
+      "label": "公开脚本 · 数据划分和键匹配，第 26–69 行",
+      "url": "https://github.com/princeton-nlp/WebShop/blob/64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd/baseline_models/train_search_il.py#L26-L69"
+    },
+    {
+      "label": "公开数据 · human_goals.json 与 goal_query_map.json",
+      "url": "https://github.com/princeton-nlp/WebShop/tree/64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd/baseline_models/data"
+    },
+    {
+      "label": "外部对照实验 · 三组训练划分与逐条预测",
+      "url": "https://github.com/shaoxiangm/webshop-split-audit/tree/7b1514754b397c331bdd650ff9bea4b5f2df0655"
+    },
+    {
+      "label": "2022-07-23 · 作者说明预期的训练、验证、测试划分",
+      "url": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1193203192"
+    },
+    {
+      "label": "2022-08-30 · 读者指出训练起点与上述说明不符",
+      "url": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1231620965"
+    },
+    {
+      "label": "2026-12-30 · Issue #63 记录重叠与空格匹配问题",
+      "url": "https://github.com/princeton-nlp/WebShop/issues/63"
+    },
+    {
+      "label": "2026-12-31 · PR #64 提出两处修复及回归测试",
+      "url": "https://github.com/princeton-nlp/WebShop/pull/64"
+    }
+  ]
+}

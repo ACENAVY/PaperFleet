@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import {
-  ArrowRight, BookOpen, Bot, Check, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
-  FileText, FileUp, ImageDown, Link2, Trash2,
+  ArrowRight, BookOpen, Bot, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
+  FileUp, ImageDown, Link2, Trash2,
 } from 'lucide-react'
 import {
-  buildPrompt, cardText, cards, caseLink, criteria, downloadSkill, index, isLink,
-  parseDraft, repoUrl, saveFile, verdicts, verifyReview, type Card, type Review,
+  buildPrompt, cardText, cards, criteria, downloadSkill, index, topics,
+  parseDraft, repoUrl, saveFile, submissionPrompt, verdicts, verifyReview, type Card, type Review,
 } from './reviews'
-import { arxivId, materialFor, matchPapers, pdfUrl, searchOnline, type Paper } from './papers'
+import { bibKey, bibTeX, completeCitation, matchPapers, paperPrompt, pdfUrl, type Paper } from './papers'
 import { Badge, crew, Out, styles, type Feedback } from './ui'
 import { poster } from './poster'
+import { discussionFor, linkedId, type RecordEntry } from './cases'
+import { Discussion, WebshopDetails } from './features'
+import { statements } from './statements'
+import { intakePrompt } from './intake'
 
 type Action = () => void
 const errText = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试'
@@ -23,9 +27,10 @@ export function Guidelines({ tools }: { tools: Action }) {
     </div>
     <h3>从搜索到分享</h3>
     <ol>
-      <li>输入论文标题、DOI、arXiv 或 PIR 编号，核实版本后点“开始复核”。</li>
-      <li>定位具体质疑，粘贴原文或从本机 PDF 选取段落，复制专属 Prompt 给你的 Agent。</li>
-      <li>导入 Agent 返回的 JSON，逐项检查原文、反证与边界。可以下载图片，或将草稿留在本机。</li>
+      <li>输入论文标题、DOI、arXiv 或 PIR 编号，选择对应版本，点“复制 Prompt”。</li>
+      <li>把指令交给 Agent，由它核对版本、查找原文和更正、复算并准备投稿。</li>
+      <li>直接查看 Agent 提供的 PR 预览，或将 JSON 导入本站，查看卡片与下载图片。</li>
+      <li>确认好公开内容后，授权 Agent 向 GitHub 发起草稿 PR。</li>
     </ol>
     <p>示例卡由 AI 辅助核对公开材料。本机草稿仅保存在当前浏览器。公开收录由维护者检查来源、反证、利益冲突和授权，保留原始出处、更正与回应。任何人均可提交反证。</p>
     {repoUrl && <p><Out href={repoUrl + '/issues/new'}>提交纠错或回应</Out></p>}
@@ -43,9 +48,11 @@ export function Sources() {
       <Out href="https://github.com/stlin256/paper-broadside/blob/main/DATA-LICENSE.md">原站许可说明</Out>
       <Out href={index.license}>CC BY 4.0</Out>
     </div>
+    <h3>机构公告</h3>
+    <p>按论文整理 <Out href="https://ori.hhs.gov/content/case_summary">美国科研诚信办公室（ORI）公告</Out>。每张卡标注 DOI、公告日期和涉事图表或段落。多个条目可能出自同一份公告。</p>
     <h3>论文检索和本地数据</h3>
     <p>检索时，标题、DOI 或 arXiv 编号会发送到 Crossref、DataCite 等公开文献索引。PIR 编号在本地匹配。每篇论文、出版物和外部材料按原来源许可使用。</p>
-    <p>PDF 文字提取、复核卡预览、导入和导出都在浏览器内完成。交给 Agent 前，先确认要分享的摘录和附件。本机草稿建议及时导出备份。</p>
+    <p>BibTeX 生成、截图打包、复核卡预览和导出都在浏览器内完成。交给 Agent 前，先确认要分享的摘录和附件。本机草稿建议及时导出备份。</p>
     <div className="actions">
       <button className="button" onClick={() => saveFile('paper-broadside-index.json', JSON.stringify(index, null, 2), 'application/json')}><Download size={17} />下载质疑索引</button>
       <Out href="https://www.crossref.org/">Crossref</Out><Out href="https://datacite.org/">DataCite</Out>
@@ -76,7 +83,7 @@ export function AgentPanel({ feedback, begin, importCard }: { feedback: Feedback
     <div className="agent-intro">
       {crew('合理解释')}
       <div><h3>把复核任务交给你的 Agent</h3>
-        <p>复制通用指令，附上论文和质疑。也可以先<button className="inline-link" onClick={begin}>搜索论文</button>，自动带上对应的来源和材料。</p>
+        <p>给出论文名或截图，Agent 会查原文、核实证据、生成 PR 预览。也可以先<button className="inline-link" onClick={begin}>搜索论文</button>，自动带上对应的来源和材料。</p>
       </div>
     </div>
     <p>常用 Codex 时，解压 Skill 包，把整个 <code>paper-fleet-review</code> 文件夹放到 <code>~/.codex/skills/</code>，在新对话中用 <code>$paper-fleet-review</code> 调用。</p>
@@ -84,107 +91,44 @@ export function AgentPanel({ feedback, begin, importCard }: { feedback: Feedback
   </div>
 }
 
-export function PaperPanel({ initial, feedback, importCard }: { initial: Paper; feedback: Feedback; importCard: Action }) {
-  const [paper, setPaper] = useState(initial)
-  const [challenge, setChallenge] = useState(initial.question || '')
-  const [excerpt, setExcerpt] = useState('')
-  const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
-  const [pdfText, setPdfText] = useState('')
-  const [notice, setNotice] = useState('')
-  const input = useRef<HTMLInputElement>(null)
-  const textField = useRef<HTMLTextAreaElement>(null)
-  const manual = initial.origin === '手动填写'
-  const pdf = paper.pdf || pdfUrl(paper.url)
-  const handout = materialFor(paper, challenge, excerpt)
-  const prompt = buildPrompt(handout)
-
-  useEffect(() => {
-    if (manual || initial.abstract) return
-    const key = arxivId(initial.url) || initial.doi
-    if (!key) return
-    const controller = new AbortController()
-    searchOnline(key, controller.signal).then(({ results }) => {
-      if (controller.signal.aborted) return
-      const record = results[0]
-      if (record) setPaper(current => ({ ...current, abstract: record.abstract, pdf: current.pdf || record.pdf }))
-    }).catch(() => {})
-    return () => controller.abort()
-  }, [initial, manual])
-
-  async function attach(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    setError('')
-    setProgress('正在打开 PDF…')
+export function PaperActions({ paper, feedback }: { paper: Paper; feedback: Feedback }) {
+  const [busy,setBusy]=useState(false)
+  async function download() {
+    setBusy(true)
+    let item=paper
     try {
-      const { readPDF } = await import('./pdf')
-      const result = await readPDF(file, setProgress)
-      setPdfText(result.text)
-      setNotice(`已提取 ${result.read} / ${result.total} 页文字${result.truncated ? '，已达到长度上限' : ''}。请选中相关段落加入摘录。`)
-      if (!paper.title) setPaper(p => ({ ...p, title: file.name.replace(/\.pdf$/i, '') }))
-    } catch (e) { setError('读取 PDF 失败。' + errText(e)) }
-    finally { setProgress('') }
+      item=await completeCitation(paper)
+    } catch { /* A partial record still links to the selected source. */ }
+    finally { setBusy(false) }
+    saveFile(bibKey(item)+'.bib',bibTeX(item),'application/x-bibtex;charset=utf-8')
+    if (!item.authors?.length) feedback.toast('已导出可用题录，作者信息由 Agent 从原文补齐')
   }
-  function includeText() {
-    const field = textField.current!
-    const selection = field.value.slice(field.selectionStart, field.selectionEnd)
-    if (!selection) { feedback.toast('先在提取的文字里选中需要的段落'); return }
-    if (selection.length + excerpt.length > 30000) { feedback.toast('摘录过长，请缩短至三万字以内'); return }
-    const page = field.value.slice(0, field.selectionStart).match(/【PDF 第 \d+ 页】/g)?.at(-1)
-    setExcerpt([excerpt, selection.startsWith('【PDF') ? selection : [page, selection].filter(Boolean).join('\n')].filter(Boolean).join('\n\n'))
-    feedback.toast('已加入原文摘录')
-  }
-
-  return <div className="reading">
-    {manual ? <>
-      <label>论文标题<input value={paper.title} onChange={e => setPaper({ ...paper, title: e.target.value })} placeholder="输入题名或上传 PDF" /></label>
-      <label>原文链接<input type="url" value={paper.url} onChange={e => setPaper({ ...paper, url: e.target.value.trim() })} placeholder="https://…" /></label>
-      {paper.url && !isLink(paper.url) && <p className="error">请填写 HTTPS 链接。</p>}
-    </> : <>
-      <h3>{paper.title}</h3>
-      <div className="small-meta">{[paper.citation, paper.doi].filter(Boolean).join(' · ')}</div>
-    </>}
-    <div className="actions paper-actions">
-      <Out href={paper.url}><BookOpen size={16} />查看原文</Out>
-      {pdf && <Out href={pdf}><FileText size={16} />查看 / 下载 PDF</Out>}
-      <button className="text-button" onClick={() => saveFile('paper-materials.md', handout, 'text/markdown;charset=utf-8')}><Download />下载复核材料</button>
+  return <div className="paper-actions">
+    <button className="button" onClick={download} disabled={busy}><Download size={16}/>{busy?'获取题录中…':'下载 BibTeX'}</button>
+    <div className="copy-prompt">
+      <button className="button primary" onClick={()=>feedback.copy(paperPrompt(paper),'已复制含 BibTeX 的指令，粘贴给 Agent 即可')}><Copy size={16}/>复制 Prompt</button>
+      <button className="button primary" title="下载 Prompt" aria-label="下载 Prompt" onClick={()=>saveFile(bibKey(paper)+'-prompt.txt',paperPrompt(paper),'text/plain;charset=utf-8')}><Download size={16}/></button>
     </div>
-    {paper.issue && <div className="clue">
-      <Out href={caseLink(paper.issue.id)}>{paper.issue.id} · 原始质疑</Out>
-      <p>{paper.issue.claim}</p>
-      <div className="small-meta">原登记评估　{paper.issue.assessment} · 更新于 {paper.issue.updated}</div>
-      <Out href={index.license}>Paper Broadside contributors · CC BY 4.0 · 摘录</Out>
-    </div>}
-    {paper.abstract && <details>
-      <summary>查看索引摘要 <ChevronDown size={16} /></summary><p className="abstract">{paper.abstract}</p>
-    </details>}
-    <label>要复核的具体问题
-      <textarea rows={2} placeholder={paper.issue ? '可补充更具体的问题，留空则复核上方原始质疑' : '例如，表 2 和正文中的数字是否用了同一个分母？'} value={challenge} maxLength={4000} onChange={e => setChallenge(e.target.value)} />
-    </label>
-    <div className="label-row"><label htmlFor="excerpt">原文摘录或补充材料</label>
-      <button className="text-button" disabled={!!progress} onClick={() => input.current?.click()}><FileUp />从本机 PDF 提取</button>
-      <input type="file" hidden accept=".pdf,application/pdf" ref={input} onChange={attach} />
-    </div>
-    {progress && <p role="status">{progress}</p>}
-    {error && <p role="alert" className="error">{error}</p>}
-    {pdfText && <div className="extraction">
-      <p>{notice}</p><textarea ref={textField} aria-label="本机 PDF 文字" value={pdfText} rows={7} readOnly />
-      <div className="actions"><button className="text-button" onClick={includeText}><Check />加入选中文段</button>
-        <button className="text-button" onClick={() => saveFile('paper-text.txt', pdfText, 'text/plain;charset=utf-8')}><Download />下载已提取文本</button>
-        <button className="text-button" onClick={() => setPdfText('')}>收起文本</button></div>
-    </div>}
-    <textarea id="excerpt" rows={3} value={excerpt} maxLength={30000} onChange={e => setExcerpt(e.target.value)} placeholder="可粘贴方法、表格、作者回应等，注明版本和页码。" />
-    <p className="hint">Prompt 会带上以上材料和复核规则，交给你使用的 Agent 即可。</p>
-    {!manual || (paper.title.trim() && isLink(paper.url)) ?
-      <PromptBox prompt={prompt} feedback={feedback} importCard={importCard} /> :
-      <><p className="hint">填好题名和 HTTPS 原文链接即可生成专属 Prompt。</p>{feedback.feedback}</>}
   </div>
 }
 
-export function CardPanel({ card, feedback, remove, review }: {
-  card: Card; feedback: Feedback; remove: (id: string) => void; review: (paper: Paper) => void
+export function PaperPanel({ initial, feedback }: { initial: Paper; feedback: Feedback }) {
+  const pdf=initial.pdf || pdfUrl(initial.url)
+  return <div className="reading paper-brief">
+    <h3>{initial.title || initial.url}</h3>
+    <div className="small-meta">{[initial.citation,initial.issue?.id].filter(Boolean).join(' · ')}</div>
+    <PaperActions paper={initial} feedback={feedback}/>
+    <p className="hint">Prompt 已带上题录。发给 Agent，等它查完原文、整理好 PR 后确认即可。</p>
+    <div className="paper-links">
+      <Out href={initial.url}>查看原文</Out>
+      {pdf && <Out href={pdf}>下载 PDF</Out>}
+    </div>
+    {feedback.feedback}
+  </div>
+}
+
+export function CardPanel({ card, feedback, remove, review, progress }: {
+  card: Card; feedback: Feedback; remove: (id: string) => void; review: (paper: Paper) => void; progress: (r:RecordEntry) => void
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -192,11 +136,11 @@ export function CardPanel({ card, feedback, remove, review }: {
   const official = card.finding
   const shareUrl = location.origin + location.pathname + '#card/' + card.id
   const json = JSON.stringify(verifyReview(card, true), null, 2)
-  const linkedCase = card.sources.find(s => s.url.startsWith('https://stlin256.github.io/paper-broadside/cases/'))
+  const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
   function openPaper() {
-    const found = linkedCase && matchPapers(linkedCase.url)[0]
+    const found = linkedCase && matchPapers(linkedCase.id)[0]
     const paper = found || { title: card.paper, url: card.paperUrl, citation: card.version, origin: 'Paper Fleet' }
-    review({ ...paper, question: card.challenge })
+    review({ ...paper, question: card.challenge + (card.id === 'webshop' ? '\n请独立核对论文、脚本和两份数据。\n' + card.sources.slice(0,3).map(s=>s.label+' '+s.url).join('\n') : '') })
   }
   async function downloadImage() {
     setBusy(true)
@@ -210,29 +154,34 @@ export function CardPanel({ card, feedback, remove, review }: {
     <Out href={card.paperUrl}>{card.paper}</Out>
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
+    {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>{linkedCase.id} · 查看进展或补充回应 <ArrowRight/></button>}
+    {card.id === 'webshop' && <WebshopDetails/>}
+    <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
     {official && <div className="clue">
       <Out href={official.url}>{official.institution} · {official.date}</Out>
-      <p>{official.scope}</p>
+      <p>适用范围　{card.limit}</p>
     </div>}
     <div className="parts">
-      <h4>待核问题</h4><p>{card.challenge}</p>
+      {!official && <><h4>待核问题</h4><p>{card.challenge}</p></>}
       <h4>核查依据</h4><p>{card.evidence}</p>
-      <h4>其他解释与反证</h4><p>{card.alternative}</p>
-      <h4>结论边界</h4><p>{card.limit}</p>
+      {card.strength && <><h4>值得肯定的做法</h4><p>{card.strength}</p></>}
+      {!official && <><h4>其他解释与反证</h4><p>{card.alternative}</p>
+      <h4>复核范围</h4><p>{card.limit}</p></>}
       <h4>核对来源</h4>
       {card.sources.map((s, i) => <div key={i}><Out href={s.url}>{s.label}</Out></div>)}
-      {linkedCase && <p className="hint">质疑线索经转述 · Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></p>}
+      {linkedCase && !linkedCase.sourceUrl && <p className="hint">质疑线索经转述 · Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></p>}
     </div>
     <div className="actions main-actions">
       <button className="button primary" disabled={busy} onClick={downloadImage}><ImageDown size={17} />下载图片</button>
       <button className="button" onClick={() => saveFile(card.id + '.json', json, 'application/json')}><FileJson size={17} />下载 JSON</button>
       <button className="button" onClick={() => feedback.copy(cardText(card), '复核卡文字已复制')}><Copy size={16} />复制卡片</button>
-      {!draft && <button className="button" onClick={() => feedback.copy(shareUrl, '分享链接已复制')}><Link2 size={16} />分享链接</button>}
+      {!draft && <button className="button" onClick={() => feedback.copy(shareUrl, ['localhost','127.0.0.1'].includes(location.hostname) ? '已复制本机链接，暂不能对外分享' : '分享链接已复制')}><Link2 size={16} />分享链接</button>}
     </div>
     <div className="next-step">
-      <button className="text-button" onClick={openPaper}><Bot />用自己的 Agent 复核</button>
+      {!draft && <button className="text-button" onClick={()=>feedback.copy(buildPrompt([card.paper,card.paperUrl,card.version,card.challenge,...card.sources.map(s=>s.label+' '+s.url)].join('\n')), '已复制完整复核指令')}><Bot />复制复核指令</button>}
+      <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>
       {draft && <button className="text-button danger" onClick={() => setConfirmDelete(!confirmDelete)}><Trash2 />删除草稿</button>}
-      {!draft && repoUrl && <Out href={repoUrl + '/issues/new?title=' + encodeURIComponent('复核反馈 · ' + card.headline)}>纠错或回应</Out>}
+      {!draft && <button className="text-button" onClick={()=>feedback.copy(intakePrompt('补充证据',{cardId:card.id,paper:card.paper,paperUrl:card.paperUrl,claim:card.challenge,sources:card.sources}), '已复制这张卡的补证与回应指令')}><Copy/>复制补证或回应指令</button>}
     </div>
     {confirmDelete && <div className="next-step">
       <span>删除此设备中的这份草稿？</span>
@@ -241,8 +190,9 @@ export function CardPanel({ card, feedback, remove, review }: {
     </div>}
     {draft && repoUrl && <details>
       <summary>提交公开复核 <ChevronDown /></summary>
-      <p>核对来源并去掉私人信息后，复制 JSON，到 GitHub 新建文件并提交 PR。提交的内容将公开，维护者复核后方可收录。</p>
+      <p>可先让本地 Agent 列出拟提交的 JSON 和声明，等你明确同意后再发起 PR。请核对来源并删除私人信息。公开仓库的草稿 PR 也会公开。</p>
       <div className="actions">
+        <button className="text-button" onClick={()=>feedback.copy(submissionPrompt(card),'已复制投稿预览指令，尚未提交')}><Bot/>复制 Agent 投稿指令</button>
         <button className="text-button" onClick={() => feedback.copy(json, '投稿内容已复制')}>复制 JSON</button>
         <Out href={repoUrl + '/new/main?filename=data/reviews/' + card.date + '-' + card.id + '.json'}>到 GitHub 投稿</Out>
       </div>
@@ -282,7 +232,7 @@ export function ImportPanel({ save }: { save: (review: Review) => void }) {
     {preview && <div className="clue"><Badge value={preview.verdict} /><h4>{preview.headline}</h4><p>{preview.summary}</p>
       <Out href={preview.paperUrl}>{preview.paper}</Out>
       <details><summary>核对完整内容 <ChevronDown /></summary>
-        <p>{preview.challenge}</p><p>{preview.evidence}</p><p>{preview.alternative}</p><p>{preview.limit}</p>
+        <p>{preview.challenge}</p><p>{preview.evidence}</p>{preview.strength && <p>{preview.strength}</p>}<p>{preview.alternative}</p><p>{preview.limit}</p>
         {preview.sources.map((s, i) => <div key={i}><Out href={s.url}>{s.label}</Out></div>)}
       </details>
     </div>}

@@ -1,0 +1,50 @@
+{
+  "experts": [],
+  "rounds": [
+    {
+      "id": "PIR-2026-000137",
+      "version": "arXiv v2 · 对照 v1 第 12 页表 3",
+      "sourceUpdated": "2026-12-30",
+      "field": "机器人评测",
+      "entries": [],
+      "events": [
+        {
+          "date": "2026-12-27",
+          "kind": "更正",
+          "text": "StarVLA v2 的表 3 已将 π₀-FAST 一行的平均值从 48.3% 改为 32.1%，与四项等权复算一致。",
+          "url": "https://arxiv.org/pdf/2604.05014v2#page=12"
+        }
+      ]
+    },
+    {
+      "id": "PIR-2026-000144",
+      "version": "arXiv v1 与 v4 · 第 5 页第 IV 节",
+      "sourceUpdated": "2026-12-30",
+      "field": "机器人学习",
+      "entries": [],
+      "events": [
+        {
+          "date": "2026-01-08",
+          "kind": "更正",
+          "text": "π₀ v4 已将第 IV 节的目标方向改成 A − ε，和同段给出的路径导数一致。训练时采用的方向还需对照代码快照。",
+          "url": "https://arxiv.org/pdf/2410.24164v4#page=5"
+        }
+      ]
+    },
+    {
+      "id": "PF-2026-000001",
+      "version": "NeurIPS 2022 会议版 · 公开仓库 64fa2a5 · 搜索模型",
+      "sourceUpdated": "2026-12-31",
+      "field": "机器学习评测",
+      "entries": [],
+      "events": [
+        {
+          "date": "2026-12-31",
+          "kind": "补充材料",
+          "text": "社区提交了修正训练集起点与原始键匹配的 PR。该方案可以用公开数据得到论文记载的训练样本总数。",
+          "url": "https://github.com/princeton-nlp/WebShop/pull/64"
+        }
+      ]
+    }
+  ]
+}

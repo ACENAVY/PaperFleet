@@ -7,8 +7,10 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 try {
-  const { cards, parseDraft, verifyReview, buildPrompt, index } = await server.ssrLoadModule('/src/reviews.ts')
-  const { matchPapers, materialFor } = await server.ssrLoadModule('/src/papers.ts')
+  const { cards, parseDraft, verifyReview, buildPrompt, submissionPrompt, topics, headline, cardText } = await server.ssrLoadModule('/src/reviews.ts')
+  const { matchPapers, materialFor, searchOnline } = await server.ssrLoadModule('/src/papers.ts')
+  const { readRounds, linkedId, forIssue, splitOpinions, panelStatus } = await server.ssrLoadModule('/src/cases.ts')
+  const { statements, checkStatements, tally } = await server.ssrLoadModule('/src/statements.ts')
   assert.equal(cards.length, new Set(cards.map(c => c.id)).size, 'Duplicate card ID')
   for (const card of cards) {
     if (card.finding) continue
@@ -17,14 +19,78 @@ try {
   const sample = cards.find(c => c.kind === '示例')
   assert.throws(() => parseDraft(JSON.stringify({ ...sample, verdict: '已认定不端' })))
   assert.throws(() => parseDraft(JSON.stringify({ ...sample, paperUrl: 'javascript:void(0)' })))
-  for (const row of index.records) {
+  assert.ok(submissionPrompt(sample).includes('明确同意'))
+  assert.ok(buildPrompt().includes('不得自动'))
+  assert.throws(() => verifyReview({...sample, strength: '长'.repeat(161)}))
+  assert.ok(cardText(cards.find(c=>c.id==='resnet-top5')).includes('值得肯定的做法'))
+  assert.equal(new Set(topics.map(t=>t.id)).size,topics.length)
+  for (const row of topics) {
     const matches = matchPapers(row.id)
     assert.equal(matches.length, 1, 'Ambiguous PIR ' + row.id)
     assert.equal(matches[0].issue.id, row.id)
     const prompt = buildPrompt(materialFor(matches[0], '', ''))
     assert.ok(prompt.includes(row.claim) && prompt.includes(row.url))
   }
-  console.log(`Checked ${cards.length} review cards and ${index.records.length} indexed records.`)
+  assert.equal(linkedId(headline),'PF-2026-000001')
+  assert.equal(matchPapers('姚顺雨')[0].issue.id, linkedId(headline))
+  const webshop = matchPapers('PF-2026-000001')[0]
+  const context = materialFor(webshop,'','')
+  assert.ok(context.includes('webshop-split-audit') && context.includes('作者说明'))
+  assert.ok(!materialFor(webshop,'','',false).includes('webshop-split-audit'))
+  assert.ok(!materialFor(matchPapers('PIR-2026-000175')[0],'','').includes('webshop-split-audit'))
+  assert.ok(forIssue('PIR-2026-000175').some(c=>c.id==='locomo-version'))
+  assert.ok(!forIssue('PIR-2026-000207').some(c=>c.id==='locomo-version'))
+  assert.ok(!matchPapers('2604.05014v1').some(p=>p.issue?.id==='PIR-2026-000137'))
+  const originalFetch = globalThis.fetch
+  try {
+    globalThis.fetch = async () => { throw Error('test offline') }
+    const offline = async q => (await searchOnline(q,new AbortController().signal)).results[0]?.url
+    assert.equal(await offline('10.1038/nature14539'),'https://doi.org/10.1038/nature14539')
+    assert.equal(await offline('2604.05014v1'),'https://arxiv.org/abs/2604.05014v1')
+  } finally { globalThis.fetch = originalFetch }
+
+  // Synthetic fixtures never enter the site or its public data.
+  const topic = topics.find(t=>t.id==='PIR-2026-000137')
+  const ref = forIssue(topic.id)[0]
+  const experts = [1,2,3].map(n=>({githubId:n, institution:n===3?'B':'A', fields:['Test'], record:'https://example.org/'+n}))
+  const tests = [1,2,3,4].map(n=>({...ref,id:'test-'+n,kind:'已复核',verdict:n===4?'证据不足':'原文支持'}))
+  const entries = tests.map((c,i)=>({cardId:c.id,githubId:i+1,pr:i+1,evidenceGroup:'A',invited:i<3,noConflict:true}))
+  const round = {id:topic.id, field:'Test', sourceUpdated:topic.updated, version:ref.version, entries, events:[],
+    decision:{date:ref.date,verdict:'原文支持',text:'test',url:'https://example.org/review'}}
+  const run = (patch={}, library=tests) => readRounds({experts,rounds:[{...round,...patch}]},library,topics)[0]
+  assert.equal(run().status,'已澄清')
+  const reopened = readRounds({experts,rounds:[round]},tests,topics,[{card:ref,reviewRequired:true}])[0]
+  assert.equal(reopened.status,'重新复核中')
+  assert.equal(reopened.decision,undefined)
+  assert.equal(reopened.publicEntries.length,1)
+  assert.equal(run().publicEntries.length,1)
+  assert.equal(run().invited.length,3)
+  assert.equal(run({decision:undefined}).status,'复核中')
+  assert.equal(run({sourceUpdated:'2000-01-01'}).decision,undefined)
+  assert.equal(run({events:[{kind:'重新复核',text:'test',date:ref.date,url:'https://example.org/update'}]}).status,'重新复核中')
+  assert.equal(run({entries:entries.slice(0,2)}).decision,undefined)
+  assert.equal(run({},[{...tests[0],verdict:'证据不足'},...tests.slice(1)]).decision,undefined)
+  assert.equal(panelStatus(['合理解释','合理解释','合理解释'],1),'会审中')
+  assert.equal(splitOpinions(['原文支持','原文支持','证据不足'])[0].percentage,66.7)
+  assert.throws(()=>run({entries:[...entries,entries[0]]}))
+  assert.throws(()=>run({field:'Different'}))
+  assert.throws(()=>run({version:'Different'}))
+  assert.throws(()=>run({entries:[{...entries[0],noConflict:false}]}))
+  assert.throws(()=>run({},[{...tests[0],kind:'示例'},...tests.slice(1)]))
+  assert.throws(()=>run({},[{...tests[0],verdict:'已认定不端'},...tests.slice(1)]))
+
+  const example = statements.find(s=>s.id==='webshop-search-68')
+  assert.equal(tally([example]).falseClaims,0)
+  const disputed = {...example,status:'已核实失实'}
+  assert.throws(()=>checkStatements([disputed],cards))
+  assert.throws(()=>checkStatements([example,{...example,id:'new',url:'https://example.org/repost'}],cards))
+  const review = {reviewers:[1,2],noConflict:true,date:example.date,decision:'https://example.org/ruling'}
+  assert.throws(()=>checkStatements([{...disputed,review:{...review,reviewers:[1,1]}}],cards))
+  assert.equal(tally(checkStatements([{...disputed,review}],cards)).falseClaims,1)
+  for (const status of ['已更正','复议中','待核实','证据不足']) {
+    assert.equal(tally(checkStatements([{...disputed,review,status}],cards)).falseClaims,0)
+  }
+  console.log(`Checked ${cards.length} cards, ${topics.length} topics, invitations, corrections and statement counts.`)
 } finally {
   await server.close()
 }

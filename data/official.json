@@ -1,0 +1,134 @@
+[
+  {
+    "id": "ori-j-biopsych-2019-04-007",
+    "paper": "Effects of L-DOPA Monotherapy on Psychomotor Speed and [¹¹C]Raclopride Binding in High Risk Older Adults With Depression",
+    "doi": "10.1016/j.biopsych.2019.04.007",
+    "journal": "Biol. Psychiatry 2019",
+    "locator": "入组核对",
+    "headline": "47 名受试者是否全都符合方案？",
+    "scope": "方法部分报告全员符合入排标准。ORI 核查发现，47 人中有 15 人的用药情况不符合方案要求。",
+    "date": "2024-10-15",
+    "url": "https://ori.hhs.gov/content/case-summary-rutherford-bret"
+  },
+  {
+    "id": "ori-s41598-021-96351-2",
+    "paper": "Human induced pluripotent stem cell-derived platelets loaded with lapatinib effectively target HER2+ breast cancer metastasis to the brain",
+    "doi": "10.1038/s41598-021-96351-2",
+    "journal": "Sci Rep. 2021",
+    "locator": "图 2D",
+    "headline": "图 2D 的电镜照片来自哪种样本？",
+    "scope": "图 2D 所用照片来自未载药的供者血小板，却被标注为另一来源的载药血小板。公告同时指出未恰当注明原图来源。",
+    "date": "2024-09-17",
+    "url": "https://ori.hhs.gov/content/case-summary-bhan-arunoday-k"
+  },
+  {
+    "id": "ori-nnm-12-200",
+    "paper": "Tetraiodothyroacetic acid-conjugated PLGA nanoparticles: a nanomedicine approach to treat drug-resistant breast cancer",
+    "doi": "10.2217/nnm.12.200",
+    "journal": "Nanomedicine (Lond) 2013",
+    "locator": "图 3A",
+    "headline": "纳米医学论文图 3A 的图像是否被重复标注？",
+    "scope": "公告将图 3A 的 FGF2 等标注与 2005 年论文逐一比对，列出同源图像在不同处理条件下重复出现的情况。",
+    "date": "2024-06-04",
+    "url": "https://ori.hhs.gov/content/case-summary-mousa-shaker"
+  },
+  {
+    "id": "ori-2159-8290-cd-11-0241",
+    "paper": "Increased levels of COX-2 and prostaglandin E2 contribute to elevated aromatase expression in inflamed breast tissue of obese women",
+    "doi": "10.1158/2159-8290.CD-11-0241",
+    "journal": "Cancer Discov. 2012",
+    "locator": "图 2B",
+    "headline": "图 2B 的内参条带是否相互独立？",
+    "scope": "公告指明图 2B 的 β-Actin 面板中，所有泳道都来自同一条带的处理和复制。",
+    "date": "2023-09-13",
+    "url": "https://ori.hhs.gov/content/case-summary-dannenberg-andrew"
+  },
+  {
+    "id": "ori-hep-25872",
+    "paper": "Cyclic AMP/PKA-dependent Paradoxical Activation of Raf/MEK/ERK Signaling in Polycystin-2 Defective Mice Treated with Sorafenib",
+    "doi": "10.1002/hep.25872",
+    "journal": "Hepatology 2012a",
+    "locator": "图 3",
+    "headline": "图 3 的 pERK 条带能区分这些处理条件吗？",
+    "scope": "公告列明图 3 的 pERK 面板中，第 1、2 道与第 3、4 道相同，第 2、4、5 道也相同。",
+    "date": "2023-04-13",
+    "url": "https://ori.hhs.gov/content/case-summary-spirli-carlo"
+  },
+  {
+    "id": "ori-j-jad-2020-01-066",
+    "paper": "Neuroanatomical predictors of L-DOPA response in older adults with psychomotor slowing and depression: A pilot study",
+    "doi": "10.1016/j.jad.2020.01.066",
+    "journal": "J. Affect. Disord. 2020",
+    "locator": "方法与结果",
+    "headline": "试点研究报告的用药排除条件是否执行？",
+    "scope": "方法和结果部分报告所有人均符合方案。公告指出部分受试者未满足用药排除条件，该项未列出确切人数。",
+    "date": "2024-10-15",
+    "url": "https://ori.hhs.gov/content/case-summary-rutherford-bret"
+  },
+  {
+    "id": "ori-01-fjc-0000175438-94906-a0",
+    "paper": "The proangiogenic action of thyroid hormone analogue GC-1 is initiated at an integrin",
+    "doi": "10.1097/01.fjc.0000175438.94906.a0",
+    "journal": "J. Cardiovasc. Pharmacol. 2005",
+    "locator": "图 2A 与 4A",
+    "headline": "两幅图中的不同实验条件为何共用图像？",
+    "scope": "公告把图 2A 标为 FGF2 的图像与图 4A 标为 GC-1 的图像列入同一来源组，并同时列出另一篇论文中的对应图像。",
+    "date": "2024-06-04",
+    "url": "https://ori.hhs.gov/content/case-summary-mousa-shaker"
+  },
+  {
+    "id": "ori-hep-24723",
+    "paper": "Altered Store Operated Calcium Entry Increases Cyclic 3’,5’-Adenosine Monophosphate Production and Extracellular Signal-Regulated Kinases 1 and 2 Phosphorylation in Polycystin-2-Defective Cholangiocytes",
+    "doi": "10.1002/hep.24723",
+    "journal": "Hepatology 2012b",
+    "locator": "图 6A",
+    "headline": "图 6A 的两组 ERK 泳道来自独立记录吗？",
+    "scope": "公告指出图 6A 的 ERK 面板里，标为 WT 的第 1 至 3 道与标为 Pkd2KO 的第 4 至 6 道相同。",
+    "date": "2023-04-13",
+    "url": "https://ori.hhs.gov/content/case-summary-spirli-carlo"
+  },
+  {
+    "id": "ori-jbc-m705409200",
+    "paper": "EP2 and EP4 receptors regulate aromatase expression in human adipocytes and breast cancer cells. Evidence of a BRCA1 and p300 exchange",
+    "doi": "10.1074/jbc.M705409200",
+    "journal": "J Biol Chem. 2008",
+    "locator": "图 6D",
+    "headline": "图 6D 的两种蛋白为何出现同源条带？",
+    "scope": "公告将 BRCA1 面板第 3 至 4 道和 Aromatase 面板第 1 至 2 道对应起来，指出它们由相同来源图像处理后重复使用。",
+    "date": "2023-09-13",
+    "url": "https://ori.hhs.gov/content/case-summary-dannenberg-andrew"
+  },
+  {
+    "id": "ori-j-jagp-2020-11-001",
+    "paper": "Slowed Processing Speed Disrupts Patient Expectancy in Late Life Depression",
+    "doi": "10.1016/j.jagp.2020.11.001",
+    "journal": "Am. J. Geriatr. Psychiatry 2021a",
+    "locator": "方法与结果",
+    "headline": "108 人样本里有多少人未满足用药标准？",
+    "scope": "论文报告所有人都符合研究方案。公告指出 108 人中有 30 人的用药情况未满足排除标准，并明确定位到方法和结果部分。",
+    "date": "2024-10-15",
+    "url": "https://ori.hhs.gov/content/case-summary-rutherford-bret"
+  },
+  {
+    "id": "ori-hep-26554",
+    "paper": "Protein Kinase A-Dependent pSer(675)-β-catenin, a Novel Signaling Defect in a Mouse Model of Congenital Hepatic Fibrosis",
+    "doi": "10.1002/hep.26554",
+    "journal": "Hepatology 2013",
+    "locator": "图 1A",
+    "headline": "图 1A 两组条带是否呈镜像重复？",
+    "scope": "公告指出图 1A 的 pSer675-β-Cat 面板中，WT 的第 1 至 3 道与 PC-KO 的第 4 至 6 道互为镜像。",
+    "date": "2023-04-13",
+    "url": "https://ori.hhs.gov/content/case-summary-spirli-carlo"
+  },
+  {
+    "id": "ori-hep-28138",
+    "paper": "Posttranslational Regulation of Polycystin-2 Protein Expression as a Novel Mechanism of Cholangiocyte Reaction and Repair from Biliary Damage",
+    "doi": "10.1002/hep.28138",
+    "journal": "Hepatology 2015",
+    "locator": "图 2A",
+    "headline": "图 2A 的 PC2 面板哪两道被认定重复？",
+    "scope": "公告把图 2A 中标为 TNFα 的第 4 道和标为 Mix 的第 5 道列作相同的 PC2 条带。",
+    "date": "2023-04-13",
+    "url": "https://ori.hhs.gov/content/case-summary-spirli-carlo"
+  }
+]

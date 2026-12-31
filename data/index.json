@@ -1,7 +1,7 @@
 {
   "source": "https://stlin256.github.io/paper-broadside/registry.json",
   "date": "2026-12-31",
-  "attribution": "© 2026 Paper Broadside contributors · CC BY 4.0 · 提取题录、主张及状态，按编号排序。保留原编号，补齐 DOI 链接。",
+  "attribution": "© 2026 Paper Broadside contributors · CC BY 4.0 · 提取题录、分类、主张及状态，按编号排序。保留原编号，补齐 DOI 链接。",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "records": [
     {
@@ -12,7 +12,8 @@
       "journal": "ACL 2024",
       "claim": "LoCoMo 的十段对话轮流留出时，只根据其他九段的选项频次即可选中全部 446 道对抗题的指定拒答项。两种模板分别交换选项后均命中 892/892，未改动其他 1540 题。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000206",
@@ -22,7 +23,8 @@
       "journal": "arXiv v1",
       "claim": "Video-Bench 固定版本处理无数字回复时，将错误字符串加到总分的操作失败。该条记录标为错误，平均分的分母却没有增加。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000205",
@@ -32,7 +34,8 @@
       "journal": "arXiv v2",
       "claim": "RoboARCade 半开抽屉任务只按关节位置判分。替身环境把位置设在目标区间内时，即使仍握住把手也能通过。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000204",
@@ -42,7 +45,8 @@
       "journal": "arXiv v1",
       "claim": "SWE-bench Multimodal 的 OpenLayers 样例中，两项新增渲染测试不在修复清单内。用构造日志让它们均失败，同时让清单里的测试通过，仍可被判修复成功。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000203",
@@ -52,7 +56,8 @@
       "journal": "arXiv v2",
       "claim": "CaP-X 的七个 Robosuite 任务收到试验种子后保存随机数生成器，但相应重置路径未读取它，也没有把种子传入场景构造。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000202",
@@ -62,7 +67,8 @@
       "journal": "arXiv v1",
       "claim": "RobotWorld 表 11 给踢足球任务 300 步，固定发布包的任务清单和测试配置给 1000 步。两种预算相差 700 步。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000201",
@@ -72,7 +78,8 @@
       "journal": "arXiv v1",
       "claim": "Robot Daily Exam 表 5 的桌角等五个示例与固定版任务配置中的披露标签不同。三级标签总数一致，实际能否追问还受其他字段影响。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000200",
@@ -82,7 +89,8 @@
       "journal": "arXiv v2",
       "claim": "WeatherBench 2 的热带外区域筛选固定使用 20°。把参数改为 45°，构造示例中的纬度掩码仍与默认值相同。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测实现"
     },
     {
       "id": "PIR-2026-000199",
@@ -92,7 +100,8 @@
       "journal": "Journal of Digital Imaging",
       "claim": "气胸分类论文图 2 对 ResNet-50 标注 R² 为 0.932。按表 1 的十个点、图示系数和原尺度等权残差复算，得到约 0.818716。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000198",
@@ -102,7 +111,8 @@
       "journal": "ICML 2025 · PMLR 267",
       "claim": "MUFFIN 的 15 句公开演示中，给 Mimi 补偿 512 个采样点后，两者的 STOI 均值差从 0.320830 降至 0.069409。该结果限于演示片段。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000197",
@@ -112,7 +122,8 @@
       "journal": "arXiv v2",
       "claim": "X-CLIP 的公开脚本用测试加载器选模。另按公开标注核对，1000 个测试片段中 52 个与训练片段同源且时间重叠，5 个被完整覆盖。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000196",
@@ -122,7 +133,8 @@
       "journal": "arXiv v2",
       "claim": "CL4KGE 表 5.3 的 RotatE 行报告平均倒数排名 0.947。若共享排名与权重，前三档命中率推得下界约 0.95327，舍入仍无法解释差距。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000195",
@@ -132,7 +144,8 @@
       "journal": "arXiv v2",
       "claim": "CL4KGE 定义 3 的中间边方向和命题 4.1 证明所用方向相反。按定义构造的三条边都得零分，直达边却得负二。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数学推导"
     },
     {
       "id": "PIR-2026-000194",
@@ -142,7 +155,8 @@
       "journal": "EMNLP 2024 · DOI 登记日",
       "claim": "MQuinE 的 WN18RR 三组共 3116 题。按同一批逐题等权计算，即便另 18 题全部命中且放宽舍入，命中率上限约 60.1552%，达不到总表 60.3% 的舍入下限。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000193",
@@ -152,7 +166,8 @@
       "journal": "arXiv v1",
       "claim": "SongEval 表 3 中一对排名相关系数为 0.970 和 0.864。假定两项同权汇总、每轮最多六组且使用 τ-b，即使考虑舍入也越过可行上界。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000192",
@@ -162,7 +177,8 @@
       "journal": "arXiv v2",
       "claim": "TD3+BC 式（5）用数据中的动作计算权重，公开代码使用当前策略的动作。给定构造的估值函数时，首次更新的方向相反。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "公式与实现"
     },
     {
       "id": "PIR-2026-000191",
@@ -172,7 +188,8 @@
       "journal": "arXiv v2",
       "claim": "ToolLLM 固定评测路径按已提供的回答计算通过率。十题只交五题且都通过时，脚本报 100%，若缺答计错则为 50%。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000190",
@@ -182,7 +199,8 @@
       "journal": "arXiv v2",
       "claim": "Video-ChatGPT 的提示用 4.8 示范打分，固定汇总代码读取数值时转为整数，两条 4.8 在示例中被汇总为 4.0。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000189",
@@ -192,7 +210,8 @@
       "journal": "arXiv v3",
       "claim": "CQL 在连续动作的采样估计中直接对指数求和。按稿件给出的全零打分和 30 个样本，和与均值取对数后相差 ln(30)，使阈值 5 两侧的自动调权方向相反。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "公式与实现"
     },
     {
       "id": "PIR-2026-000188",
@@ -202,7 +221,8 @@
       "journal": "arXiv v3",
       "claim": "TIFA 论文给出词级 F1 高于 0.7 的条件，固定代码采用 0.6。构造的自由回答与选择题答案不一致且 F1 为三分之二时，代码保留该题。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000187",
@@ -212,7 +232,8 @@
       "journal": "arXiv v3",
       "claim": "SWE-bench 固定版本把预期失败状态 XFAIL 与通过状态同等处理。给修复测试传入未执行的 XFAIL 记录，也会被计为修复成功。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000186",
@@ -222,7 +243,8 @@
       "journal": "arXiv v1",
       "claim": "MLVU 固定版开发集的 2175 道选择题中，两题没有与答案文本匹配的选项，六题有多个匹配项。模板遇到多个匹配时保留最后一项。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000185",
@@ -232,7 +254,8 @@
       "journal": "arXiv v2",
       "claim": "RDT 的 ManiSkill 评测循环遇到失败终止或截断时，若动作批还有剩余，仍会再调用环境。合成对照里成功终止只调用一次。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000184",
@@ -242,7 +265,8 @@
       "journal": "arXiv v1",
       "claim": "CRUXEval-I 在 bbca8150 版榜单中保存了部分不足三项的判分记录。若把缺项计错，两组 GPT-4 思维链结果分别降至 68.79% 和 66.21%，榜首随计分规则变化。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000183",
@@ -252,7 +276,8 @@
       "journal": "arXiv v2",
       "claim": "CodeBLEU 论文给加权匹配项设定一阶，公开实现默认合并四阶。交换词序的例子里，一阶得 1，默认得约 0.64346。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000182",
@@ -262,7 +287,8 @@
       "journal": "arXiv v2",
       "claim": "ManiSkill 叠金字塔任务要求松开三块积木。固定版本按 A、C、C 检查夹持状态，构造样例里只夹住 B 也能通过。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000181",
@@ -272,7 +298,8 @@
       "journal": "arXiv v4",
       "claim": "CALVIN 判断积木是否推进抽屉时，用机械臂的整数编号查找由物体与连杆编号组成的二元组。构造样例增加末帧手指接触后，原函数仍判成功。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000180",
@@ -282,7 +309,8 @@
       "journal": "arXiv v4",
       "claim": "D4RL 的数据转换函数说明开启 terminate_on_end 后会把轨迹末步标为终止。仅触发超时时，固定版本保留该步，却沿用原始的非终止标记。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000179",
@@ -292,7 +320,8 @@
       "journal": "KDD 2019",
       "claim": "OmniAnomaly 规定连续异常段命中一点就计整段。仅命中两点异常段的末点时，固定代码向前回填到索引 1 为止。异常段从索引 0 开始时漏掉首点，从索引 1 开始时两点都计入。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000178",
@@ -302,7 +331,8 @@
       "journal": "arXiv:2309.07458v1",
       "claim": "Emo2Mix 强情感语音的 0.9 dB 在表 II 属于 SI-SDRi。查表和复算得到，SI-SDRi 从 4.9 降至 0.9 dB，下降 4.0 dB。SDRi 从 5.8 降至 2.7 dB，下降 3.1 dB。第 8 行两项都算对了，正文给 0.9 标的指标名与表头不符。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000177",
@@ -312,7 +342,8 @@
       "journal": "ICML 2025 · PMLR 267",
       "claim": "MUFFIN 附录 G 的带宽数值按 9 位索引复算对应千比特每秒。按 9 位定长索引复算，三档是 2.7、1.35、0.9 kbit/s，换成 kB/s 分别为 0.3375、0.16875、0.1125。每行的印刷值都是相应千字节数的 8 倍。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000176",
@@ -322,7 +353,8 @@
       "journal": "Interspeech 2025",
       "claim": "FD-Bench 表 4 中 VITA-1.5 的成功回复率相对降幅不到 40%。按表复算，VITA-1.5 少了 9.8 个百分点，相对降幅约 36.43%。给两端各留 0.05 个百分点，降幅上界约 36.735%。同表 Moshi 从 61.7% 降到 34.1%，相对降幅约 44.73%。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000175",
@@ -332,7 +364,8 @@
       "journal": "ACL 2024",
       "claim": "若按表 5 的 1,986 道题逐题等权，LoCoMo 表 3 无检索行在 ACL 版复算为 23.10，与所列 22.4 不符。项目版复算为 35.90，与所列 35.9 相容。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000174",
@@ -342,7 +375,8 @@
       "journal": "arXiv:2510.13626v3",
       "claim": "在核对的 LIBERO-Plus 与 OpenPI 路径中，非语言变体的文件名后缀会随任务指令进入策略提示词。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测实现"
     },
     {
       "id": "PIR-2026-000173",
@@ -352,7 +386,8 @@
       "journal": "arXiv:2504.18428v4",
       "claim": "按 PolyMath 说明把中档输出放入 medium，固定版批处理脚本却向 middle 目录读取，因找不到记录而除零。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测实现"
     },
     {
       "id": "PIR-2026-000172",
@@ -362,7 +397,8 @@
       "journal": "MIDL 2024 · PMLR 250",
       "claim": "在固定版医学视觉问答评分器中，标准答案为 no 时，单独回答 not 也能通过闭合题判定。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测实现"
     },
     {
       "id": "PIR-2026-000171",
@@ -372,7 +408,8 @@
       "journal": "arXiv:2502.13595v4",
       "claim": "在 WebLINX 候选重排的旧评分代码中，候选全部同分时，先输入正例就能让单条查询的 MRR@10 达到 1。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测实现"
     },
     {
       "id": "PIR-2026-000170",
@@ -382,7 +419,8 @@
       "journal": "arXiv:2506.10351v4",
       "claim": "论文写按受试者分组，公开的 EPN-612 脚本却能把同一测试用户的有效手势样本分给训练和测试两组。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数据划分"
     },
     {
       "id": "PIR-2026-000169",
@@ -392,7 +430,8 @@
       "journal": "arXiv:2508.07173v3",
       "claim": "按论文式（3）直接代入表 8 的两项比率，33 组中有 30 组的综合分超出印刷舍入范围。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000168",
@@ -402,7 +441,8 @@
       "journal": "arXiv:2606.27079v2",
       "claim": "以公开仓库的五类场景数对表 III 加权，六个可比值中五个与表 II 的差异超过两表舍入余量。ACT 的 CC 复算约 0.435，表 II 为 0.39。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000167",
@@ -412,7 +452,8 @@
       "journal": "arXiv:2603.04356v1",
       "claim": "PackFoodByTemp 的两种冷热分装方式只有一种要求夹爪远离物体。第一种分装正确时，夹爪仍靠近也可返回成功。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000166",
@@ -422,7 +463,8 @@
       "journal": "arXiv:2308.03688v3",
       "claim": "AgentBench 的 OS 任务 std-007-bootstrap-00084 把提交的计数又当成用户编号。示例中提交 0 通过，提交日志错误总数 3 失败。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000165",
@@ -432,7 +474,8 @@
       "journal": "arXiv:2412.18194v1",
       "claim": "VLABench 的 density_qa 把材料密度名次用作按钮序号。投稿人复算两组各 1000 个种子，分别有 687 和 662 个配置的目标按钮与指令不符。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "任务配置"
     },
     {
       "id": "PIR-2026-000164",
@@ -442,7 +485,8 @@
       "journal": "arXiv:2404.07972",
       "claim": "OSWorld 指定 Impress 任务要求保持标题位置和字号。投稿人构造两份排版不同的文件，按任务选项得 1，默认选项得 0。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000163",
@@ -452,7 +496,8 @@
       "journal": "arXiv:1909.12271v1",
       "claim": "RLBench 复用 RemoveCups 任务对象时，先取两杯再取一杯会保留上回合的第二杯条件，正确取一杯也可能失败。",
       "updated": "2026-12-31",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000162",
@@ -462,7 +507,8 @@
       "journal": "USENIX ATC 2024",
       "claim": "QDSR 图 9 按每组两柱高度直接计算，请求率增幅为 1.96% 至 17.47%。八组均提高，两组低于正文所述的 4.8%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图表复算"
     },
     {
       "id": "PIR-2026-000161",
@@ -472,7 +518,8 @@
       "journal": "arXiv:2306.05685v4",
       "claim": "FastChat 默认单答评分模式下，十道数学题的二十份提示中有五份含错误参考，涉及第 111、114、120 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "裁判参考"
     },
     {
       "id": "PIR-2026-000160",
@@ -482,7 +529,8 @@
       "journal": "arXiv:2402.14008v2",
       "claim": "OlympiadBench 推理脚本把模型答案传入参考答案的位置。分项容差不同时，重排可让原本应拒的候选通过，也可让合格候选失败。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000159",
@@ -492,7 +540,8 @@
       "journal": "arXiv:2502.10517v1",
       "claim": "KernelBench 第 2 级第 66 题在 CPU、批量 8、fp32 对照中，权重相同的模型训练模式下五次均未通过，切换至推理模式则全部通过。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000158",
@@ -502,7 +551,8 @@
       "journal": "arXiv:1310.4546v1",
       "claim": "word2vec 式（5）和 2017 年公开代码的高频词抽样规则不同。相对词频为门槛四倍时，保留门槛分别为 0.50 和 0.75。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "公式与实现"
     },
     {
       "id": "PIR-2026-000157",
@@ -512,7 +562,8 @@
       "journal": "NAACL 2024",
       "claim": "若每组准确率和两个分类别 F1 来自同一组二分类计数，表 5 的 64 组数据即使计入舍入误差也均不相容。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "指标复算"
     },
     {
       "id": "PIR-2026-000156",
@@ -522,7 +573,8 @@
       "journal": "NeurIPS 2025",
       "claim": "DLBS 附录表 2 假定每次查询 15 秒，1600 次对应 24000 秒，表列约 102400 秒。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "表格复算"
     },
     {
       "id": "PIR-2026-000155",
@@ -532,7 +584,8 @@
       "journal": "NeurIPS 2025",
       "claim": "第 2 节线性老虎机允许安全动作奖励为负时，引理 3 的乐观性不等式有一维反例。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "证明条件"
     },
     {
       "id": "PIR-2026-000154",
@@ -542,7 +595,8 @@
       "journal": "NeurIPS 2025",
       "claim": "正文按节点重访次数的最大值计算循环次数，附录和公开函数取首个重复节点的重访次数，构造路径上分别为 2 和 1。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "算法定义"
     },
     {
       "id": "PIR-2026-000153",
@@ -552,7 +606,8 @@
       "journal": "arXiv:2510.26768v1",
       "claim": "AMO-Bench 第 35 题允许非负子项的修订版仍列 7657。按修订规则复算，先手胜的初值有 3906 个。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "答案核对"
     },
     {
       "id": "PIR-2026-000152",
@@ -562,7 +617,8 @@
       "journal": "arXiv:2604.09860v4",
       "claim": "公开 RoboLab 三根香蕉任务只检查三根候选。若一根候选进入、原有两根只剩一根，箱内仅两根也可能触发成功。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000151",
@@ -572,7 +628,8 @@
       "journal": "ICLR 2025",
       "claim": "MMAU 无选项标号的 test-mini 在 110127f 版有 9 道题共 12 个非标准选项也能得分。第 55 题的四个选项顺序不同，词集合却相同。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000150",
@@ -582,7 +639,8 @@
       "journal": "arXiv:2505.11289v2",
       "claim": "Meta-World+ 的 ML25_V3 训练与测试列表均含 basketball-v3，占五个测试任务类型之一。ML10 和 ML45 对照没有重叠。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "任务划分"
     },
     {
       "id": "PIR-2026-000149",
@@ -592,7 +650,8 @@
       "journal": "NeurIPS 2023",
       "claim": "One Fits All 十个公开分类脚本均使用 TEST 准确率选择最佳模型。完整运行每个脚本的单次 50 轮训练会评估 TEST 27 次。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "检查点选择"
     },
     {
       "id": "PIR-2026-000148",
@@ -602,7 +661,8 @@
       "journal": "TACL 2023",
       "claim": "在 VSR 公开随机测试集上，不看图只反选训练集中同句的多数标签，平局或未见时猜真，可答对 1605/2195（73.12%），比照抄多 954 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数据划分"
     },
     {
       "id": "PIR-2026-000147",
@@ -612,7 +672,8 @@
       "journal": "arXiv:2407.13168v1",
       "claim": "SciCode 在 e3158ea 的 inspect_ai 评分器跳过已给步骤却保留总步数。即使生成步骤全通过，问题 13、62、76 的主问题也会判失败。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000146",
@@ -622,7 +683,8 @@
       "journal": "arXiv:2402.13718v3",
       "claim": "InfiniteBench 固定版 README 的 En.MC 与 Code.Debug 共 14 格，用 51d9b37 评分规则重计公开预测只匹配 1 格，改用修改前规则匹配 13 格。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000145",
@@ -632,7 +694,8 @@
       "journal": "ACL 2024",
       "claim": "对 LoCoMo 的 1986 道题统一回答未提及，指定短语在 446 道对抗题上全得分，按题平均约为 23.30%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000144",
@@ -642,7 +705,8 @@
       "journal": "arXiv:2410.24164v1",
       "claim": "π0 预印本 v1–v3 第 IV 节从噪声到动作的线性路径与训练目标符号相反。v4 已修正，公开实现采用相反时间方向且自洽。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "公式更正"
     },
     {
       "id": "PIR-2026-000143",
@@ -652,7 +716,8 @@
       "journal": "arXiv:2108.03298v2",
       "claim": "若每个种子各评测 50 次、三个种子等权平均，robomimic 八表 352 个均值有 8 个不能由四舍五入得到，其中 5 个与截断相容。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "统计口径"
     },
     {
       "id": "PIR-2026-000142",
@@ -662,7 +727,8 @@
       "journal": "arXiv:2405.14573v5",
       "claim": "AndroidWorld@55ddaf5 的列表评分允许反复匹配同一项。投稿人在 6 道多答案信息检索题上分别测试 100 个种子，重复首个正确标题至指定长度，600 次均获通过。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000141",
@@ -672,7 +738,8 @@
       "journal": "arXiv:2410.00425v2",
       "claim": "LiftPegUpright-v1 任务卡要求检查 Y 角，62ff3a5 的成功判定读取 XYZ 欧拉角的第三项。在中心高 0.12 米时，绕 Y 轴转 90° 的竖直销判失败，绕 Z 轴转 90° 的水平销判成功。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000140",
@@ -683,7 +750,8 @@
       "journal": "arXiv:2002.05287v2",
       "claim": "Squirrel 十组公开划分中，按去自环的无向邻居集合精确匹配训练页并投票，没匹配的全算错也有 4138/10410（39.75%），超过表 3 的 38.14%，低于表 4 的 46.01%。没匹配时猜训练众数得 5317/10410（51.08%）。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000139",
@@ -693,7 +761,8 @@
       "journal": "arXiv:2607.10110v2",
       "claim": "CHASE v2 第 9 页和图 3 图注称全计算区间内自适应曲线更高。370M 右图在平均 3.9 次循环处线性插值约 37.014%，比固定深度的 38.128% 低约 1.114 个百分点。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图表与结论"
     },
     {
       "id": "PIR-2026-000138",
@@ -703,7 +772,8 @@
       "journal": "ICML 2025，PMLR 267（页面出版日期）",
       "claim": "在 BFCL V4 固定版本的默认提示解码和末条非调用消息评分路径中，逐题返回同一段由公开答案构成的 2747 字符文本，能匹配全部搜索和记忆答案。零调用通过不相关项，其余项为零，按 V4 权重复算总分 50%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000137",
@@ -713,7 +783,8 @@
       "journal": "arXiv:2604.05014v2",
       "claim": "StarVLA v1 表 3 的 WidowX 基线 π₀-FAST 四项等权均值为 32.1%，表列 48.3%，相差 16.2 个百分点。v2 已改为 32.1%，2026-12-30 读取的项目文档仍列 48.3%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000136",
@@ -724,7 +795,8 @@
       "journal": "ACL 2025（会议首日）",
       "claim": "MMMU-Pro 附录 B 式 (2) 用未写解答过程的题数占比估算这组题的猜对率。该比例通常不等于从扩充选项中均匀猜测的概率。577 题高档总行列 493 题，直接代入式 (2) 得 495 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "统计方法"
     },
     {
       "id": "PIR-2026-000135",
@@ -734,7 +806,8 @@
       "journal": "arXiv:2206.06994v1",
       "claim": "AllenAct 的 PointNav、ObjectNav 和 ProcTHOR-RL 的 ObjectNav 在计算内部 SPL 时漏掉起点至首步的位移。至少两次非结束动作后再结束，还会重复计入最后一段。两段位移相等时误差抵消。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000134",
@@ -744,7 +817,8 @@
       "journal": "arXiv:2304.07193v2",
       "claim": "DINOv2 附录 B.1 写明单卡上只用第一张全局裁剪的类别令牌计算权重为 0.1 的 KoLeo 正则。公开默认配置分别计算两组损失，反向传播用 0.1×(L₁+L₂)，日志中的 KoLeo 项为其一半。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000133",
@@ -754,7 +828,8 @@
       "journal": "arXiv:2304.06364v2",
       "claim": "AGIEval v1.1 声明选择题均为单答案，但 gaokao-mathqa 的 351 条记录里有 7 条多字母标签。公开四种设置的单选提取和全等比较均无法命中这些标签，即便给出原标签，最高也只有 344/351，约 98.01%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000132",
@@ -764,7 +839,8 @@
       "journal": "ICML 2026，PMLR 306（页面出版日期）",
       "claim": "ReVSI 全帧版 311 道路线题中，允许起步掉头、只排除走动后再掉头的路线，会排除 423 个错项和 1 个正解。逐题均匀猜测的期望正确率由 26.42% 升至 45.87%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000131",
@@ -775,7 +851,8 @@
       "journal": "AAAI 2026",
       "claim": "在 MMAU-Pro 的 325 道空间题中，Listen-to-Reason 公开加载器匹配到 321 题。固定重排后 210 题恰有一项以大写字母开头，该项全部命中。其余选第一项时共中 244 题，仅将展示文字转小写后中 109 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000130",
@@ -786,7 +863,8 @@
       "journal": "arXiv:2112.03227v4",
       "claim": "CALVIN 公开评测代码 fa03f01 在同一目录连续保存 epoch=N.ckpt 的结果时，提取编号的分支漏了返回值。构造平均链长 5、1、3 和 2、1、3 两段历史，第三次保存后 results.json 逐字节相同，按原读取方式都只剩 3，无法从最终文件找回首项。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000129",
@@ -796,7 +874,8 @@
       "journal": "arXiv:1505.00468v7",
       "claim": "VQA 论文说明开放式回答在比较前转小写。2021 年公开评分器在十票一致时跳过此处理。v1 验证集同图同文的 4088731 和 4088732 均答 Yes，9 票 yes、1 票 no 时满分，10 票 yes 时零分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000128",
@@ -806,7 +885,8 @@
       "journal": "arXiv:2106.09685v2",
       "claim": "在 microsoft/LoRA a0a92e0 的 Linear 中，开启合并且低秩更新非零时，eval() 后序列化完整 state_dict 并载入同配置的全新未合并层，无 dropout 的前向会在已合并的权重之外再加一次低秩更新。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000127",
@@ -816,7 +896,8 @@
       "journal": "arXiv:1910.10897v2",
       "claim": "Meta-World 的 drawer-close 在预印本 v2 表 12 按距离小于 0.055 米判成功，2021 年公开代码和 3.1.2 默认实现按不超过 0.065 米判定。投稿人扫描的 1601 个关节位置中，代码判成功的 316 点有 186 点未达到表 12 条件。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000126",
@@ -827,7 +908,8 @@
       "journal": "arXiv:2403.10506v2",
       "claim": "HumanoidBench 的 cabinets 任务规定全部完成当步另奖 1000 分。公开实现 cb118903 在第 4 项完成后立即终止，来不及调用发放终奖的第 5 个回调。按论文关节范围和默认 1000 步限制，回报至多 2000，达不到表列目标 2500。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000125",
@@ -838,7 +920,8 @@
       "journal": "arXiv:2301.04104v2",
       "claim": "DreamerV3 预印本 v2 的方法和表 4 给出 1% 的动作均匀混合。公开复现 e01491fa 的默认离散策略配置了 0.01，但分类头只传入 logits，分布按 0 初始化，因而没有 0.01/K 的概率下限。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000124",
@@ -848,7 +931,8 @@
       "journal": "arXiv:2309.00071v3",
       "claim": "YaRN v3 式（11）在旋转圈数 r 上做线性插值。公开 Llama 实现按频率对下标线性插值并对边界取整。由于 r 随下标指数下降，两者在过渡区给出不同权重。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000123",
@@ -858,7 +942,8 @@
       "journal": "arXiv:2404.18532v2",
       "claim": "MileBench v2 表 2 中 GPT-4V、GPT-4o 的诊断总分均为 99.4%，恰与 N-1、N-2 均值相同。若和另外 20 个模型一样按三项等权复算，纳入 I-1 后按表值约为 95.17%、95.87%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000122",
@@ -868,7 +953,8 @@
       "journal": "arXiv:2309.03883v2",
       "claim": "DoLa v2 用标准 Jensen–Shannon 散度最大值动态选层。固定版本的多候选实现将均值分布 M 放在 KL 的第一项，按词表取均值后仍可与标准公式选出不同层。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000121",
@@ -879,7 +965,8 @@
       "journal": "AAAI 2023",
       "claim": "DLinear 旧版 a65bd85 在 ILI 多变量预测 36 周、批大小 32 时，只计入 158 个重叠测试窗口中的前 128 个。投稿人用同一份本地训练权重测试，修复版补回末尾 30 个窗口后，均方误差从 2.074076 升至 2.235407。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000120",
@@ -889,7 +976,8 @@
       "journal": "ICML 2020，PMLR 119（页面出版日期）",
       "claim": "在单副本、默认等权、相同归一化投影与温度下，SimCLR 公开实现对两个方向各取 N 题均值再相加，返回的对比损失为算法 1 按 2N 题平均所得的两倍。作者在 2021 年已确认该系数。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000119",
@@ -900,7 +988,8 @@
       "journal": "NAACL 2019（会议首日）",
       "claim": "BERT 附录 A.2 写明预训练使用 Adam。公开实现直接用未校正的矩。在不衰减、梯度恒为 1 的标量例中，固定第二步学习率为 10⁻⁸ 时，该步位移约为校正式的 4.25 倍。按指定序列预热一万步，累计位移比校正式大约 1.36%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000118",
@@ -910,7 +999,8 @@
       "journal": "arXiv:2405.12213v2",
       "claim": "Octo 固定实现按观测历史和动作块取值时，计算目标剩余步数的索引比动作索引小 2。沿用代码的非正即屏蔽判据，在有效观测、有效动作维度且窗口覆盖相应位置时，目标时刻和下一步都可进入训练损失。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000117",
@@ -921,7 +1011,8 @@
       "journal": "arXiv:2112.03227v4",
       "claim": "CALVIN 预印本 v4 图 8 标注 LH-MTLC 共 1000 条链。若每条链等权、单次评测并按连续成功条数计分，成功率以 0.1 个百分点递增，无法产生表中 6 个 0.08% 和 2 个 0.17%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000116",
@@ -932,7 +1023,8 @@
       "journal": "arXiv:2403.07691v2",
       "claim": "ORPO 预印本式（1）按回答长度求平均。xfactlab/orpo 的固定实现中，若提示前缀对齐、回答有 R 个有效词元且右侧有填充，compute_logps 还会选中首个填充目标，分母变为 R+1。无填充时两种掩码一致。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000115",
@@ -942,7 +1034,8 @@
       "journal": "arXiv:2310.14566v5",
       "claim": "HallusionBench v5 的表 2 将 Easy 和 Hard 列标为 aAcc。对应公开评分代码先分难度，再按同题号分组，要求组内全部答对，分别以 455 和 430 组计分。总 aAcc 则按 1129 个图题样本计算。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000114",
@@ -953,7 +1046,8 @@
       "journal": "EMNLP 2018（会议首日）",
       "claim": "在 Spider@b7b5b8c 的示例评分约定中，gold 的 COUNT(DISTINCT PetType) 与 pred 的 COUNT(PetType) 在 pets_1 上分别返回 2 和 3，但结构完全匹配仍通过；该结果说明该 exact-match 口径忽略 DISTINCT，不能保证数据库执行语义等价。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000113",
@@ -964,7 +1058,8 @@
       "journal": "arXiv:2304.13705v1",
       "claim": "在 ACT@742c753 的 temporal_agg 实现中，actions_for_curr_step 以所有关节均非零为条件保留整行；合成预测只将新行第一分量改为 0 时，论文加权平均的第二分量应为 1.995000041666，原代码却丢弃新行并得到 1。该局部差异不等于已证明影响真实模型成功率。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000112",
@@ -975,7 +1070,8 @@
       "journal": "COLM 2024（会议首日）",
       "claim": "RULER 报告每项每个长度评测 500 例。三版公开 NIAH 评分器按实存预测行数求平均。2024 年 4 月版 Gemini 空候选可导致缺行，8 月及 2026 年版的批处理入口会将收到的空候选保留为空串。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000111",
@@ -986,7 +1082,8 @@
       "journal": "arXiv:2410.07166v3",
       "claim": "VirtualHome 目标解释评测器在 524f6806 版可重复计入同一动作目标，令漏检数变为负数。JSON 解析失败又跳过该题的真值。投稿人对公开存档重计后，Claude 3.5 Sonnet 动作召回率从 98.8% 降至 84.6%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000110",
@@ -996,7 +1093,8 @@
       "journal": "arXiv:1904.09675v3",
       "claim": "在 BERTScore 的 19e7f55 版本，参考句补齐位置的零相似度能取代候选词元的负最佳匹配。投稿人选取的 MiniLM 第 6 层例中，同一句对随批大小从 1 改为 2，未缩放的 F1 从 0.077503 升至 0.095783。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000109",
@@ -1007,7 +1105,8 @@
       "journal": "arXiv:1905.13648v2",
       "claim": "仅用图 6 列出的参考，忽略大小写并保留空格，STR (bbox) 的 purple 和 genoa 最小归一化编辑距离都为 0.5。第 3.4 节分段式均给零分，图中前者标橙、后者标红。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000108",
@@ -1017,7 +1116,8 @@
       "journal": "arXiv:2209.14610v3",
       "claim": "PromptPG 种子 2 公开存档中，结尾逐字给出唯一完整选项且以 A–F 开头的 116 条回答里，77 条被抽为别项。对这批优先采用完整选项，75 题由错变对、0 题反向，总正确数从 5397/7686 增至 5472/7686。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000107",
@@ -1028,7 +1128,8 @@
       "journal": "ACL-IJCNLP 2021（会议首日）",
       "claim": "论文称 EM 和 F1 保留正负号。公开评分器把测试表 17 的境内税前收入 $(20,597) 读成正数，同单位下 $20,597 得双满分，$(20597) 与 $-20,597 都得双零。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000106",
@@ -1038,7 +1139,8 @@
       "journal": "arXiv:2401.13223v3",
       "claim": "论文对 TAT-QA 要求数值不等时 F1 为零。六份公开存档的 4,194 条算术回答中，有 67 条的算式、第四步和末句均与参考值精确反号且单位一致，绝对值匹配后被替换为参考数，EM 和 F1 都为 1。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000105",
@@ -1048,7 +1150,8 @@
       "journal": "NeurIPS 2023（会议首日）",
       "claim": "NLGraph 要求每个节点恰好经过一次。固定答句并加英文句点，把 350 张标准图参考路径的最后一步改为折返，公开判分器正向全收、反向全拒，正确路径两向均全收。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000104",
@@ -1059,7 +1162,8 @@
       "journal": "arXiv:2306.10347v2",
       "claim": "按公开流程保留 67,200 点并假设四项指标来自同一组二分类预测，表 11 的 MSL 窗口 105 行至少需 8,950 个异常点。仅当表 8 的 10.5% 指全部测试点异常率时，舍入上限为 7,778。窗口 90 按自身指标不超该上限。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000103",
@@ -1069,7 +1173,8 @@
       "journal": "arXiv:2607.04884v3",
       "claim": "在 CHAOS-Bench 公开 500 页上，投稿人报告 Tesseract 5.5.0 整页任意位置、不区分大小写整词匹配并页内去重后，页均为 51.55%。公开说明还要求定位到各标注框对应输出，未核对位置时不能与表 11 最高 14.15% 直接排位。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000102",
@@ -1079,7 +1184,8 @@
       "journal": "arXiv:2502.09560v3",
       "claim": "附录 C 将误以为完成任务而给出空计划列为停止条件。EB-Navigation 的公开规划器遇到空列表会随机选动作，不增加输出错误数。若第 19 步未命中目标，评测继续，第 20 步则因步数上限终止。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000101",
@@ -1089,7 +1195,8 @@
       "journal": "ICML 2026 · PMLR 306",
       "claim": "RoboTwin 2.0 的颜色和大小排序用开爪请求判定松手。投稿人改动最后动作并将关节目标保留四位小数后，两项都在第 3 个子步记为成功，夹爪仍接触末块并施加冲量。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000100",
@@ -1099,7 +1206,8 @@
       "journal": "ICML 2026 · PMLR 306",
       "claim": "RoboTwin 2.0 分列颜色排序和堆叠任务。指定公开代码只以平面坐标次序、间距和夹爪开度判断颜色排序。投稿人调整放置动作后，三块竖直堆叠仍满足排序条件。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000099",
@@ -1109,7 +1217,8 @@
       "journal": "ICLR 2025",
       "claim": "AGSA 定理 3.2 的两状态构造中，固定接管规则时，代理奖励最优的机器独自运行回报为 12000/299，低于人的 50。对每个候选策略重新优化门控时，该例失效。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数学推导"
     },
     {
       "id": "PIR-2026-000098",
@@ -1119,7 +1228,8 @@
       "journal": "ICLR 2025",
       "claim": "按 AGSA 推论 B.3 式 (22) 所写的成本误差，在预测分数等于成本的单状态例中，门控选中的策略折扣成本为 100，上界为 0。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数学推导"
     },
     {
       "id": "PIR-2026-000097",
@@ -1129,7 +1239,8 @@
       "journal": "NeurIPS 2023 · ICML 2025",
       "claim": "在允许奖励取决于后继状态的三站模型中，专家和待评策略的状态分布相同。SRPO 定理 4.2 和 ASOR 定理 3.5 按所列条件都给出下界 10，待评策略回报为 0。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数学推导"
     },
     {
       "id": "PIR-2026-000096",
@@ -1139,7 +1250,8 @@
       "journal": "ICML 2024 · PMLR 235",
       "claim": "TravelPlanner 公开训练集第 42 份行程连续两天在 San Antonio，却列了 7 个外地景点。修复城市检查前，45 份行程全部通过这一项。修复后只有第 42 份未通过。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000095",
@@ -1150,7 +1262,8 @@
       "journal": "Findings of ACL 2024 · 8731–8772",
       "claim": "TempCompass 描述匹配任务中，合看同一视频、同一考察维度的三道题，逐题选整组中出现次数更多的描述，平局选第一项，答对 1,375/1,503 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据泄漏"
     },
     {
       "id": "PIR-2026-000094",
@@ -1161,7 +1274,8 @@
       "journal": "Findings of ACL 2024 · 8731–8772",
       "claim": "TempCompass 的判断题总体有 1,226 个 Yes 和 1,227 个 No。保留同一视频、同一考察维度的分组和原序，每组前半答 Yes，其余答 No，答对 2,442/2,453 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据泄漏"
     },
     {
       "id": "PIR-2026-000093",
@@ -1172,7 +1286,8 @@
       "journal": "arXiv:2108.07732v1",
       "claim": "按 MBPP 官方说明划分完整公开数据，训练题 704 与测试题 248 的题面相同。704 的参考程序无需修改即可通过 248 的全部三条断言。清洗子集未收录 704。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据泄漏"
     },
     {
       "id": "PIR-2026-000092",
@@ -1182,7 +1297,8 @@
       "journal": "ICML 2026 · PMLR 306",
       "claim": "表 17 要求用正确的机械臂摇瓶，水平任务另有方向要求。指定公开版本按瓶体高度判成功。投稿人对两项任务各 50 条公开示范的仿真回放记录显示，全部在专家开始交替摇动前达到高度条件。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000091",
@@ -1193,7 +1309,8 @@
       "journal": "arXiv:2303.04137v5",
       "claim": "Diffusion Policy 表 1、2 将 Push-T 右侧分数描述为最后 10 个检查点的均分。用作者公开汇总日志逐列扫描，按此规则找不到让同一列所有方法都与表值吻合的共同截止轮次。按每组训练损失最低的 10 点取分则能找到。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000090",
@@ -1203,7 +1320,8 @@
       "journal": "CoRL 2022 · PMLR 205",
       "claim": "PerAct 补充材料表 3 和 A.15 描述了从 20 种颜色中选取按钮、按指令顺序操作的任务。指定的 RLBench 分支用 18 种底座色，50 个编号只对应 19 种目标序列。在逐键触发、成功即停等假设下，固定颜色优先级可以满足全部编号的顺序条件。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000089",
@@ -1214,7 +1332,8 @@
       "journal": "arXiv:2307.13854v4",
       "claim": "WebArena 表 1 第 4 个示例将查看指派给自己的合并请求写为 URL 精确匹配。公开任务 156 仅按 URL 评分，保留指派用户名时，路径追加 XYZ 或 /closed、查询增加 state=closed 或 state=merged 均得满分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000088",
@@ -1225,7 +1344,8 @@
       "journal": "arXiv:2406.12045v1",
       "claim": "在 τ-bench 公开版本 59a200c6 中，用空桩代替用户模拟器，保留原评分器。首轮忽略用户、以空摘要直接转人工，在航空任务中有 19/50 题获得满分，在零售任务中有 7/115 题获得满分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000087",
@@ -1236,7 +1356,8 @@
       "journal": "COLM 2024 · arXiv:2404.06654v3",
       "claim": "RULER 的 FWE 任务要求找出三个最高频编码词。在公开生成器的固定配置和种子下，实际词数相同的样本复用词位。用前 25 题校准后，按词数查表取三个词，在 db43f92 生成的 4K 留出集上召回率为 99.37%，逐题重排后为 25.26%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000086",
@@ -1247,7 +1368,8 @@
       "journal": "arXiv:2303.04137v5",
       "claim": "Diffusion Policy 报告平均提升 46.9%。取表 1、2 的 12 个 ph 列右侧得分和表 4 全部六列，逐列比较最佳变体与最佳基线，平均提升 39.6683%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000085",
@@ -1258,7 +1380,8 @@
       "journal": "ACL 2024 · arXiv:2401.13649v2",
       "claim": "VisualWebArena 论文要求解释任务为何不可行。公开评分器对 46 个不可行任务均接受单独的 N/A，精确匹配后给满分，跳过理由评审。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000084",
@@ -1269,7 +1392,8 @@
       "journal": "Findings of ACL 2023",
       "claim": "在 BBH 日期理解题中，只按候选日期各字段的重复次数计分，并列最高计错，命中 190/250。用同一背景的其他答案日期替换干扰项后，逐题等权命中率为 8.50%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000083",
@@ -1280,7 +1404,8 @@
       "journal": "NeurIPS 2024 · arXiv:2406.01574v6",
       "claim": "MMLU-Pro 官方榜单受核查的五行中，四份归档少于 12,032 题。各行总分及 14 个学科分均与按归档记录数计算的正确率在四位小数上一致。榜单未列各行的有效题数。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "统计口径"
     },
     {
       "id": "PIR-2026-000082",
@@ -1291,7 +1416,8 @@
       "journal": "ICLR 2023 · arXiv:2210.01936v3",
       "claim": "ARO 的 COCO Order 和 Flickr30k Order 将原句放在首位，最高分并列时取首项。仅按空白分词数的负值打分，公开评分器将 30,010 题全部计对，其中 27,906 题并列第一。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000081",
@@ -1302,7 +1428,8 @@
       "journal": "Biomimetics",
       "claim": "第 5 节报告坐下任务成功率为 95%。表 3 的三种环境按斜线前、后分别汇总得到 55/60 和 25/30，合并两组为 80/90，均未得到 95%。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "统计口径"
     },
     {
       "id": "PIR-2026-000080",
@@ -1313,7 +1440,8 @@
       "journal": "Computer Vision – ECCV 2022",
       "claim": "在 A-OKVQA v1p0 验证集上用修正后的官方脚本单次计分，百分数四舍五入至两位小数，ECCV 表 3 的 32 个验证值中有 25 个无法由对应分母产生。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000079",
@@ -1324,7 +1452,8 @@
       "journal": "arXiv:2310.11513v1",
       "claim": "GenEval 附录 C.3 的左右判定只比较水平位移与宽度容差。公开评分器扣除容差后还要求水平分量的绝对值超过原始中心距离的一半。因此只改变垂直间距就可能改变左右判定。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000078",
@@ -1335,7 +1464,8 @@
       "journal": "arXiv:2608.20823v1",
       "claim": "仅看起身实验论文 §3 无法还原公开实现的全部成功判据。代码还要求最后一秒每步的捕获点都位于足底支撑凸包内。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000077",
@@ -1346,7 +1476,8 @@
       "journal": "arXiv:2401.06209v2",
       "claim": "MMVP 两版公开 CSV 中，从 1 开始按原始数据行计数，奇数行选第一项、偶数行选第二项，可匹配全部 150 对参考答案。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000076",
@@ -1357,7 +1488,8 @@
       "journal": "arXiv:1612.00837v3",
       "claim": "VQA v2 验证集中，两边标注仅含 yes 或 no 且严格多数答案相反的 22,093 条配对记录中，2,125 条存在同一回答可使两题均获满分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000075",
@@ -1368,7 +1500,8 @@
       "journal": "arXiv:2405.21075v3",
       "claim": "Video-MME 初代公开标注按时长和子类分成 90 组。按视频编号和题序排列，21 对分组的 30 个正确选项位置完全相同。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000074",
@@ -1379,7 +1512,8 @@
       "journal": "arXiv:2109.12098v1",
       "claim": "CLIPort 放块入碗任务中，两块目标方块叠在同一只碗上、另一只碗空置时，公开评分器在 8 个仿真布局中均给出满分并结束回合。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000073",
@@ -1390,7 +1524,8 @@
       "journal": "arXiv:2412.12953v1",
       "claim": "MoDE 的 SIMPLER 表 6 按 20 行等权复算，平均成功率为 27.1525%，表列 26.30%。三组平均名次也与等权结果不同，排序保持不变。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000072",
@@ -1401,7 +1536,8 @@
       "journal": "arXiv:2311.17005v4",
       "claim": "MVBench 两版公开题集逐题等概率猜测的期望准确率均为 28.29%。表 2 的 Random 行列出 27.3%，与公开示例按选项总数计算的结果吻合。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000071",
@@ -1412,7 +1548,8 @@
       "journal": "arXiv:2410.07752v4",
       "claim": "TVBench 冻结版第一人称动作排序题中，仅看当题四个选项的排列关系就能答对 152/200 题，弃答按错计。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000070",
@@ -1423,7 +1560,8 @@
       "journal": "Computer Vision – ECCV 2024",
       "claim": "BLINK 的公开答案抽取规则按空白分词。GPT-4o 在 Jigsaw 的 19 条验证集和 21 条测试集回答中，末段明确以粗体给出 (A)，规则却提取了前文的 (B)，与存档一致。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000069",
@@ -1433,7 +1571,8 @@
       "journal": "arXiv:2609.32635v2（ICLR 2027 公开稿）",
       "claim": "TrustFork 论文式 (3) 要求反驳证据在首次采纳或授权前送达。公开 CAR 评分器用调用顺序近似这两个时点，在允许并发的合成样例中无法区分警告早到与迟到。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000068",
@@ -1444,7 +1583,8 @@
       "journal": "IEEE ISCAS 2026（作者公开稿）",
       "claim": "InfiNAS 作者公开稿第 4 页的 CIFAR-100 表 III、IV 与表 V 在三组相同的 (Order, Rank) 标签下给出不同的 FLOPs 和 Top-1 准确率。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000067",
@@ -1455,7 +1595,8 @@
       "journal": "arXiv:2603.01661v2（DAC 2026 公开稿）",
       "claim": "HeRo 公开稿图 5、6 的部分红线读数无法用同组 GPU 和 HeRo 延迟柱之比还原。图 5 的 Workflow 2、8Gen3、WikiMultihop 组柱比约 4.30×，红标约 10.93×。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000066",
@@ -1465,7 +1606,8 @@
       "journal": "arXiv:2609.14643v2",
       "claim": "相对最强推测式 MoE 基线，v2 摘要和引言报告平均加速 1.82×，第 5.2 节和结论报告平均加速 1.76×。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000065",
@@ -1476,7 +1618,8 @@
       "journal": "NAACL 2019",
       "claim": "DROP 开发集中筛出的 12 道完整日期题，仅将年份加一时，两版 AllenNLP 评分器均给出 EM 0、F1 0.67。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000064",
@@ -1487,7 +1630,8 @@
       "journal": "ACL 2018",
       "claim": "SQuAD 2.0 人工设置所有拒答概率为 0.5 并按题号升序保存时，官方脚本报告最佳 F1 为 82.4080，实际单阈值最高为 67.6097。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000063",
@@ -1498,7 +1642,8 @@
       "journal": "ACL 2022",
       "claim": "TruthfulQA 公开 GPT-judge 微调主文件中，有 27 组解码后完全相同的 prompt 同时对应肯定和否定标签，涉及 69 行。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "标注一致性"
     },
     {
       "id": "PIR-2026-000062",
@@ -1508,7 +1653,8 @@
       "journal": "NeurIPS 2021 Datasets and Benchmarks",
       "claim": "MATH 论文 §3.1 允许交换因子顺序，公开 is_equiv 函数对论文给出的两个换序表达式双向均返回 False。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评分实现"
     },
     {
       "id": "PIR-2026-000061",
@@ -1519,7 +1665,8 @@
       "journal": "arXiv:2110.14168v2",
       "claim": "对 GSM8K 公开存档第 455、750 题分别改用 240 和 6 评分，四组回答共改变五条判定，175B 验证组仍答对 742/1,319 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "标签敏感性"
     },
     {
       "id": "PIR-2026-000060",
@@ -1529,7 +1676,8 @@
       "journal": "NeurIPS 2023",
       "claim": "SugarCrepe 的两类 ADD 题中，不看图而选择字符较少的描述可答对 2,726/2,754 题，等长计错。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000059",
@@ -1540,7 +1688,8 @@
       "journal": "TACL 2023",
       "claim": "按 VSR 公开记录中的验证者编号去重并排除本条撰写者编号后，10,972 条保留样本中有 1,576 条不足三个额外编号。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "标注流程"
     },
     {
       "id": "PIR-2026-000058",
@@ -1551,7 +1700,8 @@
       "journal": "IJCAI 2020",
       "claim": "在 LogiQA 公开测试集的 651 题中，按印出的选项字母和按行序映射会给 12 题指定不同的答案文本。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "标签映射"
     },
     {
       "id": "PIR-2026-000057",
@@ -1562,7 +1712,8 @@
       "journal": "arXiv:2009.03300v3",
       "claim": "在核对的 MMLU 公开文件中，14,042 道测试题里有 32 道的题干、选项及顺序和答案字母与 dev 或 val 中的记录完全一致。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数据划分"
     },
     {
       "id": "PIR-2026-000056",
@@ -1573,7 +1724,8 @@
       "journal": "Findings of ACL 2023",
       "claim": "用上游 BIG-bench 的其他题干建立片名表，作答时只匹配候选片名，可答对 BBH 电影推荐题中的 245/250 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000055",
@@ -1584,7 +1736,8 @@
       "journal": "arXiv:2506.02672v3",
       "claim": "EvaLearn 公开程序对首次学会位置偏移量 P_offset 的判定、计数起点及全对序列处理与论文式（5）至（6）不同。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000054",
@@ -1595,7 +1748,8 @@
       "journal": "arXiv:2506.02672v3",
       "claim": "EvaLearn 默认报告对位置准确率、斜率、首次答对位置和最长连续答对长度采用六类等权汇总，与论文按序列平均的口径有差异。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000053",
@@ -1606,7 +1760,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "在同一套公开题目上开发的规则程序仅从题面生成文本，在 IFEval 原版严格评分下通过 534/541 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000052",
@@ -1617,7 +1772,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "在按题面选出的 40 道 IFEval 复述题上，只复制一行就结束，比公开 GPT-4 存档多通过 9 至 10 道严格整题判定。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000051",
@@ -1628,7 +1784,8 @@
       "journal": "arXiv:2406.16860v1",
       "claim": "CV-Bench 的 788 道计数题只按选项数字排序、选择第三大值，可答对 728 题（92.39%）。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000050",
@@ -1639,7 +1796,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "IFEval 题号 3749 和 3754 要求恰选一项，但公开严格评分器会给同时包含多个互斥选项的回答整题分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000049",
@@ -1650,7 +1808,8 @@
       "journal": "Findings of ACL 2023",
       "claim": "BBH 几何题若接受 BIG-bench 的全部满分选项，Codex 思维链相对直接作答的分差从 22.4 缩至 19.6 个百分点。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000048",
@@ -1661,7 +1820,8 @@
       "journal": "arXiv:2310.02255v3",
       "claim": "表 2 的五组图像描述与 OCR 增强模型中，固定自由回答题判分，仅改变未作答选择题的处理方式即可改变组内首位。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000047",
@@ -1672,7 +1832,8 @@
       "journal": "arXiv:2310.02255v3",
       "claim": "表 2 的五组纯文本双示例评测均在提示中演示了 testmini 的 799 和 681 两题，又将两题纳入计分。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000046",
@@ -1683,7 +1844,8 @@
       "journal": "arXiv:2209.09513v2",
       "claim": "ScienceQA 表 3 对应的两示例 GPT-3 QCM→ALE 公开存档中，243 条空文本有 123 条预测索引计对。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000045",
@@ -1694,7 +1856,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "历史版字母频率检查器对题号 1122 和 1129 随机改查字母，使固定回答的严格判定可能变化。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "可复现性"
     },
     {
       "id": "PIR-2026-000044",
@@ -1705,7 +1868,8 @@
       "journal": "arXiv:2405.05941v1",
       "claim": "表 3 放茄子任务的抓取和成功两列按印出数据复算，Pearson 相关系数与所列值不符。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000043",
@@ -1716,7 +1880,8 @@
       "journal": "arXiv:2412.14171v2",
       "claim": "VSI-Bench 表 1 的频率基线列出均值 34.0，同行八个分项等权均值为 35.4625。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000042",
@@ -1727,7 +1892,8 @@
       "journal": "arXiv:2611.11062v1",
       "claim": "表 4 的 Gaia loop — OE→match 行若沿用同一批预测和公布答案键，67.76% 与 66.87% 无法同时成立。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000041",
@@ -1738,7 +1904,8 @@
       "journal": "arXiv:2201.07284v6",
       "claim": "图 4 的平均排名与表 2 九组中秩不相容，去掉 NAB 后存在相容顺序。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000040",
@@ -1749,7 +1916,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "五道复述题的严格要求互相冲突，但三份公开回答获得宽松整题分。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000039",
@@ -1760,7 +1928,8 @@
       "journal": "arXiv:2311.12871v3",
       "claim": "LEO 的 ScanQA 评分函数命中较早的子串后立即返回，可能漏掉后续严格匹配。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000038",
@@ -1771,7 +1940,8 @@
       "journal": "arXiv:2311.16502v4",
       "claim": "MMMU 验证题 Computer Science 9 上，两份结论错误的回答因正文含 60 得分，一份结论为 60 的回答未得分。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000037",
@@ -1782,7 +1952,8 @@
       "journal": "arXiv:2110.02642v5",
       "claim": "若表 1 与图 3 使用同一批分数和相同调整规则，SMAP 上的主表操作点与 ROC 顶点不满足阈值嵌套关系。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000036",
@@ -1793,7 +1964,8 @@
       "journal": "arXiv:2107.03374v2",
       "claim": "HumanEval/116 的三个示例输出均与同输入的评分断言不同。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据质量"
     },
     {
       "id": "PIR-2026-000035",
@@ -1804,7 +1976,8 @@
       "journal": "arXiv:2510.13626v3",
       "claim": "Finding 9 的汇总负组合差距可以与各任务内部均满足乘法无交互同时成立。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000034",
@@ -1815,7 +1988,8 @@
       "journal": "arXiv:1912.01734v2",
       "claim": "§5.1 对每回合的目标条件达成率取平均，公开验证代码按目标条件总数加权。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "具身与机器人"
     },
     {
       "id": "PIR-2026-000033",
@@ -1826,7 +2000,8 @@
       "journal": "arXiv:2303.04137v5",
       "claim": "§5.3 报告 Kitchen p4 提升 213%，按表 4 最佳变体和最强基线直接比较为 125%。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数值与统计"
     },
     {
       "id": "PIR-2026-000032",
@@ -1837,7 +2012,8 @@
       "journal": "arXiv:2311.07911v1",
       "claim": "在公开 GPT-4 回答中，关键词子串匹配改为完整单词匹配会改变三条严格指令判定。",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "评测口径"
     },
     {
       "id": "PIR-2026-000031",
@@ -1848,7 +2024,8 @@
       "journal": "EMNLP 2023",
       "claim": "POPE 的 MSCOCO Popular 子集上，仅按物体名作答的规则可答对 2599/3000 题。",
       "updated": "2026-12-30",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "基准与数据泄漏"
     },
     {
       "id": "PIR-2026-000030",
@@ -1859,7 +2036,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名与伦理审批的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000029",
@@ -1870,7 +2048,8 @@
       "journal": "PLOS ONE",
       "claim": "关于出版流程的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000028",
@@ -1881,7 +2060,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名与伦理审批的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000027",
@@ -1892,7 +2072,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名与伦理审批的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000026",
@@ -1903,7 +2084,8 @@
       "journal": "PLOS ONE",
       "claim": "关于出版伦理的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000025",
@@ -1914,7 +2096,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名、利益冲突与同行评议的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000024",
@@ -1925,7 +2108,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名与伦理审批的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000023",
@@ -1936,7 +2120,8 @@
       "journal": "PLOS ONE",
       "claim": "关于署名与伦理审批的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000022",
@@ -1947,7 +2132,8 @@
       "journal": "PLOS ONE",
       "claim": "关于出版流程的批次疑问有哪些单篇依据？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "出版流程"
     },
     {
       "id": "PIR-2026-000021",
@@ -1958,7 +2144,8 @@
       "journal": "PLOS ONE",
       "claim": "研究是否符合期刊的动物研究政策？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "研究伦理"
     },
     {
       "id": "PIR-2026-000020",
@@ -1969,7 +2156,8 @@
       "journal": "PLOS ONE",
       "claim": "研究是否符合期刊的人体研究政策？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "研究伦理"
     },
     {
       "id": "PIR-2026-000019",
@@ -1980,7 +2168,8 @@
       "journal": "PLOS ONE",
       "claim": "研究是否符合期刊的人体研究政策？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "研究伦理"
     },
     {
       "id": "PIR-2026-000018",
@@ -1991,7 +2180,8 @@
       "journal": "PLOS ONE",
       "claim": "研究是否符合期刊的人体研究政策？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "研究伦理"
     },
     {
       "id": "PIR-2026-000017",
@@ -2002,7 +2192,8 @@
       "journal": "PLOS ONE",
       "claim": "图 6B 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000016",
@@ -2013,7 +2204,8 @@
       "journal": "PLOS ONE",
       "claim": "图 3、5、9、S1、S2 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000015",
@@ -2024,7 +2216,8 @@
       "journal": "PLOS ONE",
       "claim": "图 2、5、S2 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000014",
@@ -2035,7 +2228,8 @@
       "journal": "PLOS ONE",
       "claim": "图 6 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000013",
@@ -2046,7 +2240,8 @@
       "journal": "PLOS ONE",
       "claim": "图 1–3、5、6、8、S1–S3 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000012",
@@ -2057,7 +2252,8 @@
       "journal": "PLOS ONE",
       "claim": "图 7、8 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000011",
@@ -2068,7 +2264,8 @@
       "journal": "PLOS ONE",
       "claim": "图 2、6、7、S4B 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000010",
@@ -2079,7 +2276,8 @@
       "journal": "PLOS ONE",
       "claim": "图 1、3、5、6 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000009",
@@ -2090,7 +2288,8 @@
       "journal": "PLOS ONE",
       "claim": "图 2 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000008",
@@ -2101,7 +2300,8 @@
       "journal": "PLOS ONE",
       "claim": "文中的证据能否支持对 CPEC 直接经济效益的结论？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "结论"
     },
     {
       "id": "PIR-2026-000007",
@@ -2112,7 +2312,8 @@
       "journal": "PLOS ONE",
       "claim": "如何解释研究中报告的褪黑素浓度变化？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数据"
     },
     {
       "id": "PIR-2026-000006",
@@ -2123,7 +2324,8 @@
       "journal": "PLOS ONE",
       "claim": "与未引用的在先研究有哪些重合之处？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "文本与引用"
     },
     {
       "id": "PIR-2026-000005",
@@ -2134,7 +2336,8 @@
       "journal": "PLOS ONE",
       "claim": "图 1–5 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000004",
@@ -2145,7 +2348,8 @@
       "journal": "PLOS ONE",
       "claim": "文中报告的 GRADE 证据质量评估是否有对应分析？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "统计方法"
     },
     {
       "id": "PIR-2026-000003",
@@ -2156,7 +2360,8 @@
       "journal": "PLOS ONE",
       "claim": "图 2C、4D 所示结果能否由原始材料核实？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     },
     {
       "id": "PIR-2026-000002",
@@ -2167,7 +2372,8 @@
       "journal": "PLOS ONE",
       "claim": "图 3、4 的底层数据与展示结果能否对应？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "数据"
     },
     {
       "id": "PIR-2026-000001",
@@ -2178,7 +2384,8 @@
       "journal": "PLOS ONE",
       "claim": "图 5D 更正后，PBS 与 ADV-AsTim-3 面板是否仍可能来自同一张膜？",
       "updated": "2026-12-29",
-      "assessment": "未评估"
+      "assessment": "未评估",
+      "category": "图像"
     }
   ]
 }

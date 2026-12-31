@@ -1,0 +1,50 @@
+[
+  {
+    "id": "webshop-ablation",
+    "topic": "webshop-search-ablation",
+    "platform": "X",
+    "account": "MilesMiaosx",
+    "date": "2026-12-31",
+    "url": "https://x.com/MilesMiaosx/status/2138498673348862420",
+    "cardId": "webshop",
+    "role": "对照实验",
+    "group": "webshop-ablation-7b15147",
+    "reviewRequired": true,
+    "claim": "外部对照实验发现，移除重叠样本后，验证集上搜索词生成分数的变化大于测试集。还需要控制训练量。",
+    "status": "复算吻合",
+    "explanation": "逐条复算 9 次公开训练的预测记录。训练量配平后，无重叠组的验证 F1 比保留重叠组低 6.66 个百分点，测试 F1 低 0.94 个百分点。两组训练内容仍有差别。这里的 F1 衡量搜索词生成质量。",
+    "evidence": "https://github.com/shaoxiangm/webshop-split-audit/tree/7b1514754b397c331bdd650ff9bea4b5f2df0655"
+  },
+  {
+    "id": "webshop-search-68",
+    "topic": "webshop-search-overlap",
+    "role": "代码核查",
+    "group": "webshop-source-64fa2a5",
+    "platform": "GitHub",
+    "account": "kmiao03",
+    "date": "2026-12-30",
+    "url": "https://github.com/princeton-nlp/WebShop/issues/63",
+    "cardId": "webshop",
+    "claim": "公开的 WebShop 搜索训练脚本包含全部 68 对验证样本，且键尾空格导致部分样本未能匹配。",
+    "status": "复算吻合",
+    "explanation": "用固定版本的两份数据复算，得到 68 对重叠，原始键匹配能找回 10 对训练和 4 对测试样本。原帖讨论的是脚本，未据此认定作者不端。",
+    "evidence": "https://github.com/princeton-nlp/WebShop/blob/64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd/baseline_models/train_search_il.py#L26-L69",
+    "response": "https://github.com/princeton-nlp/WebShop/pull/64"
+  },
+  {
+    "id": "webshop-split-intent",
+    "topic": "webshop-split-intent",
+    "platform": "GitHub",
+    "account": "ysymyth",
+    "date": "2022-07-23",
+    "url": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1193203192",
+    "cardId": "webshop",
+    "role": "作者说明",
+    "group": "webshop-split-description",
+    "claim": "作者在项目讨论中说明，环境指令打乱后，前 500 条用于测试，接下来 1,000 条用于验证，其余用于训练。",
+    "status": "原文可核",
+    "explanation": "作者在 7 月说明了预期划分。8 月的追问指向搜索训练脚本，实际划分仍需与历史训练日志比对。",
+    "evidence": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1193203192",
+    "response": "https://github.com/princeton-nlp/WebShop/issues/1#issuecomment-1231620965"
+  }
+]

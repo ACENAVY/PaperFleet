@@ -1,14 +1,27 @@
 import { saveFile, type Card } from './reviews'
 
 function linesFor(text: string, ctx: CanvasRenderingContext2D, width: number) {
-  const lines = []
+  const lines: string[] = []
   let line = ''
-  for (const char of text) {
-    if (char === '\n' || ctx.measureText(line + char).width > width) {
-      lines.push(line)
+  // Keep numbers, English words and adjacent punctuation together on Chinese lines.
+  const tokens = text.match(/[“‘（《【「]*(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|[a-zA-Z0-9]+(?:[.\-_][a-zA-Z0-9]+)*%?|.)[，。；：？！、）》】」”’]*|\n/gu) ?? []
+  for (const token of tokens) {
+    if (token === '\n' || (line && ctx.measureText(line + token).width > width)) {
+      lines.push(line.trimEnd())
       line = ''
     }
-    if (char !== '\n') line += char
+    if (!line && !token.trim()) continue
+    if (ctx.measureText(token).width <= width) {
+      line += token
+      continue
+    }
+    for (const char of token) {
+      if (ctx.measureText(line + char).width > width) {
+        lines.push(line)
+        line = ''
+      }
+      line += char
+    }
   }
   if (line) lines.push(line)
   return lines
@@ -38,10 +51,16 @@ export async function poster(card: Card, accent: string) {
   block(card.headline, 51, true)
   block(card.paper, 29, false, '#576c86', 9, 4)
   block(card.version, 25, false, '#576c86', 35, 2)
-  block(card.verdict + '  ·  ' + card.kind, 33, true, accent)
+  block(card.verdict + '  ·  ' + card.kind + (card.kind === '已复核' ? '' : '  ·  待人工复核'), 33, true, accent)
   block(card.summary, 35, true, '#152f52', 34)
+  block('待核问题', 30, true, accent)
+  block(card.challenge, 29, false, '#274059', 26, 5)
   block('核查依据', 30, true, accent)
   block(card.evidence, 29, false, '#274059', 26, 9)
+  if (card.strength) {
+    block('值得肯定的做法', 30, true, accent)
+    block(card.strength, 29, false, '#274059', 26, 6)
+  }
   block('其他解释与反证', 30, true, accent)
   block(card.alternative, 29, false, '#274059', 26, 6)
   block('结论边界', 30, true, accent)

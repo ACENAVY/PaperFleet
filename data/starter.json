@@ -1,0 +1,910 @@
+[
+  {
+    "id": "dlbs-time",
+    "date": "2026-12-31",
+    "paper": "Inference-Time Text-to-Video Alignment with Diffusion Latent Beam Search",
+    "paperUrl": "https://papers.nips.cc/paper_files/paper/2025/file/13b501c58ae3bfe9635a259f4414e943-Paper-Conference.pdf",
+    "version": "NeurIPS 2025 · 附录 J.3 · 表 2",
+    "headline": "DLBS 查 1,600 次，按表注需要多少秒？",
+    "verdict": "质疑成立",
+    "summary": "每次查询按 15 秒计，1,600 次合计 24,000 秒。表中列了约 102,400 秒，相差 78,400 秒。",
+    "challenge": "对照原始线索 · DLBS 查 1,600 次，按表注需要多少秒？",
+    "evidence": "逐步搜索一行是 50 × 32 = 1,600 次，乘 15 得 24,000。校准一行是 64 × 15 = 960 秒，与表中相符。",
+    "alternative": "第一行若包含视频生成或通信时间，需要把这部分单独列出。",
+    "limit": "按表注核对查询开销。测端到端耗时还需各阶段计时日志。",
+    "sources": [
+      {
+        "label": "附录 J.3 · 表 2",
+        "url": "https://papers.nips.cc/paper_files/paper/2025/file/13b501c58ae3bfe9635a259f4414e943-Paper-Conference.pdf#page=29"
+      },
+      {
+        "label": "论文 · NeurIPS 2025",
+        "url": "https://papers.nips.cc/paper_files/paper/2025/file/13b501c58ae3bfe9635a259f4414e943-Paper-Conference.pdf"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000156",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000156/"
+      }
+    ]
+  },
+  {
+    "id": "gpt-width",
+    "date": "2026-12-31",
+    "paper": "Language Models are Few-Shot Learners",
+    "paperUrl": "https://arxiv.org/abs/2005.14165",
+    "version": "arXiv · 2005.14165 · 表 2.1",
+    "headline": "GPT-3 的 96 个注意力头拼起来有多宽？",
+    "challenge": "自拟核查题 · GPT-3 的 96 个注意力头拼起来有多宽？",
+    "verdict": "原文支持",
+    "summary": "175B 一行给出每头 128 维，拼接后恰好是模型宽度 12,288。",
+    "evidence": "找到表中 175B 行。注意力头数为 96，每头维数 128，96 × 128 = 12,288，和 d_model 列一致。",
+    "alternative": "同一行的层数也是 96。计算宽度用的是头数这一列。",
+    "limit": "数值对应 175B 配置，表中其他规模各有一组头数和维度。",
+    "sources": [
+      {
+        "label": "原文第 8 页 · 表 2.1",
+        "url": "https://arxiv.org/pdf/2005.14165#page=8"
+      }
+    ]
+  },
+  {
+    "id": "bert-mask",
+    "date": "2026-12-31",
+    "paper": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "paperUrl": "https://arxiv.org/abs/1810.04805",
+    "version": "arXiv · 1810.04805 · 第 3.1 节",
+    "headline": "BERT 选了 15% 的词，为什么只看到约 12% 的遮罩？",
+    "challenge": "自拟核查题 · BERT 选了 15% 的词，为什么只看到约 12% 的遮罩？",
+    "verdict": "合理解释",
+    "summary": "15% 是预测位置的比例，其中 80% 走替换为 [MASK] 的分支。两者相乘得到 12%。",
+    "evidence": "按 1,000 个可选位置估算，约 150 个参与预测。其中 120 个换成 [MASK]，15 个随机换词，15 个保留原词。",
+    "alternative": "用肉眼统计 [MASK] 会漏掉另外两类预测目标。",
+    "limit": "比例是随机过程的期望值，短句里会有浮动。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 3.1 节",
+        "url": "https://arxiv.org/pdf/1810.04805#page=4"
+      }
+    ]
+  },
+  {
+    "id": "xclip-historical",
+    "date": "2026-12-31",
+    "paper": "X-CLIP: End-to-End Multi-grained Contrastive Learning for Video-Text Retrieval",
+    "paperUrl": "https://arxiv.org/abs/2207.07285v2",
+    "version": "arXiv v2 · 公开选模脚本 · 469 至 541 行",
+    "headline": "X-CLIP 当时选中的模型，依据的是哪一组成绩？",
+    "verdict": "证据不足",
+    "summary": "公开线索指向评测加载器。要还原论文选模过程，还缺当次运行的参数、每轮成绩和最终权重编号。",
+    "challenge": "沿原始线索追问 · X-CLIP 当时选中的模型，依据的是哪一组成绩？",
+    "evidence": "线索中有两个问题，一是代码如何选模，二是部分视频片段在时间上有重合。两者需要不同的记录，前者看运行日志，后者看各片段的来源与起止时间。",
+    "alternative": "脚本可能在不同任务下传入不同切分。可按同一权重追溯启动配置和加载清单。",
+    "limit": "优先补当年运行命令、验证集路径和保存最佳权重时的比较记录。",
+    "sources": [
+      {
+        "label": "公开选模脚本 · 469 至 541 行",
+        "url": "https://github.com/xuguohai/X-CLIP/blob/6b5344f44537d758acb82d115b8484f7430f9fb0/main_xclip.py#L469-L541"
+      },
+      {
+        "label": "论文 · arXiv v2",
+        "url": "https://arxiv.org/abs/2207.07285v2"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000197",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000197/"
+      }
+    ]
+  },
+  {
+    "id": "fdbench-srr",
+    "date": "2026-12-31",
+    "paper": "FD-Bench: A Full-Duplex Benchmarking Pipeline Designed for Full Duplex Spoken Dialogue Systems",
+    "paperUrl": "https://www.isca-archive.org/interspeech_2025/peng25b_interspeech.pdf",
+    "version": "Interspeech 2025 · 表 4 · 第 3 页",
+    "headline": "FD-Bench 中 VITA-1.5 的回复率降幅超过 40% 吗？",
+    "verdict": "质疑成立",
+    "summary": "按表 4，成功回复率从 26.9% 降到 17.1%，相对下降 36.43%，低于正文所写的 40% 门槛。",
+    "challenge": "对照原始线索 · FD-Bench 中 VITA-1.5 的回复率降幅超过 40% 吗？",
+    "evidence": "取 VITA-1.5 的 5-E 和 5-H 两行，绝对差为 9.8 个百分点。以简单档为分母，9.8 ÷ 26.9 ≈ 36.43%。",
+    "alternative": "将困难档作为分母会得到另一个百分比，对应的是从困难档恢复到简单档需要增长多少。",
+    "limit": "这里核对该模型的 SRR，其他指标各用自己的基线。",
+    "sources": [
+      {
+        "label": "表 4 · 第 3 页",
+        "url": "https://www.isca-archive.org/interspeech_2025/peng25b_interspeech.pdf#page=3"
+      },
+      {
+        "label": "论文 · Interspeech 2025",
+        "url": "https://www.isca-archive.org/interspeech_2025/peng25b_interspeech.pdf"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000176",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000176/"
+      }
+    ]
+  },
+  {
+    "id": "bert-ffn",
+    "date": "2026-12-31",
+    "paper": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "paperUrl": "https://arxiv.org/abs/1810.04805",
+    "version": "arXiv · 1810.04805 · 第 3 节脚注 3",
+    "headline": "BERT 的前馈层宽度是隐藏维度的四倍吗？",
+    "challenge": "自拟核查题 · BERT 的前馈层宽度是隐藏维度的四倍吗？",
+    "verdict": "原文支持",
+    "summary": "Base 和 Large 的前馈层宽度分别为 3,072 和 4,096，两组都满足 4H。",
+    "evidence": "Base 取 H = 768，4 × 768 = 3,072。Large 取 H = 1,024，4 × 1,024 = 4,096。脚注逐一给出这两个值。",
+    "alternative": "注意力头数和层数也出现在配置旁，前馈层倍率取决于 H。",
+    "limit": "对应原论文的两种主配置。",
+    "sources": [
+      {
+        "label": "原文第 3 页 · 第 3 节脚注 3",
+        "url": "https://arxiv.org/pdf/1810.04805#page=3"
+      }
+    ]
+  },
+  {
+    "id": "vit-cls",
+    "date": "2026-12-31",
+    "paper": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "paperUrl": "https://arxiv.org/abs/2010.11929",
+    "version": "arXiv · 2010.11929 · 式 1",
+    "headline": "196 个图块，ViT 的位置向量为什么有 197 个？",
+    "challenge": "自拟核查题 · 196 个图块，ViT 的位置向量为什么有 197 个？",
+    "verdict": "合理解释",
+    "summary": "原文在图块序列开头加了一个可学习的分类标记，序列长度因此多一位。",
+    "evidence": "第 3 页定义图块数 N，第 4 页式 1 给出位置嵌入形状 (N+1) × D。取 N = 196，得到 197 个位置。",
+    "alternative": "第一个位置属于分类标记。图像网格仍有 14 × 14 个位置。",
+    "limit": "采用原文带分类标记的版本。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 式 1",
+        "url": "https://arxiv.org/pdf/2010.11929#page=4"
+      }
+    ]
+  },
+  {
+    "id": "mmlu-effect",
+    "date": "2026-12-31",
+    "paper": "Measuring Massive Multitask Language Understanding",
+    "paperUrl": "https://arxiv.org/abs/2009.03300v3",
+    "version": "arXiv:2009.03300v3 · MMLU 原文与数据划分",
+    "headline": "重复的 32 道题对 MMLU 的总成绩影响多大？",
+    "verdict": "证据不足",
+    "summary": "按线索给出的题数，这些条目占测试集约 0.23%。具体分数变化取决于提示中出现的题和模型作答。",
+    "challenge": "沿原始线索追问 · 重复的 32 道题对 MMLU 的总成绩影响多大？",
+    "evidence": "以登记的 32 和 14,042 为输入，32 ÷ 14,042 ≈ 0.228%。这是逐题等权时重复项的份额。",
+    "alternative": "少样本示例可能没有使用重复的开发集条目。按学科平均也会改变单题权重。",
+    "limit": "核对特定模型需要实际提示、逐题预测、去重后的对照结果和汇总规则。",
+    "sources": [
+      {
+        "label": "MMLU 原文与数据划分",
+        "url": "https://arxiv.org/abs/2009.03300v3"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000057",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000057/"
+      }
+    ]
+  },
+  {
+    "id": "emo2mix-label",
+    "date": "2026-12-31",
+    "paper": "Analysis of Speech Separation Performance Degradation on Emotional Speech Mixtures",
+    "paperUrl": "https://arxiv.org/pdf/2309.07458v1",
+    "version": "arXiv:2309.07458v1 · 表 II 与第 5 页正文",
+    "headline": "Emo2Mix 的 0.9 dB 对应哪一列？",
+    "verdict": "质疑成立",
+    "summary": "强情感条件下，表中 0.9 dB 在 SI-SDRi 列，同组 SDRi 为 2.7 dB。正文把 0.9 写在了 SDRi 后面。",
+    "challenge": "对照原始线索 · Emo2Mix 的 0.9 dB 对应哪一列？",
+    "evidence": "看 ConvTasNet、WSJ0-2Mix 最后两列。以中性为基准，SI-SDRi 从 4.9 降至 0.9，SDRi 从 5.8 降至 2.7，分别下降 4.0 和 3.1 dB。",
+    "alternative": "正文可能用 SDRi 统称改善量。表头将两项分别列出，引用数值时应保留指标全名。",
+    "limit": "两项指标都显示强情感场景更难分离。差别在于引用的指标及降幅。",
+    "sources": [
+      {
+        "label": "表 II 与第 5 页正文",
+        "url": "https://arxiv.org/pdf/2309.07458v1"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000178",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000178/"
+      }
+    ]
+  },
+  {
+    "id": "clip-pairs",
+    "date": "2026-12-31",
+    "paper": "Learning Transferable Visual Models From Natural Language Supervision",
+    "paperUrl": "https://arxiv.org/abs/2103.00020",
+    "version": "arXiv · 2103.00020 · 第 2.3 节",
+    "headline": "CLIP 一批有 4 对图文，负配对有几组？",
+    "challenge": "自拟核查题 · CLIP 一批有 4 对图文，负配对有几组？",
+    "verdict": "原文支持",
+    "summary": "4 张图片与 4 段文字组成 16 个配对，按原文的对角配对规则，余下 12 个计作负对。",
+    "evidence": "原文给出 N² − N。代入 N = 4 得 12。按行数也能核对，每张图有 3 段非配对文本，共 4 × 3。",
+    "alternative": "两个方向分别计算损失，共用同一张相似度矩阵。",
+    "limit": "计数依据是批内配对标签，语义相近的文本也可能出现在非对角位置。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 2.3 节",
+        "url": "https://arxiv.org/pdf/2103.00020#page=4"
+      }
+    ]
+  },
+  {
+    "id": "gpt-tokens",
+    "date": "2026-12-31",
+    "paper": "Language Models are Few-Shot Learners",
+    "paperUrl": "https://arxiv.org/abs/2005.14165",
+    "version": "arXiv · 2005.14165 · 表 2.2",
+    "headline": "GPT-3 有约 4,990 亿词元，为什么训练用了 3,000 亿？",
+    "challenge": "自拟核查题 · GPT-3 有约 4,990 亿词元，为什么训练用了 3,000 亿？",
+    "verdict": "合理解释",
+    "summary": "数据总量与实际抽样量各有一列。不同语料按训练权重抽取，部分会重复出现。",
+    "evidence": "表中五项规模以十亿计，410 + 19 + 12 + 55 + 3 = 499。训练预算为 300。Common Crawl 占约 60%，300 × 60% ÷ 410 ≈ 0.44 轮。",
+    "alternative": "表中 Wikipedia 约 3.4 轮，直接体现了小语料可以多次抽取。",
+    "limit": "数字取自表中约数，精确次数要看训练采样记录。",
+    "sources": [
+      {
+        "label": "原文第 9 页 · 表 2.2",
+        "url": "https://arxiv.org/pdf/2005.14165#page=9"
+      }
+    ]
+  },
+  {
+    "id": "ocr-location",
+    "date": "2026-12-31",
+    "paper": "HunyuanOCR-1.5: Making Lightweight OCR VLMs Faster and Better",
+    "paperUrl": "https://arxiv.org/abs/2607.04884v3",
+    "version": "arXiv:2607.04884v3 · CHAOS-Bench · 表 11",
+    "headline": "整页搜到文字，就能和按框定位的 OCR 成绩排在一起吗？",
+    "verdict": "证据不足",
+    "summary": "整页命中与指定区域命中有两套判分条件。公平比较需要在同一套定位规则下重新评分。",
+    "challenge": "沿原始线索追问 · 整页搜到文字，就能和按框定位的 OCR 成绩排在一起吗？",
+    "evidence": "原始线索报告整页匹配为 51.55%，表 11 最高为 14.15%。例如目标词在页眉和正文各出现一次，识别出页眉即可整页命中，正文标注框还要单独对齐。",
+    "alternative": "页面内的重复词、分词方式及去重规则都会影响两种计分的差距。",
+    "limit": "需要原始 OCR 输出、每个标注框的对应文本和统一评分脚本。",
+    "sources": [
+      {
+        "label": "CHAOS-Bench · 表 11",
+        "url": "https://arxiv.org/pdf/2607.04884v3#page=12"
+      },
+      {
+        "label": "论文 · arXiv:2607.04884v3",
+        "url": "https://arxiv.org/abs/2607.04884v3"
+      },
+      {
+        "label": "公开评测说明 · 定位要求",
+        "url": "https://github.com/Tencent-Hunyuan/HunyuanOCR/blob/1ef4179e53cf860f7e6fd8276a292e5d05b3e927/benchmarks/CHAOS-Bench/README.md#L88-L97"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000103",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000103/"
+      }
+    ]
+  },
+  {
+    "id": "milebench-diag",
+    "date": "2026-12-31",
+    "paper": "MileBench: Benchmarking MLLMs in Long Context",
+    "paperUrl": "https://arxiv.org/abs/2404.18532v2",
+    "version": "arXiv:2404.18532v2 · v2 表 2 · 第 8 页",
+    "headline": "MileBench 的诊断成绩按三列平均是多少？",
+    "verdict": "质疑成立",
+    "summary": "GPT-4V 和 GPT-4o 诊断栏均列 99.4。将三项等权计算，分别得到 95.17 和 95.87。",
+    "challenge": "对照原始线索 · MileBench 的诊断成绩按三列平均是多少？",
+    "evidence": "两行的 N-1、N-2 都为 99.7、99.1，平均为 99.4。再纳入 I-1 的 86.7 或 88.8，得到 285.5 ÷ 3 或 287.6 ÷ 3。",
+    "alternative": "若汇总只取前两项，正好对上表值。要确认实际列选择，需要作者的汇总公式。",
+    "limit": "对应 arXiv v2 的两行数字。三项等权后 GPT-4o 略高。",
+    "sources": [
+      {
+        "label": "v2 表 2 · 第 8 页",
+        "url": "https://arxiv.org/pdf/2404.18532v2#page=8"
+      },
+      {
+        "label": "论文 · arXiv:2404.18532v2",
+        "url": "https://arxiv.org/abs/2404.18532v2"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000123",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000123/"
+      }
+    ]
+  },
+  {
+    "id": "yolo-count",
+    "date": "2026-12-31",
+    "paper": "You Only Look Once: Unified, Real-Time Object Detection",
+    "paperUrl": "https://arxiv.org/abs/1506.02640",
+    "version": "arXiv · 1506.02640 · 第 2.3 节",
+    "headline": "YOLO 每张图的 98 个候选框从哪来？",
+    "challenge": "自拟核查题 · YOLO 每张图的 98 个候选框从哪来？",
+    "verdict": "原文支持",
+    "summary": "原版 YOLO 将图像分成 7 × 7 个格，每格输出 2 个候选框，合计 98 个。",
+    "evidence": "第 2 页给出 S = 7、B = 2。计算 S²B = 49 × 2 = 98，与第 4 页推理说明中的框数一致。",
+    "alternative": "最后显示的检测框还会经过置信度筛选和非极大值抑制。",
+    "limit": "仅看原版在 PASCAL VOC 上的原始输出。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 2.3 节",
+        "url": "https://arxiv.org/pdf/1506.02640#page=4"
+      }
+    ]
+  },
+  {
+    "id": "clip-loss",
+    "date": "2026-12-31",
+    "paper": "Learning Transferable Visual Models From Natural Language Supervision",
+    "paperUrl": "https://arxiv.org/abs/2103.00020",
+    "version": "arXiv · 2103.00020 · 图 3",
+    "headline": "CLIP 两个方向都有损失，日志里为什么只有一个数？",
+    "challenge": "自拟核查题 · CLIP 两个方向都有损失，日志里为什么只有一个数？",
+    "verdict": "合理解释",
+    "summary": "图 3 分别计算按图找文和按文找图的交叉熵，再取两者的平均。",
+    "evidence": "用图中伪代码举例。若两个方向分别为 0.4 和 0.8，总损失为 (0.4 + 0.8) ÷ 2 = 0.6。",
+    "alternative": "同时记录方向之和的实现会显示 1.2。核对日志时要先看归约方式。",
+    "limit": "这里使用自拟分值演示原文公式。",
+    "sources": [
+      {
+        "label": "原文第 5 页 · 图 3",
+        "url": "https://arxiv.org/pdf/2103.00020#page=5"
+      }
+    ]
+  },
+  {
+    "id": "mmlupro-ranking",
+    "date": "2026-12-31",
+    "paper": "MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark",
+    "paperUrl": "https://arxiv.org/abs/2406.01574v6",
+    "version": "NeurIPS 2024 · arXiv:2406.01574v6 · 榜单归档 · 固定版本",
+    "headline": "MMLU-Pro 补齐缺失题目后，榜单会换位吗？",
+    "verdict": "证据不足",
+    "summary": "要判断名次变化，先得知道缺了哪些题、为何缺失，以及补齐后各模型的答案。",
+    "challenge": "沿原始线索追问 · MMLU-Pro 补齐缺失题目后，榜单会换位吗？",
+    "evidence": "登记用 12,032 题作对照，提到五行里四份归档题数较少。设已有 c 题正确、缺 m 题，按总题数等权时，完整成绩落在 c/12,032 与 (c+m)/12,032 之间。",
+    "alternative": "题号差异可能来自归档环节或题集版本，实际参评样本需要逐项比对。",
+    "limit": "补齐各行题号、缺答处理规则与逐题得分后，再比较排名。",
+    "sources": [
+      {
+        "label": "榜单归档 · 固定版本",
+        "url": "https://huggingface.co/datasets/TIGER-Lab/mmlu_pro_leaderboard_submission/blob/4623b7c68d2276218d487464b0608dc978f4b301/results.csv#L59"
+      },
+      {
+        "label": "论文 · NeurIPS 2024 · arXiv:2406.01574v6",
+        "url": "https://arxiv.org/abs/2406.01574v6"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000083",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000083/"
+      }
+    ]
+  },
+  {
+    "id": "mode-mean",
+    "date": "2026-12-31",
+    "paper": "Efficient Diffusion Transformer Policies with Mixture of Expert Denoisers for Multitask Learning",
+    "paperUrl": "https://arxiv.org/abs/2412.12953v1",
+    "version": "arXiv:2412.12953v1 · ICLR 2025 表 6 · 第 20 页",
+    "headline": "MoDE 的 20 行成功率平均后是多少？",
+    "verdict": "质疑成立",
+    "summary": "按表中 20 行等权计算，MoDE 的平均成功率为 27.1525%，比表中 26.30% 高约 0.85 个百分点。",
+    "challenge": "对照原始线索 · MoDE 的 20 行成功率平均后是多少？",
+    "evidence": "取最右侧 Score 列，按行加总得到 543.05。除以 20 得 27.1525。与平均行比较，相差 0.8525 个百分点。",
+    "alternative": "若按各任务的试验次数加权，需另列每行试验数。",
+    "limit": "这处差异影响报告的平均值。核对实际采用的汇总方式还需对应脚本。",
+    "sources": [
+      {
+        "label": "ICLR 2025 表 6 · 第 20 页",
+        "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/2bfc4acb2e5c4af1576d14b0df9a664c-Paper-Conference.pdf#page=20"
+      },
+      {
+        "label": "论文 · arXiv:2412.12953v1",
+        "url": "https://arxiv.org/abs/2412.12953v1"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000073",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000073/"
+      }
+    ]
+  },
+  {
+    "id": "vit-grid",
+    "date": "2026-12-31",
+    "paper": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "paperUrl": "https://arxiv.org/abs/2010.11929",
+    "version": "arXiv · 2010.11929 · 第 3.1 节",
+    "headline": "ViT 的 224 像素方图能切出 196 块吗？",
+    "challenge": "自拟核查题 · ViT 的 224 像素方图能切出 196 块吗？",
+    "verdict": "原文支持",
+    "summary": "使用 16 × 16 的不重叠图块时，每边 14 块，整张图有 196 块。",
+    "evidence": "原文公式 N = HW/P²。取 H = W = 224，P = 16，得到 224² ÷ 16² = 196。",
+    "alternative": "RGB 的三个通道影响每块的特征长度，网格仍是 14 行、14 列。",
+    "limit": "这里采用边长恰好整除的算例。",
+    "sources": [
+      {
+        "label": "原文第 3 页 · 第 3.1 节",
+        "url": "https://arxiv.org/pdf/2010.11929#page=3"
+      }
+    ]
+  },
+  {
+    "id": "yolo-shape",
+    "date": "2026-12-31",
+    "paper": "You Only Look Once: Unified, Real-Time Object Detection",
+    "paperUrl": "https://arxiv.org/abs/1506.02640",
+    "version": "arXiv · 1506.02640 · 第 2 节",
+    "headline": "YOLO 每格预测两个框，为什么只有 30 个输出？",
+    "challenge": "自拟核查题 · YOLO 每格预测两个框，为什么只有 30 个输出？",
+    "verdict": "合理解释",
+    "summary": "两个框各用 5 个数，类别概率由同一格的两个框共享，合计 10 + 20 = 30。",
+    "evidence": "原文张量为 S × S × (5B + C)。代入 7、2、20 得到 7 × 7 × 30，合计 1,470 个数。",
+    "alternative": "给每个框单独配置 20 类会算出 50 维。原文把类别向量放在格子一级。",
+    "limit": "适用于原版 YOLO 的 VOC 配置。",
+    "sources": [
+      {
+        "label": "原文第 2 页 · 第 2 节",
+        "url": "https://arxiv.org/pdf/1506.02640#page=2"
+      }
+    ]
+  },
+  {
+    "id": "robomimic-rounding",
+    "date": "2026-12-31",
+    "paper": "What Matters in Learning from Offline Human Demonstrations for Robot Manipulation",
+    "paperUrl": "https://arxiv.org/abs/2108.03298v2",
+    "version": "arXiv:2108.03298v2 · robomimic · v2 评测设置",
+    "headline": "robomimic 的均值差异都能归因于取整吗？",
+    "verdict": "证据不足",
+    "summary": "按三组各 50 次等权计算，成功率每多一次成功就上升约 0.667 个百分点。判断如何取整还缺分组原始计数。",
+    "challenge": "沿原始线索追问 · robomimic 的均值差异都能归因于取整吗？",
+    "evidence": "按线索假设，分母为 3 × 50 = 150。成功 100 次得到 66.666…%，保留一位时四舍五入得 66.7%，截断得 66.6%。",
+    "alternative": "若先对每个种子取整再平均，或实际试验次数不同，可显示的均值会随之变化。",
+    "limit": "请对照每个种子的成功次数、评测次数、取整顺序及最终格式化代码。",
+    "sources": [
+      {
+        "label": "robomimic · v2 评测设置",
+        "url": "https://arxiv.org/abs/2108.03298v2"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000143",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000143/"
+      }
+    ]
+  },
+  {
+    "id": "sitdown-rate",
+    "date": "2026-12-31",
+    "paper": "A Two-Stage Reinforcement Learning Framework for Humanoid Robot Sitting and Standing-Up",
+    "paperUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12650239/",
+    "version": "Biomimetics · 表 3 与第 5 节",
+    "headline": "坐下任务的三种环境合起来，成功率有 95% 吗？",
+    "verdict": "质疑成立",
+    "summary": "表 3 中坐下任务两组分别成功 55 次和 25 次。按全部 90 次试验汇总，成功率约 88.89%。",
+    "challenge": "对照原始线索 · 坐下任务的三种环境合起来，成功率有 95% 吗？",
+    "evidence": "斜线前为 (18 + 18 + 19) ÷ 60 ≈ 91.67%，斜线后为 (7 + 9 + 9) ÷ 30 ≈ 83.33%。合并后是 80 ÷ 90。",
+    "alternative": "Terrain B 第一组的 19 ÷ 20 正好是 95%。第 5 节的 95% 若专指这组，需要注明环境和组别。",
+    "limit": "针对从表 3 全部坐下试验汇总出 95% 这一读法。",
+    "sources": [
+      {
+        "label": "表 3 与第 5 节",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12650239/#sec5-biomimetics-10-00783"
+      },
+      {
+        "label": "论文 · Biomimetics",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12650239/"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000081",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000081/"
+      }
+    ]
+  },
+  {
+    "id": "mae-keep",
+    "date": "2026-12-31",
+    "paper": "Masked Autoencoders Are Scalable Vision Learners",
+    "paperUrl": "https://arxiv.org/abs/2111.06377",
+    "version": "arXiv · 2111.06377 · 第 3 节",
+    "headline": "MAE 遮住四分之三后，编码器要读多少块？",
+    "challenge": "自拟核查题 · MAE 遮住四分之三后，编码器要读多少块？",
+    "verdict": "原文支持",
+    "summary": "以 196 个图块为例，随机遮住 75% 后，编码器读入剩余的 49 块。",
+    "evidence": "196 × 0.75 = 147，剩下 196 − 147 = 49。第 3 节将可见图块送入编码器，遮挡位置的标记在解码阶段加入。",
+    "alternative": "换一组随机遮挡位置会改变图像内容，保留的图块数仍为 49。",
+    "limit": "算例只统计图像块，额外的分类标记单列。",
+    "sources": [
+      {
+        "label": "原文第 3 页 · 第 3 节",
+        "url": "https://arxiv.org/pdf/2111.06377#page=3"
+      }
+    ]
+  },
+  {
+    "id": "mae-decoder",
+    "date": "2026-12-31",
+    "paper": "Masked Autoencoders Are Scalable Vision Learners",
+    "paperUrl": "https://arxiv.org/abs/2111.06377",
+    "version": "arXiv · 2111.06377 · 第 3 节",
+    "headline": "MAE 编码器只看一部分，解码器怎么还原整张图？",
+    "challenge": "自拟核查题 · MAE 编码器只看一部分，解码器怎么还原整张图？",
+    "verdict": "合理解释",
+    "summary": "解码时为遮挡区域加入占位标记，再按位置嵌入把可见特征放回相应位置。",
+    "evidence": "在 196 个位置中保留 49 块，解码器补上 147 个遮挡标记，得到 196 个图像位置。第 3 节分别描述了两端的输入。",
+    "alternative": "解码器收到的位置标记提供位置信息，遮住的像素由模型预测。",
+    "limit": "这里只核对解码输入的构造，重建质量另看像素误差。",
+    "sources": [
+      {
+        "label": "原文第 3 页 · 第 3 节",
+        "url": "https://arxiv.org/pdf/2111.06377#page=3"
+      }
+    ]
+  },
+  {
+    "id": "calvin-grid",
+    "date": "2026-12-31",
+    "paper": "CALVIN: A Benchmark for Language-Conditioned Policy Learning for Long-Horizon Robot Manipulation Tasks",
+    "paperUrl": "https://arxiv.org/abs/2112.03227v4",
+    "version": "arXiv:2112.03227v4 · v4 图 8 · 链式评测",
+    "headline": "CALVIN 的 0.08% 是怎么汇总出来的？",
+    "verdict": "证据不足",
+    "summary": "单轮 1,000 条链等权时，每条占 0.1 个百分点。要追溯更小的百分比，关键在实际轮数与分母。",
+    "challenge": "沿原始线索追问 · CALVIN 的 0.08% 是怎么汇总出来的？",
+    "evidence": "按原始线索的假设，0.08% × 1,000 = 0.8，0.17% × 1,000 = 1.7。若把百分比直接换成单轮成功数，会落在整数之间。",
+    "alternative": "对多次评测取均值、按子任务加权，都能让步长发生变化。",
+    "limit": "需查看生成该图的逐轮结果、任务权重与汇总程序。",
+    "sources": [
+      {
+        "label": "v4 图 8 · 链式评测",
+        "url": "https://arxiv.org/pdf/2112.03227v4#page=7"
+      },
+      {
+        "label": "论文 · arXiv:2112.03227v4",
+        "url": "https://arxiv.org/abs/2112.03227v4"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000117",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000117/"
+      }
+    ]
+  },
+  {
+    "id": "videochat-score",
+    "date": "2026-12-31",
+    "paper": "Video-ChatGPT: Towards Detailed Video Understanding via Large Vision and Language Models",
+    "paperUrl": "https://arxiv.org/abs/2306.05424v2",
+    "version": "arXiv v2 · 正确性评分脚本 · 第 55 至 64 行",
+    "headline": "Video-ChatGPT 收到 4.8 分后会保留小数吗？",
+    "verdict": "质疑成立",
+    "summary": "提示词举了 4.8 分的例子，汇总代码先转为整数。两个 4.8 会按两个 4 统计。",
+    "challenge": "对照原始线索 · Video-ChatGPT 收到 4.8 分后会保留小数吗？",
+    "evidence": "固定版本第 177 行执行 int(score_match)。代入数值 4.8 得 4，汇总两条记录得到 (4 + 4) ÷ 2 = 4.0。",
+    "alternative": "若评审模型一直只返回整数，这一步会保留原值。",
+    "limit": "这是按固定代码逐行代入的算例。估计论文表格受到的影响需要原始打分记录。",
+    "sources": [
+      {
+        "label": "正确性评分脚本 · 第 55 至 64 行",
+        "url": "https://github.com/mbzuai-oryx/Video-ChatGPT/blob/8d54ebfcb049cba80fb32875291868cb62ea5dba/quantitative_evaluation/evaluate_benchmark_1_correctness.py#L55-L64"
+      },
+      {
+        "label": "论文 · arXiv v2",
+        "url": "https://arxiv.org/abs/2306.05424v2"
+      },
+      {
+        "label": "同一脚本 · 第 172 至 181 行",
+        "url": "https://github.com/mbzuai-oryx/Video-ChatGPT/blob/8d54ebfcb049cba80fb32875291868cb62ea5dba/quantitative_evaluation/evaluate_benchmark_1_correctness.py#L172-L181"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000190",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000190/"
+      }
+    ]
+  },
+  {
+    "id": "lora-zero",
+    "date": "2026-12-31",
+    "paper": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "paperUrl": "https://arxiv.org/abs/2106.09685",
+    "version": "arXiv · 2106.09685 · 第 4.1 节 · 式 3",
+    "headline": "LoRA 刚初始化时会改变原层输出吗？",
+    "challenge": "自拟核查题 · LoRA 刚初始化时会改变原层输出吗？",
+    "verdict": "原文支持",
+    "summary": "原文让矩阵 B 从零开始，初始增量 BAx 等于零。",
+    "evidence": "式 3 将输出写成 W₀x + BAx。A 随机初始化，B 全零，所以任给 x，增量都为 0。再乘缩放系数仍为 0。",
+    "alternative": "即使 A 含有非零值，左乘零矩阵的结果也为零。",
+    "limit": "只看第一次参数更新前、采用论文初始化的这一层。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 4.1 节 · 式 3",
+        "url": "https://arxiv.org/pdf/2106.09685#page=4"
+      }
+    ]
+  },
+  {
+    "id": "lora-size",
+    "date": "2026-12-31",
+    "paper": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "paperUrl": "https://arxiv.org/abs/2106.09685",
+    "version": "arXiv · 2106.09685 · 式 3",
+    "headline": "LoRA 秩为 8，为什么新增的参数远多于 8 个？",
+    "challenge": "自拟核查题 · LoRA 秩为 8，为什么新增的参数远多于 8 个？",
+    "verdict": "合理解释",
+    "summary": "秩决定两个因子的公共维度。每个因子还要和原层的输入或输出宽度匹配。",
+    "evidence": "假设权重为 512 × 512，秩为 8。B 有 512 × 8 个参数，A 有 8 × 512 个，共 8,192 个。",
+    "alternative": "原权重的 262,144 个参数仍保留。只算参与微调的低秩因子时才得到 8,192。",
+    "limit": "算例限于一层一个矩阵，偏置和其他模块另计。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 式 3",
+        "url": "https://arxiv.org/pdf/2106.09685#page=4"
+      }
+    ]
+  },
+  {
+    "id": "vsr-transfer",
+    "date": "2026-12-31",
+    "paper": "Visual Spatial Reasoning",
+    "paperUrl": "https://aclanthology.org/2023.tacl-1.37/",
+    "version": "TACL 2023 · VSR · 随机划分",
+    "headline": "VSR 反选多数标签的技巧，换个划分还管用吗？",
+    "verdict": "证据不足",
+    "summary": "登记中的 73.12% 对应随机划分。迁移到另一个划分，要重新统计训练与测试之间有多少相同句子。",
+    "challenge": "沿原始线索追问 · VSR 反选多数标签的技巧，换个划分还管用吗？",
+    "evidence": "按登记，1,605 ÷ 2,195 ≈ 73.12%。规则依赖训练集里的同句标签。若新划分的句子全是首次出现，规则就退化成固定选真。",
+    "alternative": "不同划分的句子重复比例和标签分布都会影响基线成绩。",
+    "limit": "需要另一划分的逐句频次、标签、平局处理和分组正确率。",
+    "sources": [
+      {
+        "label": "VSR · 随机划分",
+        "url": "https://aclanthology.org/2023.tacl-1.37.pdf"
+      },
+      {
+        "label": "论文 · TACL 2023",
+        "url": "https://aclanthology.org/2023.tacl-1.37/"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000148",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000148/"
+      }
+    ]
+  },
+  {
+    "id": "toolbench-denominator",
+    "date": "2026-12-31",
+    "paper": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+    "paperUrl": "https://arxiv.org/abs/2307.16789v2",
+    "version": "arXiv v2 · 回答转换器 · 第 177 至 192 行",
+    "headline": "ToolBench 只交一半答案，能拿到满分吗？",
+    "verdict": "质疑成立",
+    "summary": "按这条评测路径，缺失文件对应的题目会被跳过。十题只提交五个全对的回答，分母就可能只有五。",
+    "challenge": "对照原始线索 · ToolBench 只交一半答案，能拿到满分吗？",
+    "evidence": "转换器遍历已有文件，评测器再遍历生成的回答记录，最后用 len(label_cnt) 作分母。以空白历史记录起算，5 ÷ 5 = 100%，缺答计错则为 5 ÷ 10 = 50%。",
+    "alternative": "每道题都提交了回答文件且进入统计时，这两个分母一致。",
+    "limit": "复算针对缺失文件。核对实际榜单可逐一比对测试题号和得分文件。",
+    "sources": [
+      {
+        "label": "回答转换器 · 第 177 至 192 行",
+        "url": "https://github.com/OpenBMB/ToolBench/blob/d56fdd89faf8c91fa135090b212bb9057ee5cfc2/toolbench/tooleval/convert_to_answer_format.py#L177-L192"
+      },
+      {
+        "label": "论文 · arXiv v2",
+        "url": "https://arxiv.org/abs/2307.16789v2"
+      },
+      {
+        "label": "通过率计算 · 第 117 至 176 行",
+        "url": "https://github.com/OpenBMB/ToolBench/blob/d56fdd89faf8c91fa135090b212bb9057ee5cfc2/toolbench/tooleval/eval_pass_rate.py#L117-L176"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000191",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000191/"
+      }
+    ]
+  },
+  {
+    "id": "adam-zero",
+    "date": "2026-12-31",
+    "paper": "Adam: A Method for Stochastic Optimization",
+    "paperUrl": "https://arxiv.org/abs/1412.6980",
+    "version": "arXiv · 1412.6980 · 算法 1",
+    "headline": "Adam 起步时两组历史状态都清零吗？",
+    "challenge": "自拟核查题 · Adam 起步时两组历史状态都清零吗？",
+    "verdict": "原文支持",
+    "summary": "算法 1 同时将一阶矩与二阶原点矩的初值设为零。",
+    "evidence": "按初始化步骤取 m₀ = 0、v₀ = 0。若首步梯度也是 0，递推后两个状态仍为 0，正的 ε 使分母有定义。",
+    "alternative": "从检查点恢复训练会读取旧的优化器状态，起点随之变化。",
+    "limit": "按原算法从头训练的情形核对。",
+    "sources": [
+      {
+        "label": "原文第 2 页 · 算法 1",
+        "url": "https://arxiv.org/pdf/1412.6980#page=2"
+      }
+    ]
+  },
+  {
+    "id": "adam-first",
+    "date": "2026-12-31",
+    "paper": "Adam: A Method for Stochastic Optimization",
+    "paperUrl": "https://arxiv.org/abs/1412.6980",
+    "version": "arXiv · 1412.6980 · 算法 1",
+    "headline": "Adam 第一步，为什么 0.1 倍梯度又变成了原值？",
+    "challenge": "自拟核查题 · Adam 第一步，为什么 0.1 倍梯度又变成了原值？",
+    "verdict": "合理解释",
+    "summary": "递推先得到一阶矩估计，接着用偏差校正消除零初始化带来的缩小。",
+    "evidence": "取 β₁ = 0.9，m₀ = 0。第一步 m₁ = 0.1g₁，校正后除以 1 − 0.9¹，得到 g₁。",
+    "alternative": "日志可能在校正前或校正后记录一阶矩，两处会相差十倍。",
+    "limit": "仅讨论首步的一阶矩。实际更新量还要考虑二阶矩、学习率和 ε。",
+    "sources": [
+      {
+        "label": "原文第 2 页 · 算法 1",
+        "url": "https://arxiv.org/pdf/1412.6980#page=2"
+      }
+    ]
+  },
+  {
+    "id": "pope-transfer",
+    "date": "2026-12-31",
+    "paper": "Evaluating Object Hallucination in Large Vision-Language Models",
+    "paperUrl": "https://aclanthology.org/2023.emnlp-main.20/",
+    "version": "EMNLP 2023 · POPE · MSCOCO Popular",
+    "headline": "只看物体名的规则在 POPE 其他子集也有 86.6% 吗？",
+    "verdict": "证据不足",
+    "summary": "按公开线索，Popular 子集为 2,599 / 3,000。其他子集的物体采样方式不同，需要分别测量。",
+    "challenge": "沿原始线索追问 · 只看物体名的规则在 POPE 其他子集也有 86.6% 吗？",
+    "evidence": "把给出的题数换算成准确率为 86.63%。规则依赖同一物体名在正负样本中的频率，对象分布变化会改变预测。",
+    "alternative": "如果用测试标签本身确定规则，得分还包含先看答案的优势。应先固定规则再换集。",
+    "limit": "需提供规则形成过程、独立验证集以及各采样方案下的逐题预测。",
+    "sources": [
+      {
+        "label": "POPE · MSCOCO Popular",
+        "url": "https://aclanthology.org/2023.emnlp-main.20/"
+      },
+      {
+        "label": "POPE 公开工具代码",
+        "url": "https://github.com/RUCAIBox/POPE/blob/08d957b917e5a378a2f99d35b6293c536a66298b/utils.py#L31-L67"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000031",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000031/"
+      }
+    ]
+  },
+  {
+    "id": "omni-index",
+    "date": "2026-12-31",
+    "paper": "Robust Anomaly Detection for Multivariate Time Series through Stochastic Recurrent Neural Network",
+    "paperUrl": "https://netman.aiops.org/wp-content/uploads/2019/08/OmniAnomaly_camera-ready.pdf#page=6",
+    "version": "KDD 2019 · adjust_predicts · 第 59 行",
+    "headline": "OmniAnomaly 的异常段从第 0 个点开始会怎样？",
+    "verdict": "质疑成立",
+    "summary": "回填循环的终点是 0，Python 的 range 会在 1 停下。第 0 个异常点因此可能漏记。",
+    "challenge": "对照原始线索 · OmniAnomaly 的异常段从第 0 个点开始会怎样？",
+    "evidence": "设真值为 [1,1]，初始预测 [0,1]。命中第二点时 range(1,0,-1) 只遍历 1，首点保留为 0。按论文第 5.1 节的整段命中口径应为 [1,1]。",
+    "alternative": "若第 0 点原本已命中，或异常段在更晚的位置开始，这个边界差异会消失。",
+    "limit": "最小算例定位到循环端点。整体影响取决于序列开头的异常分布。",
+    "sources": [
+      {
+        "label": "adjust_predicts · 第 59 行",
+        "url": "https://github.com/NetManAIOps/OmniAnomaly/blob/7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4/omni_anomaly/eval_methods.py#L25-L73"
+      },
+      {
+        "label": "论文 · KDD 2019",
+        "url": "https://netman.aiops.org/wp-content/uploads/2019/08/OmniAnomaly_camera-ready.pdf#page=6"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000179",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000179/"
+      }
+    ]
+  },
+  {
+    "id": "trans-heads",
+    "date": "2026-12-31",
+    "paper": "Attention Is All You Need",
+    "paperUrl": "https://arxiv.org/abs/1706.03762v7",
+    "version": "arXiv · 1706.03762v7 · 第 3.2.2 节",
+    "headline": "Transformer 基础版的 8 个头能拼回 512 维吗？",
+    "challenge": "自拟核查题 · Transformer 基础版的 8 个头能拼回 512 维吗？",
+    "verdict": "原文支持",
+    "summary": "基础版每个头的值向量为 64 维，8 个头拼接后宽度为 512。",
+    "evidence": "第 3.2.2 节给出 h = 8，dᵥ = d_model/h = 64。拼接结果为 8 × 64 = 512。",
+    "alternative": "多头结果沿特征维拼接，序列的位置数保持不变。",
+    "limit": "适用于论文基础版多头注意力的投影前拼接。",
+    "sources": [
+      {
+        "label": "原文第 5 页 · 第 3.2.2 节",
+        "url": "https://arxiv.org/pdf/1706.03762v7#page=5"
+      }
+    ]
+  },
+  {
+    "id": "bn-stats",
+    "date": "2026-12-31",
+    "paper": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+    "paperUrl": "https://arxiv.org/abs/1502.03167",
+    "version": "arXiv · 1502.03167 · 第 3.1 节",
+    "headline": "同一张图在 BatchNorm 的训练和推理模式下为何不同？",
+    "challenge": "自拟核查题 · 同一张图在 BatchNorm 的训练和推理模式下为何不同？",
+    "verdict": "合理解释",
+    "summary": "训练时使用当前小批次的统计量，推理时使用固定的总体统计量估计。",
+    "evidence": "设输入是 5，缩放为 1、平移为 0，标准差都近似为 2。批次均值为 3 时输出约为 1，固定均值为 1 时输出约为 2。",
+    "alternative": "先固定其他层与输入，再只切换归一化使用的统计量，就能看到这一项差异。",
+    "limit": "算例忽略极小的 ε，实际差值取决于保存的均值和方差。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 3.1 节",
+        "url": "https://arxiv.org/pdf/1502.03167#page=4"
+      }
+    ]
+  },
+  {
+    "id": "simclr-loss",
+    "date": "2026-12-31",
+    "paper": "A Simple Framework for Contrastive Learning of Visual Representations",
+    "paperUrl": "https://proceedings.mlr.press/v119/chen20j.html",
+    "version": "ICML 2020，PMLR 119（页面出版日期） · objective.py · 第 75 至 88 行",
+    "headline": "SimCLR 两个方向的损失加起来差了几倍？",
+    "verdict": "质疑成立",
+    "summary": "论文算法 1 对 2N 个损失求平均。单副本等权时，公开实现将两个 N 项均值相加，结果为前者的两倍。",
+    "challenge": "对照原始线索 · SimCLR 两个方向的损失加起来差了几倍？",
+    "evidence": "用 1、3 和 2、4 表示两组逐项损失。统一平均为 10 ÷ 4 = 2.5。按代码将两组均值相加得到 2 + 3 = 5。",
+    "alternative": "若后续把总损失再除以 2，数值会重新对齐。比较训练日志时还要查看外围缩放。",
+    "limit": "只核对损失函数的返回值，优化过程还涉及学习率、正则项和分布式归约。",
+    "sources": [
+      {
+        "label": "objective.py · 第 75 至 88 行",
+        "url": "https://github.com/google-research/simclr/blob/383d4143fd8cf7879ae10f1046a9baeb753ff438/objective.py#L75-L88"
+      },
+      {
+        "label": "论文 · ICML 2020，PMLR 119（页面出版日期）",
+        "url": "https://proceedings.mlr.press/v119/chen20j.html"
+      },
+      {
+        "label": "论文第 3 页 · 算法 1",
+        "url": "https://proceedings.mlr.press/v119/chen20j/chen20j.pdf#page=3"
+      },
+      {
+        "label": "原始线索 · PIR-2026-000120",
+        "url": "https://stlin256.github.io/paper-broadside/cases/PIR-2026-000120/"
+      }
+    ]
+  },
+  {
+    "id": "trans-ffn",
+    "date": "2026-12-31",
+    "paper": "Attention Is All You Need",
+    "paperUrl": "https://arxiv.org/abs/1706.03762v7",
+    "version": "arXiv · 1706.03762v7 · 第 3.3 节",
+    "headline": "Transformer 写着 512 维，为什么前馈层又有 2,048 维？",
+    "challenge": "自拟核查题 · Transformer 写着 512 维，为什么前馈层又有 2,048 维？",
+    "verdict": "合理解释",
+    "summary": "512 是模块的输入和输出宽度。中间层先扩展到 2,048 维，再映射回来。",
+    "evidence": "按第 3.3 节，单个位置的向量依次经过 512 → 2,048 → 512 两次线性映射，中间使用 ReLU。",
+    "alternative": "拿中间层宽度和残差连接的宽度比较，会得到四倍的差距。",
+    "limit": "核对基础版的逐位置前馈网络。",
+    "sources": [
+      {
+        "label": "原文第 5 页 · 第 3.3 节",
+        "url": "https://arxiv.org/pdf/1706.03762v7#page=5"
+      }
+    ]
+  },
+  {
+    "id": "bn-fold",
+    "date": "2026-12-31",
+    "paper": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+    "paperUrl": "https://arxiv.org/abs/1502.03167",
+    "version": "arXiv · 1502.03167 · 第 3.1 节 · 算法 2",
+    "headline": "推理时 BatchNorm 为什么能写成一次仿射变换？",
+    "challenge": "自拟核查题 · 推理时 BatchNorm 为什么能写成一次仿射变换？",
+    "verdict": "合理解释",
+    "summary": "推理阶段的均值、方差固定，归一化和后续缩放、平移可以合并。",
+    "evidence": "设 s = γ / √(σ² + ε)，则 γ(x − μ) / √(σ² + ε) + β = sx + (β − sμ)。两项系数都可预先计算。",
+    "alternative": "训练阶段的均值和方差依赖当前批次，系数也会随之改变。",
+    "limit": "使用同一组冻结统计量与相同的 ε，有限精度下会有舍入差异。",
+    "sources": [
+      {
+        "label": "原文第 4 页 · 第 3.1 节 · 算法 2",
+        "url": "https://arxiv.org/pdf/1502.03167#page=4"
+      }
+    ]
+  }
+]

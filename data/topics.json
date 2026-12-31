@@ -1,0 +1,15 @@
+[
+  {
+    "id": "PF-2026-000001",
+    "title": "WebShop: Towards Scalable Real-World Web Interaction with Grounded Language Agents",
+    "url": "https://arxiv.org/abs/2207.01206v3",
+    "published": "2022",
+    "journal": "NeurIPS 2022",
+    "claim": "GitHub Issue #63 指出搜索模型的公开训练脚本将验证样本纳入训练，另有部分指令在清理空格后无法匹配。本站进一步核查该发现与论文实验之间的证据。",
+    "updated": "2026-12-31",
+    "assessment": "公开代码问题",
+    "category": "数据划分",
+    "sourceUrl": "https://github.com/princeton-nlp/WebShop/issues/63",
+    "keywords": "姚顺雨 Shunyu Yao yaoshunyu Howard Chen BART"
+  }
+]
