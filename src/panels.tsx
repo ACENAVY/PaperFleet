@@ -1,15 +1,14 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import {
   ArrowRight, BookOpen, Bot, Check, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
-  FileUp, ImageDown, Trash2,
+  FileUp, Trash2,
 } from 'lucide-react'
 import {
-  buildPrompt, cardText, cards, caseLink, criteria, downloadSkill, index, topics,
+  cards, caseLink, criteria, index, topics,
   parseDraft, peerPrompt, repoUrl, saveFile, submissionPrompt, verdicts, verifyReview, type Card, type Review,
 } from './reviews'
 import { bibKey, bibTeX, completeCitation, matchPapers, paperPrompt, pdfUrl, type Paper } from './papers'
-import { Badge, crew, Out, styles, type Feedback } from './ui'
-import { poster } from './poster'
+import { Badge, Out, type Feedback } from './ui'
 import { discussionFor, linkedId, type RecordEntry } from './cases'
 import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
@@ -20,26 +19,19 @@ import { participation, supportGroup, recentVotes, windowDays } from './particip
 import { Share } from './share'
 import { Distribution } from './clarify'
 
-type Action = () => void
 const errText = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试'
 
-export function Guidelines({ tools }: { tools: Action }) {
+export function Guidelines() {
   return <div className="reading">
     <h3>一张复核卡，回答一个问题</h3>
     <p>先把原论文和提出的质疑并排放好。确认双方谈的是同一版本、同一批数据和同一种算法，再复算、找反例、写清还缺什么。结论只适用于这条主张。</p>
     <div className="criteria">
       {verdicts.map(value => <div key={value}><Badge value={value} /><p>{criteria[value]}</p></div>)}
     </div>
-    <h3>从搜索到分享</h3>
-    <ol>
-      <li>输入论文标题、DOI、arXiv 或 PIR 编号，选择对应版本，点“复制 Prompt”。</li>
-      <li>把指令交给 Agent，由它核对版本、查找原文和更正、复算并准备投稿。</li>
-      <li>直接查看 Agent 提供的 PR 预览，或将 JSON 导入本站，查看卡片与下载图片。</li>
-      <li>确认好公开内容后，授权 Agent 向 GitHub 发起草稿 PR。</li>
-    </ol>
-    <p>示例卡由 AI 辅助核对公开材料。本机草稿仅保存在当前浏览器。公开收录由维护者检查来源、反证、利益冲突和授权，保留原始出处、更正与回应。任何人均可提交反证。</p>
-    {repoUrl && <p><Out href={repoUrl + '/issues/new'}>提交纠错或回应</Out></p>}
-    <button className="button primary" onClick={tools}><Bot size={18} />打开 Agent 工具</button>
+    <h3>复核人数怎么算？</h3>
+    <p>复核意见经 PR 合并后计入原卡。同一 GitHub 账号只记最新一份。发起人、声明有利益冲突的账号和示例卡都不计入人数。</p>
+    <p>本站示例由 AI 辅助整理。维护者审核投稿时会核对来源、反证和利益关系。</p>
+    <Out href={repoUrl+'/blob/main/docs/review-process.md'}>会审与更正规则</Out>
   </div>
 }
 
@@ -49,7 +41,7 @@ export function Sources() {
     <p>本地索引含 {index.records.length} 条登记，更新于 {index.date}。每条记录都可按 PIR 编号返回作者回应、局限和最新进展。检索到的质疑始终作为待核线索。</p>
     <p>{index.attribution}</p>
     <div className="actions">
-      <Out href={index.source}>原始 JSON</Out>
+      <Out href={index.source}>Paper Broadside 原始索引</Out>
       <Out href="https://github.com/stlin256/paper-broadside/blob/main/DATA-LICENSE.md">原站许可说明</Out>
       <Out href={index.license}>CC BY 4.0</Out>
     </div>
@@ -60,7 +52,7 @@ export function Sources() {
     <p>BibTeX 生成、截图打包、复核卡预览和导出都在浏览器内完成。交给 Agent 前，先确认要分享的摘录和附件。本机草稿建议及时导出备份。</p>
     <div className="actions">
       <button className="button" onClick={() => saveFile('paper-broadside-index.json', JSON.stringify(index, null, 2), 'application/json')}><Download size={17} />下载质疑索引</button>
-      <Out href="https://www.crossref.org/">Crossref</Out><Out href="https://datacite.org/">DataCite</Out>
+      <button className="button" onClick={()=>saveFile('paper-fleet.json', JSON.stringify(cards,null,2),'application/json')}><Download size={17}/>下载公开卡库</button>
     </div>
   </div>
 }
@@ -77,38 +69,6 @@ function PromptButton({prompt,feedback,peer=false}:{prompt:()=>string;feedback:F
 
 function PromptHint() {
   return <p className="hint">把指令发给 Codex 或你常用的 Agent。看过草稿，想公开就回<strong>「帮我提交 PR」</strong>。</p>
-}
-
-function PromptBox({ prompt, feedback, importCard }: { prompt: string; feedback: Feedback; importCard: Action }) {
-  return <>
-    <div className="actions main-actions">
-      <PromptButton prompt={()=>prompt} feedback={feedback}/>
-      <button className="button" onClick={downloadSkill}><Download size={17} />下载 Skill</button>
-    </div>
-    <PromptHint/>
-    <details>
-      <summary>预览完整 Prompt <ChevronDown size={16} /></summary>
-      <textarea className="mono" aria-label="完整提示词" readOnly rows={9} value={prompt} />
-      <button className="text-button" onClick={() => saveFile('paper-fleet-prompt.txt', prompt, 'text/plain;charset=utf-8')}><Download />下载提示词</button>
-    </details>
-    <div className="next-step"><span>拿到 Agent 返回的 JSON 了？</span>
-      <button className="text-button" onClick={importCard}>导入复核卡 <ArrowRight /></button>
-    </div>
-    {feedback.feedback}
-  </>
-}
-
-export function AgentPanel({ feedback, begin, importCard }: { feedback: Feedback; begin: Action; importCard: Action }) {
-  return <div className="reading">
-    <div className="agent-intro">
-      {crew('合理解释')}
-      <div><h3>从一篇论文开始</h3>
-        <p>带上题目或截图就能查。也可以先<button className="inline-link" onClick={begin}>搜索论文</button>，把原文和相关质疑一起带进指令。</p>
-      </div>
-    </div>
-    <p>常用 Codex 时，解压 Skill 包，把整个 <code>paper-fleet-review</code> 文件夹放到 <code>~/.codex/skills/</code>，在新对话中用 <code>$paper-fleet-review</code> 调用。</p>
-    <PromptBox prompt={buildPrompt()} feedback={feedback} importCard={importCard} />
-  </div>
 }
 
 export function PaperActions({ paper, feedback }: { paper: Paper; feedback: Feedback }) {
@@ -154,7 +114,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   card: Card; feedback: Feedback; remove: (id: string) => void; review: (paper: Paper) => void; progress: (r:RecordEntry) => void
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [busy, setBusy] = useState(false)
   const draft = card.kind === '本机草稿'
   const official = card.finding
   const opinions=participation(card)
@@ -167,12 +126,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     const found = linkedCase && matchPapers(linkedCase.id)[0]
     const paper = found || { title: card.paper, url: card.paperUrl, citation: card.version, origin: 'Paper Fleet' }
     review({ ...paper, question: card.challenge + (card.id === 'webshop' ? '\n请独立核对论文、脚本和两份数据。\n' + card.sources.slice(0,3).map(s=>s.label+' '+s.url).join('\n') : '') })
-  }
-  async function downloadImage() {
-    setBusy(true)
-    try { await poster(card, styles[card.verdict].color) }
-    catch { feedback.toast('图片生成失败，请重试或下载 JSON') }
-    finally { setBusy(false) }
   }
   return <div className="reading">
     <div className="detail-status"><Badge value={card.verdict} active={opinions.count>0}/><span>{card.kind === '已复核' ? (card.reviewOf ? '复核意见' : card.verdict==='待复核' ? '公开邀请' : '发起人初判') : card.kind} · {card.date}</span>
@@ -203,7 +156,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
         {other.map(c=><div key={c.id}><Out href={repoUrl+'/blob/main/data/reviews/'+c.id+'.json'}>{c.date} · {c.summary}</Out></div>)}</details>}
     </section>}
     <Share card={card} feedback={feedback}/>
-    {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>{linkedCase.id} · 查看进展或补充回应 <ArrowRight/></button>}
+    {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>复核进展 <ArrowRight/></button>}
     {card.id === 'webshop' && <WebshopDetails/>}
     <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
     {additions.map(item=>{
@@ -225,11 +178,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       {card.sources.map((s, i) => <div key={i}><Out href={s.url}>{s.label}</Out></div>)}
       {linkedCase && !linkedCase.sourceUrl && <p className="hint">质疑线索经转述 · Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></p>}
     </div>
-    <div className="actions main-actions">
-      <button className="button" disabled={busy} onClick={downloadImage}><ImageDown size={17} />下载完整长图</button>
-      <button className="button" onClick={() => saveFile(card.id + '.json', json, 'application/json')}><FileJson size={17} />下载 JSON</button>
-      <button className="button" onClick={() => feedback.copy(cardText(card), '复核卡文字已复制')}><Copy size={16} />复制卡片</button>
-    </div>
     <div className="next-step">
       <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>
       {draft && <button className="text-button danger" onClick={() => setConfirmDelete(!confirmDelete)}><Trash2 />删除草稿</button>}
@@ -248,7 +196,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       <p>指令里有这张卡的完整内容。提交前请核对来源、删掉私人信息。GitHub 的草稿 PR 也会公开。</p>
       <div className="actions">
         <button className="text-button" onClick={()=>feedback.copy(submissionPrompt(card),'已复制投稿预览指令，尚未提交')}><Bot/>复制 Agent 投稿指令</button>
-        <button className="text-button" onClick={() => feedback.copy(json, '投稿内容已复制')}>复制 JSON</button>
+        <button className="text-button" onClick={()=>saveFile(card.id+'.json',json,'application/json')}><FileJson/>下载草稿</button>
       </div>
     </details>}
     {feedback.feedback}
@@ -278,7 +226,6 @@ export function ImportPanel({ save }: { save: (review: Review) => void }) {
     <div className="actions">
       <input hidden type="file" ref={input} onChange={readFile} accept=".json,.txt,application/json" />
       <button className="button" onClick={() => input.current?.click()}><FileUp size={17} />选择 JSON 文件</button>
-      <button className="text-button" onClick={() => { setError(''); setRaw(JSON.stringify(verifyReview(cards.find(c => c.kind === '示例')), null, 2)) }}>填入示例</button>
     </div>
     <textarea rows={9} className="mono import-text" value={raw} aria-label="复核卡 JSON" placeholder="在这里粘贴一张复核卡的 JSON…"
       onChange={e => { setError(''); setRaw(e.target.value) }} />

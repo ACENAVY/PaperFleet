@@ -1,34 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, Copy, Download, FileText, ImagePlus,
+  ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, FileText, ImagePlus,
   House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound, BookOpenCheck,
 } from 'lucide-react'
 import {
-  buildPrompt, cards, originals, invitePrompt, draftKey, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
+  buildPrompt, cards, originals, invitePrompt, draftKey, index, topics, loadDrafts, repoUrl, verifyReview, verdicts, type Card,
   type Review, type Verdict,
 } from './reviews'
 import { cachedSearch, matchPapers, sameCitation, samePaper, searchOnline, withMetadata, type Paper } from './papers'
 import { Badge, crew, Modal, Out, styles, useFeedback } from './ui'
-import { AgentPanel, CardPanel, Guidelines, ImportPanel, PaperActions, PaperPanel, Sources } from './panels'
+import { CardPanel, Guidelines, ImportPanel, PaperActions, PaperPanel, Sources } from './panels'
 import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Headline, Statements } from './features'
 import { Questions } from './questions'
-import { Handoff } from './handoff'
+import { Registration } from './handoff'
 import { StarLink } from './star'
 import { highlights, participation, supportGroup } from './participation'
 import './style.css'
 
 type View='home'|'cards'|'supported'|'statements'|'clarify'|'records'
 const viewHash=(view:View)=>view==='home'?'':'#'+view
-type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'registration' }
+type Panel = { page: 'guide' | 'sources' | 'import' | 'registration' }
   | { page: 'card'; card: Card }
   | { page: 'case'; record: RecordEntry }
   | { page: 'paper'; paper: Paper }
 
 const titles = {
-  card: '复核卡详情', paper: '论文复核', tools: 'Agent 工具', import: '导入复核卡',
+  card: '复核卡详情', paper: '论文复核', import: '预览本机草稿',
   guide: '复核标准', sources: '数据来源与许可',
   case: '复核进展', registration: '登记公开说法',
 }
@@ -122,10 +122,6 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
       {state === 'loading' && !combined.length && <span><LoaderCircle className="spin" size={15} />查找论文中</span>}
       {state === 'partial' && !combined.length && <span>部分索引暂无响应，仍可交给 Agent 查找。</span>}
     </div>
-    <div className="invite-strip">
-      <span>想请大家一起查这篇论文？</span>
-      <button className="text-button" onClick={()=>feedback.copy(invitePrompt(query),'已复制发起指令，交给 Agent 核查题名并准备 PR')}><Copy size={16}/>发起复核 · 复制指令</button>
-    </div>
     <div className="results">
       {combined.slice(0, visible).map(p => <article className="paper-row" key={p.issue?.id || p.url}>
         <div className="paper-info">
@@ -142,10 +138,10 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
       </article>)}
       {combined.length > visible && <button className="button more" onClick={() => setVisible(n => n + 10)}>显示更多结果 <ChevronDown size={16} /></button>}
     </div>
-    <div className="manual-row">
-      <span>没找到对应版本？</span>
+    {!combined.length && state!=='loading' && <div className="manual-row">
+      <span>可以用这个题目继续查。</span>
       <button className="text-button" onClick={()=>feedback.copy(buildPrompt('仅有检索词，请先查找论文并核实版本。检索词为 '+JSON.stringify(query)), '已复制查找与复核指令')}><Copy size={16}/>交给 Agent 查找</button>
-    </div>
+    </div>}
     {local.some(p => p.origin === 'Paper Broadside') && <button className="credit-link" onClick={() => open({ page: 'sources' })}>
       线索来自 Paper Broadside contributors · CC BY 4.0 · 数据截至 {index.date}
     </button>}
@@ -211,6 +207,7 @@ function App() {
         return
       }
       if (!page) setView('home')
+      if (page === 'preview') return setPanel({page:'import'})
       if (page === 'registration') return setPanel({page})
       const record = topics.find(r=>r.id === id)
       if (page === 'case' && record) {setView('records');return setPanel({page, record})}
@@ -232,7 +229,7 @@ function App() {
     setMenu(false)
     const hash = next?.page === 'case' ? '#case/' + next.record.id :
       next?.page === 'card' && next.card.kind !== '本机草稿' ? '#card/' + next.card.id :
-      next?.page==='registration' ? '#registration' : viewHash(view)
+      next?.page==='registration' ? '#registration' : next?.page==='import' ? '#preview' : viewHash(view)
     history.replaceState(null, '', location.pathname + location.search + hash)
     setPanel(next)
   }
@@ -320,7 +317,6 @@ function App() {
           <StarLink/>
           <button className="icon-button switch-theme" aria-label={theme === 'light' ? '切换深色' : '切换浅色'}
             onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon /> : <Sun />}</button>
-          <button className="button upload" aria-label="Agent 工具" onClick={() => open({ page: 'tools' })}><Bot size={17} />Agent 工具</button>
           <button className="icon-button menu" aria-label="导航菜单" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -364,7 +360,8 @@ function App() {
               </button>)}
             </div>
           </div>
-          {filter === '已认定不端' ? <p className="sources-note">{notices.length} 篇论文涉及 {new Set(notices.map(c=>c.finding?.url)).size} 份美国 ORI 公告。按论文列卡，认定仅限公告指定的当事人和事项。中文摘录待人工核对。</p> :
+          {filter === '本机草稿' ? <p className="sources-note">草稿只保存在这台设备上。<button className="inline-link" onClick={()=>open({page:'import'})}>导入其他草稿</button></p> :
+           filter === '已认定不端' ? <p className="sources-note">{notices.length} 篇论文涉及 {new Set(notices.map(c=>c.finding?.url)).size} 份美国 ORI 公告。按论文列卡，认定仅限公告指定的当事人和事项。中文摘录待人工核对。</p> :
             <p className="sources-note">标签是发起时的判断。点开卡片看依据和复核意见，或从<button className="inline-link" onClick={()=>browse('records')}>公开质疑</button>里挑一条来查。</p>}
           <div className="grid">
             {visible.slice(0,limit).map(c => <ReviewTile key={c.id} card={c} onSelect={() => open({ page: 'card', card: c })} />)}
@@ -384,23 +381,18 @@ function App() {
         <div><strong>Paper Fleet</strong> <span>每张卡只讨论一个可核查的问题。</span></div>
         <div className="foot-actions">
           <button onClick={() => open({ page: 'guide' })}>复核标准</button>
-          <button onClick={() => open({ page: 'import' })}>本机预览</button>
           <button onClick={() => open({ page: 'sources' })}>数据来源与许可</button>
-          <button onClick={() => saveFile('paper-fleet.json', JSON.stringify(cards, null, 2), 'application/json')}>
-            公开卡库 JSON <Download size={14} />
-          </button>
-          {repoUrl && <a href={repoUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>}
+          <a href={repoUrl+'/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">参与项目 <ArrowUpRight size={14} /></a>
         </div>
       </div>
       <p className="wrap credit">由 Hy4.1 flash、Hy-Image 3.5 提供技术支持</p>
     </footer>
     {panel && <Modal key={panel.page} title={titles[panel.page]} close={() => open(null)}>
-      {panel.page === 'registration' && <div className="reading"><Handoff kind="登记说法" screenshots/><button className="text-button" onClick={()=>browse('statements')}>查看账号核查记录 <ArrowRight size={16}/></button></div>}
+      {panel.page === 'registration' && <div className="reading"><Registration/></div>}
       {panel.page === 'case' && <Progress record={panel.record} review={()=>open({page:'paper',paper:matchPapers(panel.record.id)[0]})} card={show} feedback={feedback} />}
-      {panel.page === 'guide' && <Guidelines tools={() => open({ page: 'tools' })} />}
+      {panel.page === 'guide' && <Guidelines/>}
       {panel.page === 'sources' && <Sources />}
       {panel.page === 'import' && <ImportPanel save={saveDraft} />}
-      {panel.page === 'tools' && <AgentPanel feedback={feedback} begin={() => { browse('home'); inputRef.current?.focus() }} importCard={() => open({ page: 'import' })} />}
       {panel.page === 'card' && <CardPanel card={panel.card} feedback={feedback} remove={remove} progress={showRecord} review={p => open({ page: 'paper', paper: p })} />}
       {panel.page === 'paper' && <PaperPanel initial={panel.paper} feedback={feedback} />}
     </Modal>}

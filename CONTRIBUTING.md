@@ -17,7 +17,12 @@
 2. 确认来源和引用位置，说明自己亲自核对了哪些材料、有无利益冲突。草稿 PR 也会公开，请移除私信、联系方式和原始截图。
 3. 看到「要我帮你提交 PR 吗？」时，想公开就回「帮我提交 PR」，想改就说要改哪里。回复「暂不提交」可以留作本地草稿。提交后 Agent 会发回 GitHub 链接，合并后就能在网站看到更新。
 
-可直接使用网页里的 Prompt，也可以安装[论文复核 Skill](skills/paper-fleet-review/SKILL.md) 或[说法核查 Skill](skills/paper-fleet-intake/SKILL.md)。各类意见如何计数见[复核与更正机制](docs/review-process.md)。
+平时从网页复制 Prompt 即可。各类意见如何计数见[复核与更正机制](docs/review-process.md)。
+
+## 可选工具
+
+- 想先看复核卡的样子，可以打开[本机预览](https://acenavy.github.io/PaperFleet/#preview)，导入 Agent 给你的 JSON。草稿保存在当前浏览器里。
+- 经常用 Codex 的读者可以下载[论文复核 Skill](https://acenavy.github.io/PaperFleet/skills/paper-fleet-review.zip) 或[截图登记 Skill](https://acenavy.github.io/PaperFleet/skills/paper-fleet-intake.zip)。解压到 `~/.codex/skills/`，新开对话使用 `$paper-fleet-review` 或 `$paper-fleet-intake`。
 
 ## 一起开发
 

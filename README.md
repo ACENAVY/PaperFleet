@@ -75,12 +75,12 @@
 我可以回复「帮我提交 PR」「先修改」或「暂不提交」。等我明确同意后，再提交公开的草稿 PR 并发回链接。
 ```
 
-公开仓库的草稿 PR 对所有人可见。截图在浏览器本地打包，Agent 只提交可公开的文字和链接。网页页脚的「本机预览」可选用来查看草稿。
+公开仓库的草稿 PR 对所有人可见。截图在浏览器本地打包，Agent 只提交可公开的文字和链接。想先看成图，可以[在本机预览草稿](https://acenavy.github.io/PaperFleet/#preview)。
 
 <details>
 <summary><strong>在 Codex 中安装 Skill</strong></summary>
 
-从网站的「Agent 工具」或「截图登记」下载对应 Skill。将 [paper-fleet-review](skills/paper-fleet-review) 或 [paper-fleet-intake](skills/paper-fleet-intake) 文件夹放到 `~/.codex/skills/`。在新对话中用 `$paper-fleet-review` 加题名，或 `$paper-fleet-intake` 加截图。
+下载[论文复核 Skill](https://acenavy.github.io/PaperFleet/skills/paper-fleet-review.zip) 或[截图登记 Skill](https://acenavy.github.io/PaperFleet/skills/paper-fleet-intake.zip)。解压到 `~/.codex/skills/`。在新对话中用 `$paper-fleet-review` 加题名，或 `$paper-fleet-intake` 加截图。
 
 </details>
 

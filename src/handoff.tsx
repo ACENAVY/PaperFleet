@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, ChevronDown, Copy, Download, ImagePlus, X } from 'lucide-react'
-import { downloadIntake, intakePrompt, packScreenshots, replyPrompt, type ReplyTarget, type RequestKind } from './intake'
+import { intakePrompt, packScreenshots, replyPrompt, type ReplyTarget } from './intake'
 import { saveFile } from './reviews'
 import { useFeedback } from './ui'
 
@@ -48,21 +48,20 @@ function Thumb({file}:{file:File}) {
   return url ? <img src={url} alt="所选截图预览"/> : null
 }
 
-export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; context?:object; screenshots?:boolean }) {
+export function Registration() {
   const feedback=useFeedback()
   const input=useRef<HTMLInputElement>(null)
   const [files,setFiles]=useState<File[]>([])
   const [error,fail]=useState('')
   const [packing,setPacking]=useState(false)
-  const prompt=intakePrompt(kind,context)
+  const prompt=intakePrompt('登记说法')
   useEffect(()=>{
-    if (!screenshots) return
     const paste=(e:ClipboardEvent)=>{
       if(e.clipboardData?.files.length) {e.preventDefault();add(e.clipboardData.files)}
     }
     document.addEventListener('paste',paste)
     return ()=>document.removeEventListener('paste',paste)
-  },[screenshots,files])
+  },[files])
   function add(incoming:FileList) {
     const next=[...files,...Array.from(incoming)]
     if (next.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type))) return fail('请选择 PNG、JPEG 或 WebP 截图。')
@@ -79,16 +78,14 @@ export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; 
     } catch (e) { fail(e instanceof Error ? e.message : '打包失败，请重试') }
     finally { setPacking(false) }
   }
-  return <section className="handoff" onDragOver={e=>{if(screenshots) e.preventDefault()}} onDrop={e=>{
-    if (screenshots) { e.preventDefault(); add(e.dataTransfer.files) }
+  return <section className="handoff" onDragOver={e=>e.preventDefault()} onDrop={e=>{
+    e.preventDefault()
+    add(e.dataTransfer.files)
   }}>
-    <strong><Bot size={20}/>{screenshots ? '截图登记' : kind + ' · 交给 Agent'}</strong>
-    <p>{screenshots ? '把指令和截图发给能看图的 Agent，也可以直接附原帖链接。它会查找原帖、账号和论文。' : '把指令和材料交给 Agent 核对。'}看过草稿，想公开就回「帮我提交 PR」。</p>
+    <p>把指令和截图或原帖链接一起发给 Agent。核对好账号、原帖和论文后，想公开就回「帮我提交 PR」。</p>
     <div className="actions">
-      <button className="button primary" onClick={()=>feedback.copy(prompt, '已复制，附上截图或链接发给 Agent')}><Copy size={16}/>{screenshots ? '复制登记 Prompt' : '复制'+kind+'指令'}</button>
-      <button className="button" onClick={downloadIntake}><Download size={16}/>下载登记 Skill</button>
+      <button className="button primary" onClick={()=>feedback.copy(prompt, '已复制，附上截图或链接发给 Agent')}><Copy size={16}/>复制登记 Prompt</button>
     </div>
-    {screenshots && <>
       <input ref={input} hidden type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={e=>{
         if(e.target.files?.length) add(e.target.files)
         e.target.value=''
@@ -99,10 +96,9 @@ export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; 
         <button className="button primary" disabled={packing} onClick={download}><Download size={16}/>{packing?'正在打包':'下载任务包 · '+files.length+' 张'}</button>
       </div>}
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="hint">打包在本机完成。请先遮住私信和联系方式。原图只交给 Agent 核对，PR 只收录可公开的文字与来源。</p>
-    </>}
+      <p className="hint">打包前请遮住私信和联系方式。PR 只收录公开文字和来源链接。</p>
     <details><summary>预览指令 <ChevronDown size={15}/></summary>
-      <textarea className="mono" aria-label={kind+'指令'} readOnly rows={6} value={prompt}/>
+      <textarea className="mono" aria-label="登记说法指令" readOnly rows={6} value={prompt}/>
     </details>
     {feedback.feedback}
   </section>

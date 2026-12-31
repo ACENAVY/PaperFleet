@@ -1,7 +1,6 @@
 import { strToU8, zipSync } from 'fflate'
 import skill from '../skills/paper-fleet-intake/SKILL.md?raw'
-import config from '../skills/paper-fleet-intake/agents/openai.yaml?raw'
-import { cards, caseLink, isLink, repoUrl, saveFile, taskPrompt, topics, type Card, type Topic } from './reviews'
+import { cards, caseLink, isLink, repoUrl, taskPrompt, topics, type Card, type Topic } from './reviews'
 import { statements, canonicalLink } from './statements'
 import type { RequestKind } from './requests'
 export type { RequestKind } from './requests'
@@ -34,13 +33,6 @@ export function replyPrompt({query,card,topic}:ReplyTarget={}) {
 export function intakePrompt(kind: RequestKind, context: object = {}) {
   return taskPrompt('本次任务为「' + kind + '」。请直接整理随附截图、链接或论文。先给我可公开的 PR 预览，等我明确同意后再提交。\n\n'+
     skill.slice(skill.indexOf('# 公开说法')),JSON.stringify(context,null,2))
-}
-
-export function downloadIntake() {
-  saveFile('paper-fleet-intake.zip', new Uint8Array(zipSync({
-    'paper-fleet-intake/SKILL.md': strToU8(skill),
-    'paper-fleet-intake/agents/openai.yaml': strToU8(config),
-  })), 'application/zip')
 }
 
 export async function packScreenshots(files: File[], prompt:string) {

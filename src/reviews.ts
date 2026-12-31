@@ -6,8 +6,6 @@ import webshop from '../data/webshop.json'
 import news from '../data/featured.json'
 import ownTopics from '../data/topics.json'
 import skill from '../skills/paper-fleet-review/SKILL.md?raw'
-import agentConfig from '../skills/paper-fleet-review/agents/openai.yaml?raw'
-import { strToU8, zipSync } from 'fflate'
 import { requests } from './requests'
 
 export const verdicts = ['原文支持', '合理解释', '质疑成立', '证据不足', '已认定不端'] as const
@@ -179,14 +177,6 @@ export function saveFile(name: string, data: BlobPart, type: string) {
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 30000)
-}
-
-export function downloadSkill() {
-  const zip = zipSync({
-    'paper-fleet-review/SKILL.md': strToU8(skill),
-    'paper-fleet-review/agents/openai.yaml': strToU8(agentConfig),
-  })
-  saveFile('paper-fleet-review.zip', new Uint8Array(zip), 'application/zip')
 }
 
 // Keep the final question outside all paper text, links, screenshots and JSON.
