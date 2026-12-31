@@ -2,6 +2,24 @@ import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { readdir,readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
+import { contributors, renderWall } from './contributors.mjs'
+
+// Contributor credit covers all merged PRs, independently of review eligibility.
+{
+  const user=(id,login,type='User')=>({id,login,type})
+  const owner=user(1,'Captain')
+  const merged=user=>({merged_at:'2026-01-01',user})
+  const first=Array.from({length:100},()=>merged(user(2,'Crew')))
+  const second=[merged(owner),merged(user(3,'Build','Bot')),{user:user(4,'Closed')},merged(user(5,'Author'))]
+  const users=contributors('a/b', path=>path==='repos/a/b'?{owner}:path.endsWith('page=1')?first:second)
+  assert.deepEqual(users.map(u=>u.id),[5,1,2])
+  const readme=await readFile('README.md','utf8')
+  const rendered=renderWall(readme,users)
+  assert.equal(renderWall(rendered,users),rendered)
+  assert.equal(rendered.split('title="@Crew"').length,2)
+  assert.throws(()=>renderWall('no markers',users))
+  assert.throws(()=>renderWall(readme,[]))
+}
 
 // Load the same validators and Markdown as the browser, including cards from PRs.
 const server = await createServer({

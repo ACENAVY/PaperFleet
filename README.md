@@ -4,8 +4,6 @@
 
 <p align="center"><strong>做科研要严谨，质疑科研也一样。</strong></p>
 
-<p align="center">🐧 欢迎各位海军同胞献力，维护美好家园！</p>
-
 <p align="center">
   <a href="https://acenavy.github.io/PaperFleet/"><strong>打开论文复核站</strong></a>
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#statements">说法核查</a>
@@ -13,6 +11,7 @@
   &nbsp; · &nbsp; <a href="#用自己的-agent-复核">复制 Prompt</a>
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#clarify">作者回应与更正</a>
   &nbsp; · &nbsp; <a href="docs/review-process.md">复核与更正机制</a>
+  &nbsp; · &nbsp; <a href="#贡献者">贡献者</a>
 </p>
 
 <table>
@@ -89,6 +88,22 @@
 - 发起卡和复核意见分别由 Agent 在 `data/reviews/` 新增一份 JSON。卡片链接由文件名决定。每份意见引用原卡的 `reviewOf`，保留同一问题、版本、题名与原文链接。合并后，其他人可以在原卡查看依据和 PR。
 - 截图登记、补充依据、原帖复核和更正都由 Agent 在 `data/requests/` 新增一份 JSON。按平台与公开身份查找账号。原帖有明确的事实断言、直接反证、两位独立复核者亲自核对并声明无利益冲突，相关 PR 通过审阅后才计入错误次数。复议暂停计数，更正单列。
 - 「已认定不端」依有权机构的正式调查决定收录，列出机构、日期、具体范围和公开出处。社区意见反映参与者的判断，学术不端认定另查机构公告。
+
+## 贡献者
+
+🐧 **欢迎各位海军同胞献力，维护美好家园！**
+
+感谢每一位查原文、做复算、补充作者回应和改进工具的朋友。
+
+<!-- contributors:start -->
+<p align="center">
+  <a href="https://github.com/ACENAVY"><img src="https://avatars.githubusercontent.com/u/375906202?s=144" width="72" height="72" alt="@ACENAVY" title="@ACENAVY" /></a>
+</p>
+<!-- contributors:end -->
+
+<p align="center">
+  <a href="https://github.com/ACENAVY/PaperFleet/pulls?q=is%3Apr+is%3Amerged">查看已合并的贡献</a> · <a href="CONTRIBUTING.md">加入我们</a>
+</p>
 
 ## 检索与数据
 
