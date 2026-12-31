@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
-import { featured, headline, index, saveFile, topics, repoUrl, type Card } from './reviews'
+import { headline, index, saveFile, topics, repoUrl, type Card } from './reviews'
 import { forIssue, roundFor, type RecordEntry } from './cases'
 import { publicIdentity, statements, tally, type Statement } from './statements'
 import { Out, useFeedback } from './ui'
 import { Handoff } from './handoff'
-import { participation } from './participation'
+import { windowDays, type highlights } from './participation'
 import { intakePrompt, platforms } from './intake'
 import checkWebshop from '../scripts/check-webshop.mjs?raw'
 import checkAudit from '../scripts/check-webshop-audit.py?raw'
@@ -32,26 +32,28 @@ export function Discussion({ posts, expanded = false }: { posts: typeof statemen
   </section>
 }
 
-export function Headline({ show,suspended }: { show: (c:Card) => void; suspended:boolean }) {
+export function Headline({items,show,suspended}: {items:ReturnType<typeof highlights>; show:(c:Card)=>void; suspended:boolean}) {
   const [at,go]=useState(0)
   const [paused,pause]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [hover,inside]=useState(false)
-  const card=featured[at]
+  const {card,recent,count}=items[at]
+  const offset=Math.max(0,Math.min(items.length-3,Math.floor(at/3)*3))
   useEffect(()=>{
     if (suspended || paused || hover) return
-    const timer=setInterval(()=>{if (!document.hidden) go(n=>(n+1)%featured.length)},8000)
+    const timer=setInterval(()=>{if (!document.hidden) go(n=>(n+1)%items.length)},8000)
     return ()=>clearInterval(timer)
-  },[suspended,paused,hover,at])
-  const choose=(n:number)=>{go((n+featured.length)%featured.length);pause(true)}
+  },[suspended,paused,hover,at,items.length])
+  const choose=(n:number)=>{go((n+items.length)%items.length);pause(true)}
   return <section className="headline" aria-label="置顶复核" aria-roledescription="轮播"
     onMouseEnter={()=>inside(true)} onMouseLeave={()=>inside(false)}
     onFocus={e=>{if(e.target.matches(':focus-visible')) pause(true)}}>
     <div className="headline-top">
-      <span className="pin-label"><Pin size={15}/>置顶复核</span>
+      <span className="pin-label" title="近 7 天复核账号多的优先，同票看最近合并时间。最多置顶 10 张，不足 3 张用精选卡补足。"><Pin size={15}/>{recent?'热门复核':'精选复核'}</span>
       <div className="head-stories">
-        {featured.map((item,i)=><button key={item.id} onClick={()=>choose(i)} aria-pressed={at===i}>{item.paper.split(':')[0]}</button>)}
+        {items.slice(offset,offset+3).map(({card:item},i)=><button title={item.paper} key={item.id} onClick={()=>choose(offset+i)} aria-pressed={at===offset+i}>{item.paper.split(':')[0]}</button>)}
       </div>
       <div className="pin-controls">
+        <span className="pin-index">{at+1} / {items.length}</span>
         <button aria-label="上一条置顶" onClick={()=>choose(at-1)}><ChevronLeft/></button>
         <button aria-label={paused?'播放轮播':'暂停轮播'} onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}</button>
         <button aria-label="下一条置顶" onClick={()=>choose(at+1)}><ChevronRight/></button>
@@ -63,7 +65,7 @@ export function Headline({ show,suspended }: { show: (c:Card) => void; suspended
         <span className="pin-paper">{card.paper}</span>
         <small>{card.summary}</small>
       </span>
-      <span className="pin-link">参与复核 {participation(card).count} 人 <ArrowRight size={16}/></span>
+      <span className="pin-link">近 {windowDays} 天 {recent} 人 · 累计复核 {count} 人 <ArrowRight size={16}/></span>
     </button>
   </section>
 }

@@ -20,7 +20,7 @@ export function Distribution({ votes }: { votes: Opinion[] }) {
     <div className="bar" aria-hidden="true">{lines.map(row => <i key={row.value} style={{ flexGrow: row.count, background: styles[row.value].color }} />)}</div>
     {lines.map(row => <div className="stat" key={row.value}>
       <span><i style={{ background: styles[row.value].color }} />{row.value}</span>
-      <span>{row.count} 人　{row.percentage}%</span>
+      <span>{row.count} 人{votes.length?'　'+row.percentage+'%':''}</span>
     </div>)}
   </div>
 }

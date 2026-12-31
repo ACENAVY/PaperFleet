@@ -16,7 +16,7 @@ import { statements } from './statements'
 import { requests } from './requests'
 import { merged } from './merged'
 import { intakePrompt } from './intake'
-import { participation, supportGroup } from './participation'
+import { participation, supportGroup, recentVotes, windowDays } from './participation'
 import { Share } from './share'
 import { Distribution } from './clarify'
 
@@ -165,11 +165,14 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
     {!draft && <section className="request-box votes">
-      <strong>参与复核 {opinions.count} 人 · {opinions.groups} 组来源</strong>
+      <strong>累计复核 {opinions.count} 人 · 近 {windowDays} 天 {recentVotes(opinions.entries,Date.now()).recent} 人 · {opinions.groups} 组来源</strong>
       {group && group!=='自拟核查示例' && <span className="progress-label resolved">{group}</span>}
       <Distribution votes={opinions.entries.map(e=>e.vote)}/>
       {!!opinions.count && <p className="hint">其中 {opinions.personal} 人声明已亲自核对且无利益冲突，{opinions.experts} 人为受邀专家。百分比表示参与者中支持该分类的比例。</p>}
-      <button className="button primary" onClick={()=>feedback.copy(peerPrompt(card),'已复制原卡编号和问题，发给 Agent 独立核对')}><Bot size={17}/>我也来复核 · 复制 Prompt</button>
+      <div className="actions">
+        <button className="button primary" onClick={()=>feedback.copy(peerPrompt(card),'已复制原卡编号和问题，发给 Agent 独立核对')}><Bot size={17}/>我也来复核 · 复制 Prompt</button>
+        <button className="text-button" onClick={()=>saveFile(opinions.root.id+'-review.txt',peerPrompt(card),'text/plain;charset=utf-8')}><Download/>下载 Prompt</button>
+      </div>
       <p className="hint">发给 Agent 核查，确认后由它提 PR。合并后同一 GitHub 账号保留最新一票，发起人和有利益冲突的账号单列。</p>
       {opinions.entries.map(e=><details key={e.githubId}><summary>{e.expert?'受邀':'社区'} · {e.vote} · PR #{e.pr}<ChevronDown size={15}/></summary>
         <p>{e.card.summary}</p><p>{e.card.evidence}</p>

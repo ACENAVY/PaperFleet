@@ -486,8 +486,9 @@ details .text-button, .extraction .actions { margin-top: 10px; }
 }
 .headline-top, .head-stories, .pin-controls, .headline-story {display:flex;align-items:center;}
 .headline-top {gap:18px;flex-wrap:wrap}
-.head-stories {gap:5px}
-.head-stories button {color:var(--muted); font-size:14px; padding:7px 12px; border-radius:8px; font-weight:600;}
+.head-stories {gap:5px;min-width:0;flex:1}
+.pin-index {font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);margin-right:4px;white-space:nowrap;}
+.head-stories button {color:var(--muted);font-size:14px;padding:7px 12px;border-radius:8px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32%}
 .head-stories button[aria-pressed=true], .head-stories button:hover, .pin-controls button:hover {background:var(--soft);color:var(--blue);}
 .pin-controls {margin-left:auto;gap:4px}
 .pin-controls button {display:grid;place-items:center;width:31px;height:31px;color:var(--copy);border:1px solid var(--line);background:var(--surface);border-radius:50%;}
@@ -573,7 +574,8 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   nav button svg { display:block; }
   .headline { padding: 15px 16px; margin-top: 16px; }
   .headline-top {gap:8px}
-  .head-stories {order:3;width:100%;display:flex;justify-content:space-between;gap:0}
+  .head-stories {order:3;width:100%;flex-basis:100%;display:flex;justify-content:space-between;gap:0}
+  .head-stories button {max-width:40%}
   .head-stories button {padding:7px 5px; font-size:clamp(11px,3.15vw,14px);flex-grow:1}
   .headline-story {display:block;margin-top:9px;}
   .lead {font-size:16px;}

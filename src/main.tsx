@@ -5,7 +5,7 @@ import {
   House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound, BookOpenCheck,
 } from 'lucide-react'
 import {
-  buildPrompt, cards, originals, invitePrompt, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
+  buildPrompt, cards, originals, invitePrompt, draftKey, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
   type Review, type Verdict,
 } from './reviews'
 import { cachedSearch, matchPapers, sameCitation, samePaper, searchOnline, withMetadata, type Paper } from './papers'
@@ -15,7 +15,7 @@ import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Directory, Headline, Statements } from './features'
 import { StarLink } from './star'
-import { participation, supportGroup } from './participation'
+import { highlights, participation, supportGroup } from './participation'
 import './style.css'
 
 type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'statements' }
@@ -175,6 +175,13 @@ function App() {
   const [view, setView] = useState<'home' | 'cards' | 'supported'>(()=>location.hash==='#supported'?'supported':'home')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [drafts, setDrafts] = useState(loadDrafts)
+  const [top,setTop]=useState(()=>highlights())
+  useEffect(()=>{
+    const refresh=()=>{if (!document.hidden) setTop(highlights())}
+    const timer=window.setInterval(refresh,60000)
+    document.addEventListener('visibilitychange',refresh)
+    return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+  },[])
   const outputRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const feedback = useFeedback()
@@ -276,7 +283,7 @@ function App() {
   const library = [...drafts, ...originals]
   const select = (f:Filter) => library.filter(c => f === '全部' || (f === '本机草稿' ? c.kind === f : c.verdict === f))
   const pinned = view === 'home' && filter === '全部'
-  const visible = select(filter).filter(c=>!pinned || !featured.includes(c))
+  const visible = select(filter).filter(c=>!pinned || !top.some(s=>s.card.id===c.id))
   const notices = visible.filter(c=>c.kind === '机构公告')
   const filters: Filter[] = ['全部', ...verdicts]
   if (library.some(c=>c.verdict==='待复核')) filters.splice(1,0,'待复核')
@@ -332,7 +339,7 @@ function App() {
           </div>
         </div>
       </section>
-      {!query && pinned && <Headline show={show} suspended={!!panel}/>}
+      {!query && pinned && <Headline key={top.map(s=>s.card.id).join('/')} items={top} show={show} suspended={!!panel}/>}
       <section className="library" ref={outputRef} aria-label={query ? '论文搜索结果' : '复核卡库'}>
         {query ? <SearchResults key={query} query={query} open={open} reset={() => browse('home')} /> : <>
           <div className="section-head">
