@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import {
   buildPrompt, cardText, cards, criteria, downloadSkill, index, topics,
-  parseDraft, repoUrl, saveFile, submissionPrompt, verdicts, verifyReview, type Card, type Review,
+  parseDraft, peerPrompt, repoUrl, saveFile, submissionPrompt, verdicts, verifyReview, type Card, type Review,
 } from './reviews'
 import { bibKey, bibTeX, completeCitation, matchPapers, paperPrompt, pdfUrl, type Paper } from './papers'
 import { Badge, crew, Out, styles, type Feedback } from './ui'
@@ -14,6 +14,7 @@ import { discussionFor, linkedId, type RecordEntry } from './cases'
 import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
 import { intakePrompt } from './intake'
+import { participation } from './participation'
 
 type Action = () => void
 const errText = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试'
@@ -134,6 +135,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   const [busy, setBusy] = useState(false)
   const draft = card.kind === '本机草稿'
   const official = card.finding
+  const opinions=participation(card)
   const shareUrl = location.origin + location.pathname + '#card/' + card.id
   const json = JSON.stringify(verifyReview(card, true), null, 2)
   const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
@@ -154,6 +156,13 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     <Out href={card.paperUrl}>{card.paper}</Out>
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
+    {!draft && <section className="request-box">
+      <strong>独立复核 {opinions.count} 人 · {opinions.groups} 组依据</strong>
+      {opinions.count>0 && <p>{opinions.distribution.filter(r=>r.count).map(r=>r.value+' '+r.count+' 人').join('　')}　受邀专家 {opinions.experts} 人</p>}
+      <p className="hint">同一问题和版本，每个 GitHub 账号只计一份有效意见。按合并的独立复核 PR 统计，原卡与草稿单列。</p>
+      {opinions.entries.map(e=><div key={e.githubId}><Out href={repoUrl+'/pull/'+e.pr}>{e.expert?'受邀':'社区'} · {e.vote} · PR #{e.pr}</Out></div>)}
+      <button className="button primary" onClick={()=>feedback.copy(peerPrompt(card),'已复制原卡编号和问题，发给 Agent 独立核对')}><Bot size={17}/>我也来复核 · 复制 Prompt</button>
+    </section>}
     {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>{linkedCase.id} · 查看进展或补充回应 <ArrowRight/></button>}
     {card.id === 'webshop' && <WebshopDetails/>}
     <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
@@ -178,7 +187,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       {!draft && <button className="button" onClick={() => feedback.copy(shareUrl, ['localhost','127.0.0.1'].includes(location.hostname) ? '已复制本机链接，暂不能对外分享' : '分享链接已复制')}><Link2 size={16} />分享链接</button>}
     </div>
     <div className="next-step">
-      {!draft && <button className="text-button" onClick={()=>feedback.copy(buildPrompt([card.paper,card.paperUrl,card.version,card.challenge,...card.sources.map(s=>s.label+' '+s.url)].join('\n')), '已复制完整复核指令')}><Bot />复制复核指令</button>}
       <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>
       {draft && <button className="text-button danger" onClick={() => setConfirmDelete(!confirmDelete)}><Trash2 />删除草稿</button>}
       {!draft && <button className="text-button" onClick={()=>feedback.copy(intakePrompt('补充证据',{cardId:card.id,paper:card.paper,paperUrl:card.paperUrl,claim:card.challenge,sources:card.sources}), '已复制这张卡的补证与回应指令')}><Copy/>复制补证或回应指令</button>}

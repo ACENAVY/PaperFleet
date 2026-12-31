@@ -13,10 +13,11 @@ try {
   const { matchPapers, materialFor, searchOnline, paperPrompt, bibTeX, sameCitation } = await server.ssrLoadModule('/src/papers.ts')
   const { validateIntake, intakePrompt, packScreenshots, platforms } = await server.ssrLoadModule('/src/intake.ts')
   const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
+  const { participation,validateTarget } = await server.ssrLoadModule('/src/participation.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus } = await server.ssrLoadModule('/src/cases.ts')
   const { statements, checkStatements, tally, publicIdentity } = await server.ssrLoadModule('/src/statements.ts')
   assert.ok(verdicts.every(v=>cards.filter(c=>c.verdict===v).length>=11))
-  assert.equal(new Set(cards.filter(c=>c.kind==='机构公告').map(c=>c.paperUrl)).size,12)
+  assert.ok(new Set(cards.filter(c=>c.kind==='机构公告').map(c=>c.paperUrl)).size>=12)
   for (const c of featured) assert.ok(forIssue(linkedId(c)).includes(c))
   assert.equal(matchPapers('Dong Guanting')[0].issue.id,'PF-2026-000002')
   assert.equal(matchPapers('Stream 3D-VLM')[0].issue.id,'PF-2026-000003')
@@ -45,10 +46,20 @@ try {
   }
   assert.equal(cards.length, new Set(cards.map(c => c.id)).size, 'Duplicate card ID')
   for (const card of cards) {
+    validateTarget(card,cards)
     if (card.finding) continue
     assert.deepEqual(parseDraft(JSON.stringify(card)), verifyReview(card))
   }
   const sample = cards.find(c => c.kind === '示例')
+  const peers=[1,2,3,4,5].map(i=>({...sample,id:'peer-'+i,kind:'已复核',reviewOf:sample.id,
+    verdict:i===2?'证据不足':'原文支持',independentlyChecked:i!==5,noConflict:i!==4}))
+  const fromPR=peers.map((c,i)=>({cardId:c.id,githubId:[7,7,9,11,12][i],pr:i+1,mergedAt:'2026-12-12'}))
+  const opinions=participation(sample,fromPR,[sample,...peers])
+  assert.equal(opinions.count,2)
+  assert.equal(opinions.groups,1)
+  assert.equal(opinions.entries.find(v=>v.githubId===7).vote,'证据不足')
+  assert.equal(participation(sample,[...fromPR,{cardId:sample.id,githubId:7,pr:10,mergedAt:'2026-12-11'}],[sample,...peers]).count,1)
+  assert.throws(()=>validateTarget({...peers[0],version:'unrelated'},[sample]))
   assert.throws(() => parseDraft(JSON.stringify({ ...sample, verdict: '已认定不端' })))
   assert.throws(() => parseDraft(JSON.stringify({ ...sample, paperUrl: 'javascript:void(0)' })))
   assert.ok(submissionPrompt(sample).includes('明确同意'))

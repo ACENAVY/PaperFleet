@@ -239,7 +239,8 @@ h2 { font-size: 24px; gap: 9px; line-height: 1.45; font-weight: 750; color: var(
   padding: 23px 24px 17px; box-shadow: var(--elevation); color: var(--ink);
 }
 .review-tile:hover { transform: translateY(-3px); border-color: #a9c9eb; box-shadow: 0 9px 25px #16355c0d; }
-.tile-top { width: 100%; display: flex; align-items: flex-start; height: 65px; }
+.tile-top { width: 100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:5px;flex-wrap:wrap; }
+.tile-count {display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;}
 .badge {
   width: fit-content; align-self: flex-start; flex: none; gap: 5px; font-size: 13px; line-height: 1.45;
   padding: 5px 10px; white-space: nowrap; font-weight: 650; border-radius: 8px; color: var(--badge-text); background: var(--badge-bg);
@@ -249,8 +250,6 @@ h2 { font-size: 24px; gap: 9px; line-height: 1.45; font-weight: 750; color: var(
 .crew.explain { background-position: right top; }
 .crew.pending { background-position: left bottom; }
 .crew.problem, .crew.finding { background-position: right bottom; }
-.review-tile .crew { position: absolute; top: 6px; right: 18px; width: 79px; height: 79px; transition: transform .2s; }
-.review-tile:hover .crew { transform: rotate(5deg); }
 .review-tile h3 { font-size: 19px; line-height: 1.5; min-height: 3em; font-weight: 700; text-wrap: pretty; overflow-wrap: anywhere; }
 .paper-title { color: var(--copy); font-size: 13px; gap: 6px; margin-top: 10px; max-width: 100%; line-height: 1.55; align-items:flex-start; }
 .paper-title svg { flex:none; margin-top:2px; color:var(--muted); }
@@ -371,7 +370,6 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   .grid { gap: 16px; }
   .review-tile { padding: 19px 18px 16px; }
   .review-tile h3 { font-size: 18px; }
-  .review-tile .crew { width: 72px; height: 72px; right: 13px; }
   .filters { gap: 3px; }
   .filters button { padding: 7px 11px; }
 }
@@ -453,7 +451,6 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   .quick svg { width: 15px; height: 15px; }
   .review-tile { padding: 20px; }
   .review-tile h3 { font-size: 19px; min-height: auto; }
-  .tile-top { height: 61px; }
   .review-tile p { margin: 10px 0 15px; }
   .tile-bottom { font-size: 12px; }
   .modal-title { padding: 14px 19px; }

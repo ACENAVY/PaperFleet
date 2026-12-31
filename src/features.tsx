@@ -5,6 +5,7 @@ import { forIssue, roundFor, type RecordEntry } from './cases'
 import { publicIdentity, statements, tally } from './statements'
 import { Out, useFeedback } from './ui'
 import { Handoff } from './handoff'
+import { participation } from './participation'
 import { intakePrompt, platforms } from './intake'
 import checkWebshop from '../scripts/check-webshop.mjs?raw'
 import checkAudit from '../scripts/check-webshop-audit.py?raw'
@@ -62,7 +63,7 @@ export function Headline({ show,suspended }: { show: (c:Card) => void; suspended
         <span className="pin-paper">{card.paper}</span>
         <small>{card.summary}</small>
       </span>
-      <span className="pin-link">查看复核 <ArrowRight size={16}/></span>
+      <span className="pin-link">独立复核 {participation(card).count} 人 <ArrowRight size={16}/></span>
     </button>
   </section>
 }

@@ -21,6 +21,9 @@ export const criteria: Record<Verdict, string> = {
 
 export interface Citation { label: string; url: string }
 export interface Review {
+  reviewOf?: string
+  independentlyChecked?: boolean
+  noConflict?: boolean
   paper: string
   paperUrl: string
   version: string
@@ -61,6 +64,11 @@ function field(obj: Record<string, unknown>, key: string, max = 4000) {
 export function verifyReview(value: unknown, published = false): Review {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('每次请导入一个复核卡对象')
   const raw = value as Record<string, unknown>
+  const reviewOf = raw.reviewOf===undefined ? undefined : field(raw,'reviewOf',120)
+  if (reviewOf && !/^[a-z0-9-]+$/.test(reviewOf)) throw Error('请使用原卡编号')
+  for (const name of ['independentlyChecked','noConflict']) {
+    if (raw[name]!==undefined && (!reviewOf || typeof raw[name]!=='boolean')) throw Error('核对与回避声明须填写布尔值并关联原卡')
+  }
   const verdict = field(raw, 'verdict') as Verdict
   if (!verdicts.includes(verdict)) throw Error('结论应为原文支持、合理解释、质疑成立或证据不足')
   let finding: Review['finding']
@@ -79,6 +87,7 @@ export function verifyReview(value: unknown, published = false): Review {
     return { label: field(item, 'label', 220), url: item.url }
   })
   return {
+    ...(reviewOf ? { reviewOf, independentlyChecked:raw.independentlyChecked===true, noConflict:raw.noConflict===true } : {}),
     paper: field(raw, 'paper', 600), paperUrl: raw.paperUrl, version: field(raw, 'version', 250),
     headline: field(raw, 'headline', 60), challenge: field(raw, 'challenge'), verdict,
     summary: field(raw, 'summary', 160), evidence: field(raw, 'evidence'),
@@ -118,6 +127,20 @@ export const cards: Card[] = [
   ...notices.map(noticeCard),
 ]
 export const draftKey = 'paper-fleet:drafts:1'
+export const cardAddress=(card:Card) => {
+  const [owner,name]=repository.split('/')
+  return 'https://'+owner.toLowerCase()+'.github.io/'+name+'/#card/'+card.id
+}
+
+export function peerPrompt(card:Card) {
+  const root=cards.find(c=>c.id===card.reviewOf) || card
+  return [
+    '请独立复核原卡的具体问题。先用原始材料形成判断，再对照已有意见。按下列目标原样保留 reviewOf、paper、paperUrl、version。第一个来源放你直接核对的核心证据。',
+    '确认投稿时一并询问我是否亲自核对了原始依据、是否无利益冲突。仅据本人确认设置 independentlyChecked 与 noConflict，默认均为 false。由 GitHub 已合并 PR 取得账号，禁止代填人数。原卡为机构公告时核对公告适用范围，交付四种技术意见之一。',
+    JSON.stringify({reviewOf:root.id,paper:root.paper,paperUrl:root.paperUrl,version:root.version,independentlyChecked:false,noConflict:false}),
+    buildPrompt([root.challenge,...root.sources.map(s=>s.label+' '+s.url),cardAddress(root)].join('\n')),
+  ].join('\n\n')
+}
 
 export function loadDrafts(): Card[] {
   try {

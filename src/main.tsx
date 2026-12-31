@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Download, FileText, FileUp,
-  House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig,
+  House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound,
 } from 'lucide-react'
 import {
   buildPrompt, cards, downloadSkill, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
@@ -15,6 +15,7 @@ import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Directory, Headline, Statements } from './features'
 import { StarLink } from './star'
+import { participation } from './participation'
 import './style.css'
 
 type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'statements' }
@@ -29,14 +30,15 @@ const titles = {
 }
 
 function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
+  const votes=participation(card)
   return <button className={'review-tile ' + styles[card.verdict].name} onClick={onSelect}>
-    <div className="tile-top"><Badge value={card.verdict} />{crew(card.verdict)}</div>
+    <div className="tile-top"><Badge value={card.verdict} /><span className="tile-count"><UsersRound size={15}/>独立复核 {votes.count} 人</span></div>
     <h3>{card.headline}</h3>
     <div className="paper-title"><FileText size={15} /><span>{card.paper}</span></div>
     <p>{card.summary}</p>
     <div className="tile-bottom">
       <span>{card.kind === '示例' ? '复核示例' : card.kind} <b>·</b> {card.date}</span>
-      <span>查看复核 <ArrowRight size={16} /></span>
+      <span>{votes.count?'查看意见':'我也来复核'} <ArrowRight size={16} /></span>
     </div>
   </button>
 }
