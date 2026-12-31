@@ -5,7 +5,7 @@ import type { ReplyTarget } from './intake'
 import { requests } from './requests'
 import { merged } from './merged'
 import { originals, caseLink, index, repoUrl, type Card } from './reviews'
-import { discussionFor, forIssue, opinions, progressText, roundFor, rounds, splitOpinions, type Opinion, type RecordEntry } from './cases'
+import { discussionFor, forIssue, isResponse, opinions, progressText, roundFor, rounds, splitOpinions, type Opinion, type RecordEntry } from './cases'
 import { participation } from './participation'
 import { Discussion } from './features'
 import { Badge, Modal, Out, styles, type Feedback } from './ui'
@@ -26,7 +26,7 @@ export function Distribution({ votes }: { votes: Opinion[] }) {
 }
 
 const replies=rounds.flatMap(round=>{
-  const events=round.events.filter(e=>['作者回应','作者说明','撤回','更正'].includes(e.kind))
+  const events=round.events.filter(isResponse)
   if (!events.length) return []
   const root=forIssue(round.record.id).find(c=>c.version===round.version)
   return [{round,events,root}]

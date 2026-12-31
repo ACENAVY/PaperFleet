@@ -1,4 +1,4 @@
 interface:
   display_name: "海军大反攻 · 截图登记与澄清"
   short_description: "给截图、链接或论文题名，由 Agent 核对原帖、查找论文、起草 PR。"
-  default_prompt: "请用 $paper-fleet-intake 处理所附材料，核对原帖，生成待审核的 PR 预览，等我确认再提交。"
+  default_prompt: "请用 $paper-fleet-intake 核对原帖，给我看投稿草稿，最后直接问我要不要帮我提交公开的草稿 PR。等我明确同意再提交。"

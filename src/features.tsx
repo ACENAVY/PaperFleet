@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ImagePlus, Scale, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
-import { headline, index, saveFile, topics, repoUrl, type Card } from './reviews'
-import { forIssue, roundFor, type RecordEntry } from './cases'
+import { headline, saveFile, repoUrl, type Card } from './reviews'
 import { accountRows, counted, publicIdentity, statements, tally, type Statement } from './statements'
 import { Out, useFeedback } from './ui'
 import type { highlights } from './participation'
@@ -89,33 +88,6 @@ export function WebshopDetails() {
       <button className="text-button" onClick={() => saveFile('check-webshop.mjs',checkWebshop,'text/javascript')}><Download/>下载复算脚本</button>
     </details>
   </section>
-}
-
-const categories = [...new Set(topics.map(r => r.category))].sort((a,b)=>a.localeCompare(b,'zh-CN'))
-export function Directory({ show }: {show: (r:RecordEntry)=>void}) {
-  const [category, filter] = useState('')
-  const [search, setSearch] = useState('')
-  const [limit, more] = useState(8)
-  const visible = topics.filter(r => (!category || r.category === category) &&
-    [r.title,r.id,r.claim,r.doi,r.journal,r.keywords].some(t => t?.toLowerCase().includes(search.trim().toLowerCase())))
-    .sort((a,b)=>Number(roundFor(b.id)?.status === '已澄清') - Number(roundFor(a.id)?.status === '已澄清'))
-  return <div className="reading">
-    <h3>从一条具体质疑开始</h3>
-    <p className="hint">本站整理 {topics.length-index.records.length} 条，另有来自 <Out href={index.source}>Paper Broadside</Out> 的 {index.records.length} 条线索，共涉及 {new Set(topics.map(r=>r.title)).size} 个题名。点开条目可查复核进展、补证或追踪澄清。</p>
-    <div className="query-line">
-      <input aria-label="检索线索" placeholder="标题、关键词、DOI 或编号" value={search} onChange={e=>{setSearch(e.target.value);more(8)}}/>
-      <select aria-label="筛选类别" value={category} onChange={e=>{filter(e.target.value);more(8)}}>
-        <option value="">全部类别</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}
-      </select>
-    </div>
-    <p className="hint" role="status">匹配 {visible.length} 条 · 数据截至 {index.date}</p>
-    {visible.slice(0,limit).map(r=><button className="case-ref" key={r.id} onClick={()=>show(r)}>
-      <small>{r.id}　{r.category} · {roundFor(r.id)?.status || '待独立复核'}{forIssue(r.id).length ? ' · 有对照卡' : ''}</small>
-      {r.title} <ArrowRight size={15}/>
-    </button>)}
-    {visible.length > limit && <button className="button more" onClick={()=>more(n=>n+12)}>再看 12 条 <ChevronDown size={16}/></button>}
-    <p className="hint">{index.attribution} <Out href={index.license}>许可说明</Out></p>
-  </div>
 }
 
 function original(s:Statement & {card:Card}) {

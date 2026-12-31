@@ -4,7 +4,7 @@ import {
   FileUp, ImageDown, Trash2,
 } from 'lucide-react'
 import {
-  buildPrompt, cardText, cards, criteria, downloadSkill, index, topics,
+  buildPrompt, cardText, cards, caseLink, criteria, downloadSkill, index, topics,
   parseDraft, peerPrompt, repoUrl, saveFile, submissionPrompt, verdicts, verifyReview, type Card, type Review,
 } from './reviews'
 import { bibKey, bibTeX, completeCitation, matchPapers, paperPrompt, pdfUrl, type Paper } from './papers'
@@ -122,8 +122,11 @@ export function PaperPanel({ initial, feedback }: { initial: Paper; feedback: Fe
   return <div className="reading paper-brief">
     <h3>{initial.title || initial.url}</h3>
     <div className="small-meta">{[initial.citation,initial.issue?.id].filter(Boolean).join(' · ')}</div>
+    {initial.issue && <div className="clue"><strong>这次要核对的问题</strong>
+      <p>{initial.issue.claim}</p><Out href={caseLink(initial.issue.id)}>查看质疑出处</Out>
+    </div>}
     <PaperActions paper={initial} feedback={feedback}/>
-    <p className="hint">Prompt 已带上题录。发给 Agent，等它查完原文、整理好 PR 后确认即可。</p>
+    <p className="hint">把 Prompt 粘贴到 Codex 等 Agent 的聊天框。指令已带上题录{initial.issue?'、质疑和出处':''}，Agent 会先给你看复核卡，等你确认后再提 PR。</p>
     <div className="paper-links">
       <Out href={initial.url}>查看原文</Out>
       {pdf && <Out href={pdf}>下载 PDF</Out>}

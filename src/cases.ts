@@ -22,6 +22,7 @@ const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.pa
   new Date(s).toISOString().slice(0, 10) === s
 const nonempty = (s: string) => typeof s === 'string' && !!s.trim()
 export const isClarified = (v?: Opinion) => v === '原文支持' || v === '合理解释'
+export const isResponse = (e: Event) => ['作者回应','作者说明','撤回','更正'].includes(e.kind)
 
 const nativeSources = new Map(topics.filter(t=>t.sourceUrl).map(t=>[t.sourceUrl,t.id]))
 export function linkedId(card: Card) {

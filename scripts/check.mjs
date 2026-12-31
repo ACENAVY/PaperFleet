@@ -27,12 +27,19 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 try {
-  const { cards, parseDraft, verifyReview, buildPrompt, submissionPrompt, topics, headline, cardText } = await server.ssrLoadModule('/src/reviews.ts')
+  const { cards, parseDraft, verifyReview, buildPrompt, submissionPrompt, invitePrompt, peerPrompt, topics, headline, cardText } = await server.ssrLoadModule('/src/reviews.ts')
   const { matchPapers, materialFor, searchOnline, paperPrompt, bibTeX, sameCitation } = await server.ssrLoadModule('/src/papers.ts')
   const { validateIntake, intakePrompt, replyPrompt, packScreenshots, platforms } = await server.ssrLoadModule('/src/intake.ts')
   const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
   const { participation,validateTarget,supportGroup,highlights } = await server.ssrLoadModule('/src/participation.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus,rounds } = await server.ssrLoadModule('/src/cases.ts')
+  const { questionLists } = await server.ssrLoadModule('/src/questions.tsx')
+  const lists=questionLists()
+  assert.equal(lists['全部'].length,topics.length)
+  assert.equal(lists['还没有复核卡'].length+lists['已有复核卡'].length,topics.length)
+  assert.equal(questionLists('姚顺雨','数据划分')['已有复核卡'][0].record.id,'PF-2026-000001')
+  assert.equal(questionLists('PIR-2026-000137')['有回应或更正'][0].response.kind,'更正')
+  assert.equal(questionLists('PIR-2026-000207')['全部'][0].cards.some(c=>c.id==='locomo-version'),false)
   assert.ok(rounds.find(r=>r.record.id==='PF-2026-000001').events.some(e=>e.kind==='作者说明' && e.date==='2022-07-23'))
   assert.ok(rounds.find(r=>r.record.id==='PF-2026-000002').events.some(e=>e.kind==='撤回'))
   const { statements, checkStatements, tally, publicIdentity, resolveStatements, accountRows } = await server.ssrLoadModule('/src/statements.ts')
@@ -135,6 +142,14 @@ try {
   assert.ok(replyPrompt().includes('论文题目') && !replyPrompt().includes('登记说法'))
   assert.ok(replyPrompt({query:' RDTF '}).includes('RDTF'))
   const response=replyPrompt({card:headline,topic:topics.find(r=>r.id===linkedId(headline))})
+  const star=matchPapers('PIR-2026-000137')[0]
+  assert.ok(paperPrompt(star).includes('"reviewOf":"starvla-revision"'))
+  for(const text of [paperPrompt(star),peerPrompt(headline),invitePrompt('RDTF'),buildPrompt(),submissionPrompt(sample),response,instruction,
+    ...['复核说法','更正说法','申请澄清','补充证据'].map(k=>intakePrompt(k))]) {
+    assert.equal(text.split('要我帮你提交 PR 吗？').length,2)
+    assert.ok(text.lastIndexOf('要我帮你提交 PR 吗？')>text.indexOf('## 本次材料'))
+    assert.ok(text.trim().endsWith('「帮我提交 PR」「先修改」或「暂不提交」。'))
+  }
   assert.ok([headline.paper,headline.paperUrl,headline.id,linkedId(headline),'等我明确同意后','SKILL.md'].every(s=>response.includes(s)))
   assert.equal(matchPapers('姚顺雨')[0].issue.id, linkedId(headline))
   const webshop = matchPapers('PF-2026-000001')[0]
