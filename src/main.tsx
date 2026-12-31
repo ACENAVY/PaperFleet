@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Download, FileText, FileUp,
-  House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound,
+  House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound, BookOpenCheck,
 } from 'lucide-react'
 import {
   buildPrompt, cards, downloadSkill, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
@@ -45,6 +45,31 @@ function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
 
 function searchLabel(count: number) {
   return count > 0 ? '找到 ' + count + ' 条记录' : '暂无匹配记录'
+}
+
+function Supported({show}:{show:(card:Card)=>void}) {
+  const [term,setTerm]=useState('')
+  const all=cards.filter(c=>c.verdict==='原文支持' && !c.reviewOf)
+  const match=all.filter(c=>[c.paper,c.headline,c.summary,c.paperUrl,linkedId(c)].some(t=>t?.toLowerCase().includes(term.trim().toLowerCase())))
+  const demo=(c:Card)=>c.kind==='示例' && !linkedId(c)
+  const groups=[match.filter(c=>!demo(c)),match.filter(demo)]
+  return <section className="supported">
+    <div className="shore">
+      <div>
+        <h1>原文支持</h1>
+        <p>把经得起核对的证据，放回质疑旁边。</p>
+        <span>按论文版本和具体问题收录。每张卡可分享、补证和独立复核。</span>
+      </div>
+      <img src="./art/shore.svg" width="840" height="240" alt="蓝色军舰向岸上阵地发射一架白色纸飞机"/>
+    </div>
+    <label className="support-search"><Search size={20}/><input type="search" placeholder="在原文支持中查找论文或问题" aria-label="搜索原文支持" value={term} onChange={e=>setTerm(e.target.value)}/></label>
+    {groups.map((rows,i)=>rows.length>0 && <section key={i} className="support-group">
+      <h2><BookOpenCheck size={22}/>{i?'自拟核查示例':'公开质疑的复核'} · {rows.length}</h2>
+      <p>{i?'用论文中的具体算例演示如何核对原文。':'对照原帖、各版原文和更正记录。会审结果单独标在相应的复核进展页。'}</p>
+      <div className="grid">{rows.map(c=><ReviewTile key={c.id} card={c} onSelect={()=>show(c)}/>)}</div>
+    </section>)}
+    {!match.length && <p role="status">这个题名或问题暂无匹配记录。</p>}
+  </section>
 }
 
 function SearchResults({ query, open, reset }: { query: string; open: (panel: Panel) => void; reset: () => void }) {
@@ -136,7 +161,7 @@ function App() {
   const [filter, setFilter] = useState<Filter>('全部')
   const [limit, setLimit] = useState(12)
   const [menu, setMenu] = useState(false)
-  const [view, setView] = useState<'home' | 'cards'>('home')
+  const [view, setView] = useState<'home' | 'cards' | 'supported'>(()=>location.hash==='#supported'?'supported':'home')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [drafts, setDrafts] = useState(loadDrafts)
   const outputRef = useRef<HTMLElement>(null)
@@ -150,6 +175,8 @@ function App() {
   useEffect(() => {
     const followLink = () => {
       const [page,id] = location.hash.slice(1).split('/')
+      if (page==='supported') {setView('supported');setPanel(null);return}
+      if (!page) setView('home')
       if (page === 'clarify' || page === 'records' || page === 'statements') return setPanel({page})
       const record = topics.find(r=>r.id === id)
       if (page === 'case' && record) return setPanel({page, record})
@@ -171,13 +198,15 @@ function App() {
     setMenu(false)
     const hash = next?.page === 'case' ? '#case/' + next.record.id :
       next?.page === 'card' && next.card.kind !== '本机草稿' ? '#card/' + next.card.id :
-      next && ['clarify','records','statements'].includes(next.page) ? '#' + next.page : ''
+      next && ['clarify','records','statements'].includes(next.page) ? '#' + next.page : view==='supported'?'#supported':''
     history.replaceState(null, '', location.pathname + location.search + hash)
     setPanel(next)
   }
 
-  function browse(destination: 'home' | 'cards') {
-    open(null)
+  function browse(destination: 'home' | 'cards' | 'supported') {
+    setPanel(null)
+    setMenu(false)
+    history.replaceState(null,'',location.pathname+location.search+(destination==='supported'?'#supported':''))
     setView(destination)
     setFilter('全部')
     setLimit(12)
@@ -209,6 +238,7 @@ function App() {
     }
   }
   function saveDraft(review: Review) {
+    if(view==='supported') setView('cards')
     const card: Card = { ...review, kind: '本机草稿', id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10) }
     const current = loadDrafts()
     const serialized = JSON.stringify(review)
@@ -250,6 +280,7 @@ function App() {
         <nav className={menu ? 'expanded' : ''}>
           <button className={view === 'home' ? 'active' : ''} onClick={() => browse('home')}><House />首页</button>
           <button className={view === 'cards' ? 'active' : ''} onClick={() => browse('cards')}><Layers />复核卡库</button>
+          <button className={view === 'supported' ? 'active' : ''} onClick={()=>browse('supported')}><BookOpenCheck/>原文支持</button>
           <button onClick={() => open({ page: 'records' })}><LibraryBig />质疑线索</button>
           <button onClick={() => open({ page: 'clarify' })}><MessageSquareText />澄清与回应</button>
           <button onClick={() => open({ page: 'statements' })}><Scale />说法核查</button>
@@ -264,6 +295,7 @@ function App() {
       </div>
     </header>
     <main className="wrap">
+      {view==='supported' ? <Supported show={show}/> : <>
       <section className="hero" aria-label="论文检索">
         <img className="fleet" fetchPriority="high" src="./art/fleet.webp" width="1536" height="1024" alt="海军企鹅站在舰首，朝岸上的陆军企鹅发射一架纸飞机" />
         <div className="hero-content">
@@ -308,6 +340,7 @@ function App() {
           </div>}
         </>}
       </section>
+      </>}
     </main>
     <footer>
       <div className="wrap footer-inner">
