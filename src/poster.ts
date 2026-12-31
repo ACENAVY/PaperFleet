@@ -49,7 +49,7 @@ export async function poster(card: Card, accent: string) {
     top += gap
   }
   block(card.headline, 51, true)
-  block(card.paper, 29, false, '#576c86', 9, 4)
+  block(card.paper.replace(/\s+/g,' '), 29, false, '#576c86', 9, Infinity)
   block(card.version, 25, false, '#576c86', 35, 2)
   block(card.verdict + '  ·  ' + card.kind + (card.kind === '已复核' ? '' : '  ·  待人工复核'), 33, true, accent)
   block(card.summary, 35, true, '#152f52', 34)
@@ -63,7 +63,7 @@ export async function poster(card: Card, accent: string) {
   }
   block('其他解释与反证', 30, true, accent)
   block(card.alternative, 29, false, '#274059', 26, 6)
-  block('结论边界', 30, true, accent)
+  block('复核范围', 30, true, accent)
   block(card.limit, 29, false, '#274059', 40, 8)
   if (card.finding) {
     block('正式决定', 30, true, accent)
@@ -75,7 +75,7 @@ export async function poster(card: Card, accent: string) {
     block(s.url, 22, false, '#526983', 12, 3)
   }
   top += 14
-  block('仅针对所列问题。' + (card.kind === '已复核' ? '' : '本卡未经公开人工复核。'), 24, false, '#536b85')
+  block('Paper Fleet  ·  ' + card.id, 24, false, '#536b85')
   canvas.height = top + 72
   context.fillStyle = '#e1f1ff'
   context.fillRect(0, 0, canvas.width, canvas.height)
