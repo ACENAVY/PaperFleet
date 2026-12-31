@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { ArrowRight, ChevronDown, Download, Pin, Search } from 'lucide-react'
-import { headline, index, saveFile, topics, type Card } from './reviews'
+import { useEffect, useState } from 'react'
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
+import { featured, headline, index, saveFile, topics, type Card } from './reviews'
 import { forIssue, roundFor, type RecordEntry } from './cases'
 import { statements, tally } from './statements'
 import { Out, useFeedback } from './ui'
@@ -31,14 +31,40 @@ export function Discussion({ posts, expanded = false }: { posts: typeof statemen
   </section>
 }
 
-export function Headline({ show }: { show: (c:Card) => void }) {
-  return <button className="headline" onClick={() => show(headline)}>
-    <span className="pin-label"><Pin size={15}/>置顶复核</span>
-    <span className="lead"><strong>WebShop 验证集重叠，能说明什么？</strong>
-      <small>公开脚本中，68 对验证样本全部进入训练集。当年实验采用的划分，仍需训练日志核对。</small>
-    </span>
-    <span className="pin-link">看复算与时间线 <ArrowRight size={16}/></span>
-  </button>
+export function Headline({ show,suspended }: { show: (c:Card) => void; suspended:boolean }) {
+  const [at,go]=useState(0)
+  const [paused,pause]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [hover,inside]=useState(false)
+  const card=featured[at]
+  useEffect(()=>{
+    if (suspended || paused || hover) return
+    const timer=setInterval(()=>{if (!document.hidden) go(n=>(n+1)%featured.length)},8000)
+    return ()=>clearInterval(timer)
+  },[suspended,paused,hover,at])
+  const choose=(n:number)=>{go((n+featured.length)%featured.length);pause(true)}
+  return <section className="headline" aria-label="置顶复核" aria-roledescription="轮播"
+    onMouseEnter={()=>inside(true)} onMouseLeave={()=>inside(false)}
+    onFocus={e=>{if(e.target.matches(':focus-visible')) pause(true)}}>
+    <div className="headline-top">
+      <span className="pin-label"><Pin size={15}/>置顶复核</span>
+      <div className="head-stories">
+        {featured.map((item,i)=><button key={item.id} onClick={()=>choose(i)} aria-pressed={at===i}>{item.paper.split(':')[0]}</button>)}
+      </div>
+      <div className="pin-controls">
+        <button aria-label="上一条置顶" onClick={()=>choose(at-1)}><ChevronLeft/></button>
+        <button aria-label={paused?'播放轮播':'暂停轮播'} onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}</button>
+        <button aria-label="下一条置顶" onClick={()=>choose(at+1)}><ChevronRight/></button>
+      </div>
+    </div>
+    <button className="headline-story" onClick={()=>show(card)} aria-live={paused?'polite':'off'}>
+      <span className="lead" key={card.id}>
+        <strong>{card.headline}</strong>
+        <span className="pin-paper">{card.paper}</span>
+        <small>{card.summary}</small>
+      </span>
+      <span className="pin-link">查看复核 <ArrowRight size={16}/></span>
+    </button>
+  </section>
 }
 
 export function WebshopDetails() {

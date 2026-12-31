@@ -11,5 +11,31 @@
     "category": "数据划分",
     "sourceUrl": "https://github.com/princeton-nlp/WebShop/issues/63",
     "keywords": "姚顺雨 Shunyu Yao yaoshunyu Howard Chen BART"
+  },
+  {
+    "id": "PF-2026-000002",
+    "title": "Agent-Reflex: Teaching Language Agents to Act Reflectively",
+    "url": "https://arxiv.org/abs/2610.17953v1",
+    "published": "2026-10-13",
+    "journal": "arXiv v1",
+    "claim": "ETH 苏黎世 SRI 团队对照图 4(b) 中 6 组训练奖励曲线，发现图示均值与浅线的逐点均值存在差异，并给出用同一随机种子重建曲线的结果。",
+    "updated": "2026-12-31",
+    "assessment": "预印本已撤回",
+    "category": "图表与原始记录",
+    "sourceUrl": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities#case-pIJ0FMoWhq",
+    "keywords": "Dong Guanting Guanting Dong Agent-Reflex AgentReflex ICLR ORPO ETH 种子 7"
+  },
+  {
+    "id": "PF-2026-000003",
+    "title": "Stream3D-VLM: Online 3D Spatial Understanding with Incremental Geometry Priors",
+    "url": "https://arxiv.org/abs/2606.06891v2",
+    "published": "2026-06-05",
+    "journal": "arXiv v2",
+    "claim": "复现者改变视频时间区间后，Forward 数值题的精确匹配率明显下降，要求核查发布的 4B 权重是否见过测试数据。",
+    "updated": "2026-12-31",
+    "assessment": "作者确认 · 已申请撤稿",
+    "category": "数据划分",
+    "sourceUrl": "https://github.com/hanxunyu/Stream3D-VLM/issues/11",
+    "keywords": "Stream 3D VLM Stream3D-Bench Forward 4B ECCV Hanxun Yu"
   }
 ]

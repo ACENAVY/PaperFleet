@@ -3,6 +3,7 @@ import examples from '../data/reviews.json'
 import starter from '../data/starter.json'
 import notices from '../data/official.json'
 import webshop from '../data/webshop.json'
+import news from '../data/featured.json'
 import ownTopics from '../data/topics.json'
 import skill from '../skills/paper-fleet-review/SKILL.md?raw'
 import agentConfig from '../skills/paper-fleet-review/agents/openai.yaml?raw'
@@ -34,7 +35,7 @@ export interface Review {
   sources: Citation[]
   finding?: { institution: string; date: string; scope: string; url: string }
 }
-export type Card = Review & { id: string; date: string; kind: '示例' | '复算记录' | '机构公告' | '已复核' | '本机草稿' }
+export type Card = Review & { id: string; date: string; kind: '示例' | '复算记录' | '资料核对' | '机构公告' | '已复核' | '本机草稿' }
 export const index = sourceIndex
 export type Topic = typeof sourceIndex.records[number] & { sourceUrl?:string; keywords?:string }
 export const topics: Topic[] = [...ownTopics, ...index.records]
@@ -103,8 +104,11 @@ function noticeCard(row: typeof notices[number]): Card {
   }, true) }
 }
 export const headline: Card = { ...verifyReview(webshop), id: webshop.id, date: webshop.date, kind: '复算记录' }
+export const featured:Card[] = [headline, ...news.map(item=>({
+  ...verifyReview(item),id:item.id,date:item.date,kind:'资料核对' as const,
+}))]
 export const cards: Card[] = [
-  headline,
+  ...featured,
   ...Object.entries(contributions).map(([file, obj]) => {
     const key = file.split('/').pop()!.replace('.json', '')
     if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(key)) throw Error('复核卡文件名格式应为 YYYY-MM-DD-short-id.json')

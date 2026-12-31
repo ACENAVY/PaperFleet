@@ -5,7 +5,7 @@ import {
   House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig,
 } from 'lucide-react'
 import {
-  buildPrompt, cards, downloadSkill, draftKey, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
+  buildPrompt, cards, downloadSkill, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
   type Review, type Verdict,
 } from './reviews'
 import { cachedSearch, matchPapers, sameCitation, samePaper, searchOnline, withMetadata, type Paper } from './papers'
@@ -232,7 +232,7 @@ function App() {
   const library = [...drafts, ...cards]
   const select = (f:Filter) => library.filter(c => f === '全部' || (f === '本机草稿' ? c.kind === f : c.verdict === f))
   const pinned = view === 'home' && filter === '全部'
-  const visible = select(filter).filter(c=>!pinned || c.id !== 'webshop')
+  const visible = select(filter).filter(c=>!pinned || !featured.includes(c))
   const notices = visible.filter(c=>c.kind === '机构公告')
   const filters: Filter[] = ['全部', ...verdicts]
   if (drafts.length) filters.push('本机草稿')
@@ -281,7 +281,7 @@ function App() {
           </div>
         </div>
       </section>
-      {!query && pinned && <Headline show={show}/>}
+      {!query && pinned && <Headline show={show} suspended={!!panel}/>}
       <section className="library" ref={outputRef} aria-label={query ? '论文搜索结果' : '复核卡库'}>
         {query ? <SearchResults key={query} query={query} open={open} reset={() => browse('home')} /> : <>
           <div className="section-head">

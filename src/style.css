@@ -479,11 +479,23 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   .crew { flex-shrink: 0; }
 }
 .headline {
-  display: flex; align-items: center; gap: 22px; text-align: left; width: 100%;
+  text-align:left; width:100%;
   padding: 19px 25px; margin: 22px 0 0; border: 1px solid var(--line); border-radius: 16px;
   background: linear-gradient(110deg, color-mix(in srgb, #ffc850 10%, var(--surface)), var(--surface) 50%);
   box-shadow: var(--elevation); color: var(--ink);
 }
+.headline-top, .head-stories, .pin-controls, .headline-story {display:flex;align-items:center;}
+.headline-top {gap:18px;flex-wrap:wrap}
+.head-stories {gap:5px}
+.head-stories button {color:var(--muted); font-size:14px; padding:7px 12px; border-radius:8px; font-weight:600;}
+.head-stories button[aria-pressed=true], .head-stories button:hover, .pin-controls button:hover {background:var(--soft);color:var(--blue);}
+.pin-controls {margin-left:auto;gap:4px}
+.pin-controls button {display:grid;place-items:center;width:31px;height:31px;color:var(--copy);border:1px solid var(--line);background:var(--surface);border-radius:50%;}
+.pin-controls svg {width:16px;height:16px;}
+.headline-story {text-align:left; width:100%; gap:18px; margin-top:12px;}
+.pin-paper {font-size:14px;line-height:1.5;color:var(--muted);display:block;overflow-wrap:anywhere;margin-top:4px;}
+.headline-story .lead {animation:slide-in .3s ease-out;}
+@keyframes slide-in {from {opacity:.3;transform:translateX(5px)}}
 .headline:hover, .case-ref:hover { border-color: #a9c9eb; box-shadow: 0 5px 16px #183e680d; }
 .pin-label, .pin-link, .progress-label, .switch-row, .query-line, .request-box summary, .original summary {
   display: inline-flex; gap: 6px; align-items: center;
@@ -559,9 +571,14 @@ details .text-button, .extraction .actions { margin-top: 10px; }
 }
 @media (max-width: 760px) {
   nav button svg { display:block; }
-  .headline { display:grid; gap: 10px; grid-template-columns: auto 1fr; padding: 15px 18px; margin-top: 16px; }
-  .lead { grid-column:1/-1; grid-row:2; font-size:16px; }
-  .pin-link { font-size:13px; }
+  .headline { padding: 15px 16px; margin-top: 16px; }
+  .headline-top {gap:8px}
+  .head-stories {order:3;width:100%;display:flex;justify-content:space-between;gap:0}
+  .head-stories button {padding:7px 5px; font-size:clamp(11px,3.15vw,14px);flex-grow:1}
+  .headline-story {display:block;margin-top:9px;}
+  .lead {font-size:16px;}
+  .pin-paper {font-size:13px;}
+  .pin-link {font-size:13px;margin-top:8px;}
   .pin-label { font-size:12px; }
 }
 @media (max-width: 550px) {

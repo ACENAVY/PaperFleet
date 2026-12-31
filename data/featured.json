@@ -1,0 +1,74 @@
+[
+  {
+    "id": "agent-reflex",
+    "date": "2026-12-31",
+    "paper": "Agent-Reflex: Teaching Language Agents to Act Reflectively",
+    "paperUrl": "https://arxiv.org/abs/2610.17953v1",
+    "version": "arXiv v1 · 第 9 页图 4(b) · 对照 v2 撤回记录",
+    "headline": "Agent-Reflex 的 24 条训练曲线从哪里来？",
+    "verdict": "质疑成立",
+    "summary": "ETH 苏黎世研究团队用同一段随机数程序重建了图 4(b) 的 24 条曲线。第一作者 Guanting Dong 已于 12 月 21 日撤回预印本。",
+    "challenge": "第 4.3 节用图 4(b) 讨论训练稳定性。图中每条粗线是否等于同组 3 条浅线的逐步均值？",
+    "evidence": "原文展示 6 种方法、每种 1 条粗线和 3 条浅线，共 24 条。ETH 苏黎世 SRI 团队的报告列出 2,424 个点的重建结果。固定种子 7 后，同一段程序可以生成这些曲线。报告另将 ORPO 的粗线与 3 条浅线的逐点均值叠图，两者有明显偏差。",
+    "alternative": "据 SRI 团队更新，第一作者解释，图 4(b) 使用了 AI 生成的占位图。原稿图注把它标成训练奖励均值，正文还用曲线的后段走势解释置信度加权的作用。",
+    "limit": "本卡核对图 4(b) 与第 4.3 节的稳定性分析。重新评估训练走势，需要按方法、种子和步数对照原始奖励日志及绘图代码。arXiv v2 记录了预印本撤回。",
+    "sources": [
+      {
+        "label": "ETH 苏黎世 SRI · 逐点重建、均值对照与作者回应",
+        "url": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities#case-pIJ0FMoWhq"
+      },
+      {
+        "label": "原稿第 9 页 · 图 4(b) 与第 4.3 节",
+        "url": "https://arxiv.org/pdf/2610.17953v1#page=9"
+      },
+      {
+        "label": "arXiv v2 · 12 月 21 日撤回记录",
+        "url": "https://arxiv.org/abs/2610.17953v2"
+      },
+      {
+        "label": "作者仓库 · 补充实验材料",
+        "url": "https://github.com/RUC-NLPIR/Agent-Reflex/blob/main/experiment_results_bundle.zip"
+      },
+      {
+        "label": "GitHub · 图 4(b) 公开讨论",
+        "url": "https://github.com/RUC-NLPIR/Agent-Reflex/issues/4"
+      }
+    ]
+  },
+  {
+    "id": "stream3d-vlm",
+    "date": "2026-12-31",
+    "paper": "Stream3D-VLM: Online 3D Spatial Understanding with Incremental Geometry Priors",
+    "paperUrl": "https://arxiv.org/abs/2606.06891v2",
+    "version": "公开 4B 权重 · 12 月 28 日作者回复及 arXiv v2",
+    "headline": "Stream3D-VLM 的 Forward 测试数据进了训练集吗？",
+    "verdict": "质疑成立",
+    "summary": "作者确认，发布的 4B 模型训练时混入了 Forward 测试数据。12 月 29 日的论文更新写明，团队已向 ECCV 2026 申请撤稿。",
+    "challenge": "公开的 4B 权重在训练中是否见过 Stream3D-Bench 的 Forward 测试数据？",
+    "evidence": "GitHub 第 11 号讨论中，复现者保持问题与时长一致，移动视频时间区间并重算答案，288 道数值题的精确匹配数从 283 降到 32。12 月 28 日，作者核对训练配置后在同一讨论中确认了数据混入。",
+    "alternative": "复现者还修正了本地的 M-RoPE 位置编码实现。作者随后说明，原推理程序中的位置编码错误掩盖了早期评测中的异常迹象，训练数据混入则源于数据划分疏漏。",
+    "limit": "作者确认的范围是已发布的 4B 权重和 Forward 测试子集。新成绩需要在隔离测试数据后重新训练、评测。会议论文的处理进度以 ECCV 公告为准。",
+    "sources": [
+      {
+        "label": "GitHub Issue #11 · 原始质疑及区间对照",
+        "url": "https://github.com/hanxunyu/Stream3D-VLM/issues/11"
+      },
+      {
+        "label": "作者回复 · 核对训练配置后的确认",
+        "url": "https://github.com/hanxunyu/Stream3D-VLM/issues/11#issuecomment-8142784466"
+      },
+      {
+        "label": "arXiv v2 · 划分原因与撤稿申请",
+        "url": "https://arxiv.org/abs/2606.06891v2"
+      },
+      {
+        "label": "项目仓库 · 作者说明",
+        "url": "https://github.com/hanxunyu/Stream3D-VLM"
+      },
+      {
+        "label": "初版论文 · arXiv v1",
+        "url": "https://arxiv.org/abs/2606.06891v1"
+      }
+    ]
+  }
+]

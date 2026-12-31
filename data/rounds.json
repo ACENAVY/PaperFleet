@@ -45,6 +45,54 @@
           "url": "https://github.com/princeton-nlp/WebShop/pull/64"
         }
       ]
+    },
+    {
+      "id": "PF-2026-000002",
+      "version": "arXiv v1 · 第 9 页图 4(b) · 对照 v2 撤回记录",
+      "sourceUpdated": "2026-12-31",
+      "field": "强化学习",
+      "entries": [],
+      "events": [
+        {
+          "kind": "补充材料",
+          "date": "2026-12-18",
+          "text": "ETH 苏黎世 SRI 报告给出了图 4(b) 的随机数重建和均值对照。",
+          "url": "https://www.sri.inf.ethz.ch/blog/iclr2027-irregularities#case-pIJ0FMoWhq"
+        },
+        {
+          "kind": "更正",
+          "date": "2026-12-21",
+          "text": "Guanting Dong 在 arXiv 撤回预印本。原文与撤回记录均可按版本查阅。",
+          "url": "https://arxiv.org/abs/2610.17953v2"
+        }
+      ]
+    },
+    {
+      "id": "PF-2026-000003",
+      "version": "公开 4B 权重 · 12 月 28 日作者回复及 arXiv v2",
+      "sourceUpdated": "2026-12-31",
+      "field": "多模态评测",
+      "entries": [],
+      "events": [
+        {
+          "kind": "补充材料",
+          "date": "2026-12-27",
+          "text": "复现者在 GitHub 公开数值题的区间平移对照，要求核对 Forward 子集。",
+          "url": "https://github.com/hanxunyu/Stream3D-VLM/issues/11"
+        },
+        {
+          "kind": "作者回应",
+          "date": "2026-12-28",
+          "text": "作者核对训练配置后确认，已发布的 4B 模型训练时用到了 Forward 测试数据。",
+          "url": "https://github.com/hanxunyu/Stream3D-VLM/issues/11#issuecomment-8142784466"
+        },
+        {
+          "kind": "更正",
+          "date": "2026-12-29",
+          "text": "作者在 arXiv v2 中说明了数据划分疏漏及 M-RoPE 实现问题，并披露已向 ECCV 2026 申请撤稿。",
+          "url": "https://arxiv.org/abs/2606.06891v2"
+        }
+      ]
     }
   ]
 }

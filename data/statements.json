@@ -1,5 +1,21 @@
 [
   {
+    "id": "stream3d-intervals",
+    "topic": "stream3d-forward",
+    "role": "区间对照",
+    "group": "stream3d-issue-11",
+    "platform": "GitHub",
+    "account": "SGEthan",
+    "date": "2026-12-27",
+    "url": "https://github.com/hanxunyu/Stream3D-VLM/issues/11",
+    "cardId": "stream3d-vlm",
+    "claim": "复现者询问，发布的 4B 模型是否使用过 Forward 测试数据，并附上移动时间区间前后的对照。",
+    "status": "原文可核",
+    "explanation": "作者在同一讨论中核对并确认训练数据混入。arXiv v2 补充了划分原因和撤稿申请。",
+    "evidence": "https://arxiv.org/abs/2606.06891v2",
+    "response": "https://github.com/hanxunyu/Stream3D-VLM/issues/11#issuecomment-8142784466"
+  },
+  {
     "id": "webshop-ablation",
     "topic": "webshop-search-ablation",
     "platform": "X",
