@@ -608,6 +608,10 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   .head-actions .upload {padding:0 4px}
 }
 .supported {padding-top:26px;}
+.share {margin:12px 0 18px}
+.share .actions {gap:12px;}
+.share-preview {display:grid; justify-items:center;gap:12px;margin-top:16px; padding:12px; border-radius:14px; background:var(--pale)}
+.share-preview img {width:min(100%,380px); height:auto; border-radius:12px; box-shadow:0 5px 28px #123c6c13;}
 .shore {position:relative; overflow:hidden; border-radius:21px; background:#dff5ff; min-height:194px; display:flex; align-items:center; isolation:isolate;}
 .shore>div {padding:32px 3.5%; width:52%; color:#244770;}
 .shore img {position:absolute; right:0; width:55%; height:100%; object-fit:fill; mask-image:linear-gradient(90deg, transparent,black 17%); z-index:-1;}

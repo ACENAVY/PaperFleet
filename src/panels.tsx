@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import {
   ArrowRight, BookOpen, Bot, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
-  FileUp, ImageDown, Link2, Trash2,
+  FileUp, ImageDown, Trash2,
 } from 'lucide-react'
 import {
   buildPrompt, cardText, cards, criteria, downloadSkill, index, topics,
@@ -15,6 +15,7 @@ import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
 import { intakePrompt } from './intake'
 import { participation } from './participation'
+import { Share } from './share'
 
 type Action = () => void
 const errText = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试'
@@ -136,7 +137,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   const draft = card.kind === '本机草稿'
   const official = card.finding
   const opinions=participation(card)
-  const shareUrl = location.origin + location.pathname + '#card/' + card.id
   const json = JSON.stringify(verifyReview(card, true), null, 2)
   const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
   function openPaper() {
@@ -156,6 +156,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     <Out href={card.paperUrl}>{card.paper}</Out>
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
+    <Share card={card} feedback={feedback}/>
     {!draft && <section className="request-box">
       <strong>独立复核 {opinions.count} 人 · {opinions.groups} 组依据</strong>
       {opinions.count>0 && <p>{opinions.distribution.filter(r=>r.count).map(r=>r.value+' '+r.count+' 人').join('　')}　受邀专家 {opinions.experts} 人</p>}
@@ -181,10 +182,9 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       {linkedCase && !linkedCase.sourceUrl && <p className="hint">质疑线索经转述 · Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></p>}
     </div>
     <div className="actions main-actions">
-      <button className="button primary" disabled={busy} onClick={downloadImage}><ImageDown size={17} />下载图片</button>
+      <button className="button" disabled={busy} onClick={downloadImage}><ImageDown size={17} />下载完整长图</button>
       <button className="button" onClick={() => saveFile(card.id + '.json', json, 'application/json')}><FileJson size={17} />下载 JSON</button>
       <button className="button" onClick={() => feedback.copy(cardText(card), '复核卡文字已复制')}><Copy size={16} />复制卡片</button>
-      {!draft && <button className="button" onClick={() => feedback.copy(shareUrl, ['localhost','127.0.0.1'].includes(location.hostname) ? '已复制本机链接，暂不能对外分享' : '分享链接已复制')}><Link2 size={16} />分享链接</button>}
     </div>
     <div className="next-step">
       <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>

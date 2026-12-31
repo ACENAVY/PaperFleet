@@ -1,4 +1,5 @@
-import { saveFile, type Card } from './reviews'
+import { cardAddress, saveFile, type Card } from './reviews'
+import { participation } from './participation'
 
 function linesFor(text: string, ctx: CanvasRenderingContext2D, width: number) {
   const lines: string[] = []
@@ -51,7 +52,7 @@ export async function poster(card: Card, accent: string) {
   block(card.headline, 51, true)
   block(card.paper.replace(/\s+/g,' '), 29, false, '#576c86', 9, Infinity)
   block(card.version, 25, false, '#576c86', 35, 2)
-  block(card.verdict + '  ·  ' + card.kind + (card.kind === '已复核' ? '' : '  ·  待人工复核'), 33, true, accent)
+  block(card.verdict + '  ·  ' + card.kind + '  ·  独立复核 ' + participation(card).count + ' 人', 33, true, accent)
   block(card.summary, 35, true, '#152f52', 34)
   block('待核问题', 30, true, accent)
   block(card.challenge, 29, false, '#274059', 26, 5)
@@ -98,4 +99,70 @@ export async function poster(card: Card, accent: string) {
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw Error('图片生成失败')
   saveFile('paper-fleet-' + card.id + '.png', blob, 'image/png')
+}
+
+export async function shareImage(card:Card,accent:string) {
+  const local = card.kind==='本机草稿'
+  const canvas=document.createElement('canvas')
+  canvas.width=1080
+  const ctx=canvas.getContext('2d')!
+  const scene=new Image()
+  scene.src='./art/shore.svg'
+  const [qr]=await Promise.all([import('qrcode-generator'),scene.decode().catch(()=>null)])
+  const graphic=qr.default(0,'M')
+  const url=local ? card.paperUrl : cardAddress(card)
+  graphic.addData(encodeURI(url))
+  graphic.make()
+  const text:{x:number;y:number;font:string;value:string;color:string}[]=[]
+  let y=310
+  function part(value:string,size:number,weight:number,color:string,gap:number,max=Infinity,width=928) {
+    const font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    ctx.font=font
+    const lines=linesFor(value.replace(/\s+/g,' '),ctx,width)
+    lines.slice(0,max).forEach((line,i)=>{
+      text.push({x:76,y,font,color,value:i===max-1&&lines.length>max?line.slice(0,-2)+'…':line})
+      y+=Math.ceil(size*1.42)
+    })
+    y+=gap
+  }
+  part(card.headline,52,750,'#102d51',21)
+  part(card.paper,32,500,'#4a6280',32)
+  part(card.verdict+'   ·   '+card.kind+'   ·   独立复核 '+participation(card).count+' 人',33,700,accent,20)
+  part(card.summary,40,650,'#15375c',30)
+  part('核查依据',30,700,accent,10)
+  part(card.evidence,32,400,'#36506e',25,7)
+  const divider=y
+  y+=28
+  part(local?'本机草稿  ·  扫码读原文':'扫码查看原文、复核依据与后续进展',28,650,'#1c4f85',10,2,690)
+  part('来源  ·  '+card.sources[0].label,25,400,'#496382',12,3,690)
+  part(card.date+'   /   Paper Fleet',24,450,'#536c87',18)
+  canvas.height=Math.max(y+40,divider+265)
+  ctx.fillStyle='#e6f3ff'
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.beginPath()
+  ctx.roundRect(25,25,1030,canvas.height-50,36)
+  ctx.clip()
+  ctx.fillStyle='white'
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.fillStyle='#dff5ff'
+  ctx.fillRect(25,25,1030,237)
+  if (scene.naturalWidth) ctx.drawImage(scene,235,25,830,237)
+  const fade=ctx.createLinearGradient(205,0,435,0)
+  fade.addColorStop(0,'#dff5ff')
+  fade.addColorStop(1,'#dff5ff00')
+  ctx.fillStyle=fade;ctx.fillRect(25,25,420,237)
+  ctx.textBaseline='top';ctx.fillStyle='#133760'
+  ctx.font='bold 45px Georgia,serif';ctx.fillText('Paper Fleet',68,96)
+  ctx.font='bold 28px "PingFang SC",sans-serif';ctx.fillText('海军大反攻',70,158)
+  ctx.fillStyle='#dfebf6';ctx.fillRect(76,divider,928,3)
+  for (const t of text) {
+    ctx.font=t.font;ctx.fillStyle=t.color;ctx.fillText(t.value,t.x,t.y)
+  }
+  ctx.fillStyle='#112d4c'
+  const n=graphic.getModuleCount()
+  const unit=Math.max(1,Math.floor(188/n))
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++) {
+    if (graphic.isDark(i,j)) ctx.fillRect(1000-(n-j)*unit,divider+29+i*unit,unit,unit)
+  }
+  return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('图片生成失败')),'image/png'))
 }
