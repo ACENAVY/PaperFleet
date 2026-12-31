@@ -1,6 +1,13 @@
 import { cardAddress, saveFile, type Card } from './reviews'
 import { participation } from './participation'
 
+function statusLine(card:Card) {
+  const {count}=participation(card)
+  const label=card.verdict==='待复核' ? (count?'复核中':'待复核') : card.verdict
+  const source=card.kind==='已复核' ? (card.reviewOf?'复核意见':'社区发起') : card.kind
+  return label+'  ·  '+source+'  ·  参与复核 '+count+' 人'
+}
+
 function linesFor(text: string, ctx: CanvasRenderingContext2D, width: number) {
   const lines: string[] = []
   let line = ''
@@ -52,7 +59,7 @@ export async function poster(card: Card, accent: string) {
   block(card.headline, 51, true)
   block(card.paper.replace(/\s+/g,' '), 29, false, '#576c86', 9, Infinity)
   block(card.version, 25, false, '#576c86', 35, 2)
-  block(card.verdict + '  ·  ' + card.kind + '  ·  参与复核 ' + participation(card).count + ' 人', 33, true, accent)
+  block(statusLine(card), 33, true, accent)
   block(card.summary, 35, true, '#152f52', 34)
   block('待核问题', 30, true, accent)
   block(card.challenge, 29, false, '#274059', 26, 5)
@@ -127,7 +134,7 @@ export async function shareImage(card:Card,accent:string) {
   }
   part(card.headline,52,750,'#102d51',21)
   part(card.paper,32,500,'#4a6280',32)
-  part(card.verdict+'   ·   '+card.kind+'   ·   参与复核 '+participation(card).count+' 人',33,700,accent,20)
+  part(statusLine(card),33,700,accent,20)
   part(card.summary,40,650,'#15375c',30)
   part('核查依据',30,700,accent,10)
   part(card.evidence,32,400,'#36506e',25,7)

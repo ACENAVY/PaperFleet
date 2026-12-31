@@ -11,9 +11,9 @@ export const styles = {
   已认定不端: { name: 'finding', Icon: BookOpenCheck, color: '#b71943' },
 }
 
-export function Badge({ value }: { value: Verdict }) {
+export function Badge({ value, active=false }: { value: Verdict; active?:boolean }) {
   const { name, Icon } = styles[value]
-  return <span className={'badge ' + name}><Icon size={16} strokeWidth={2.4} />{value}</span>
+  return <span className={'badge ' + name}><Icon size={16} strokeWidth={2.4} />{active && value==='待复核'?'复核中':value}</span>
 }
 
 export function crew(value: Verdict) {

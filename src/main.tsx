@@ -34,7 +34,7 @@ const titles = {
 function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
   const votes=participation(card)
   return <button className={'review-tile ' + styles[card.verdict].name} onClick={onSelect}>
-    <div className="tile-top"><Badge value={card.verdict} /><span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span></div>
+    <div className="tile-top"><Badge value={card.verdict} active={votes.count>0}/><span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span></div>
     <h3>{card.headline}</h3>
     <div className="paper-title"><FileText size={15} /><span>{card.paper}</span></div>
     <p>{card.summary}</p>
@@ -348,7 +348,7 @@ function App() {
             <h2><Layers />复核卡库</h2>
             <div className="filters" aria-label="筛选复核结论">
               {filters.map(f => <button key={f} onClick={() => { setFilter(f); setLimit(12) }} aria-pressed={filter === f}>
-                {f === '本机草稿' && <Check size={13} />}{f} <span>{select(f).length}</span>
+                {f === '本机草稿' && <Check size={13} />}{f==='待复核'?'复核邀请':f} <span>{select(f).length}</span>
               </button>)}
             </div>
           </div>

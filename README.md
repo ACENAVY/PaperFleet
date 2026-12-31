@@ -6,7 +6,8 @@
 
 <p align="center">
   <a href="https://acenavy.github.io/PaperFleet/"><strong>打开论文复核站</strong></a>
-  &nbsp; · &nbsp; <a href="skills/paper-fleet-review/SKILL.md">获取 Skill</a>
+  &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#statements">说法核查</a>
+  &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#supported">论文澄清馆</a>
   &nbsp; · &nbsp; <a href="#用自己的-agent-复核">复制 Prompt</a>
   &nbsp; · &nbsp; <a href="https://acenavy.github.io/PaperFleet/#clarify">澄清与回应</a>
   &nbsp; · &nbsp; <a href="docs/review-process.md">复核与更正机制</a>
@@ -16,31 +17,35 @@
   <tr>
     <td width="33%" align="center" valign="top">
       <img src=".github/art/search.webp" alt="拿放大镜的侦察员企鹅" width="88"><br>
-      <strong>找论文</strong><br><br>
-      用题名、DOI、arXiv 或 PIR 编号找到论文和具体质疑。
+      <strong>发起复核</strong><br><br>
+      输入论文题目，点「发起复核」。把指令交给 Agent 起草一张邀请卡。
     </td>
     <td width="34%" align="center" valign="top">
       <img src=".github/art/read.webp" alt="翻阅原文的研究员企鹅" width="88"><br>
-      <strong>读原文</strong><br><br>
-      核对版本、实验条件和分母，找出最能改变判断的反证。
+      <strong>核对公开说法</strong><br><br>
+      <a href="https://acenavy.github.io/PaperFleet/#registration">给一张截图</a>，Agent 查找公开原帖、核对上下文、关联论文。
     </td>
     <td width="33%" align="center" valign="top">
       <img src=".github/art/check.webp" alt="举起复核卡的水手企鹅" width="88"><br>
-      <strong>做复核卡</strong><br><br>
-      导入 Agent 返回的 JSON，逐项核实后导出图片或文字。
+      <strong>分享澄清</strong><br><br>
+      在<a href="https://acenavy.github.io/PaperFleet/#supported">澄清馆</a>查看依据，分享带二维码的图片，让读者能追到原卡。
     </td>
   </tr>
 </table>
 
-## 置顶复核 · WebShop
+**参与已有卡片**　打开卡片，点击「我也来复核 · 复制 Prompt」。Agent 独立核查，给你预览，得到确认后发起 PR。合并后，原卡自动更新四类支持人数与占比。一个 GitHub 账号在同一问题的同一版本上保留最新意见。亲自核对过材料的人数单列。
+
+首页按最近 7 天参与复核的去重账号数排序，同票看最新合并时间，最多轮播 10 张。活跃卡不足 3 张时用精选卡补足。可以从 [WebShop](https://acenavy.github.io/PaperFleet/#card/webshop)、[Agent-Reflex](https://acenavy.github.io/PaperFleet/#card/agent-reflex) 或 [Stream3D-VLM](https://acenavy.github.io/PaperFleet/#card/stream3d-vlm) 开始。
+
+## 复算示例 · WebShop
 
 [公开脚本中 68 对验证样本全部进入训练集，这能说明什么？](https://acenavy.github.io/PaperFleet/#card/webshop)
 
-独立复算了公开仓库中的两份数据。保留[公开脚本](https://github.com/princeton-nlp/WebShop/blob/64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd/baseline_models/train_search_il.py#L26-L69)的逻辑会得到 1,479 对训练样本。只把训练起点改为 1500 会得到 1,411 对，再用原始键定位就得到 1,421 对，与[论文第 4.2 节](https://proceedings.neurips.cc/paper_files/paper/2022/file/82ad13ec01f9fe44c01cb91814fd7b8c-Paper-Conference.pdf#page=6)一致。这个对照无法确定论文当年实际使用的划分。现有证据不足以据此认定学术不端。
+独立复算了公开仓库中的两份数据。保留[公开脚本](https://github.com/princeton-nlp/WebShop/blob/64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd/baseline_models/train_search_il.py#L26-L69)的逻辑会得到 1,479 对训练样本。只把训练起点改为 1500 会得到 1,411 对，再用原始键定位就得到 1,421 对，与[论文第 4.2 节](https://proceedings.neurips.cc/paper_files/paper/2022/file/82ad13ec01f9fe44c01cb91814fd7b8c-Paper-Conference.pdf#page=6)一致。核对当年的实验划分还需要训练清单和日志。
 
 运行 `node scripts/check-webshop.mjs` 可从固定提交读取数据并复算，无需下载模型。也可以查看[公开问题](https://github.com/princeton-nlp/WebShop/issues/63)、[修复提议](https://github.com/princeton-nlp/WebShop/pull/64)和[本站复算卡](data/webshop.json)。
 
-运行 `python3 scripts/check-webshop-audit.py` 可从[第三方对照实验的固定版本](https://github.com/shaoxiangm/webshop-split-audit/tree/7b1514754b397c331bdd650ff9bea4b5f2df0655)读取预测记录，重新计算词级 F1 和汇总差值。脚本不会执行外部笔记本。等量训练下，无重叠组相对保留重叠组的验证 F1 低 6.66 个百分点，测试 F1 低 0.94 个百分点。该对照只测搜索词生成，无法推断原论文最终购物成功率。
+运行 `python3 scripts/check-webshop-audit.py` 可从[第三方对照实验的固定版本](https://github.com/shaoxiangm/webshop-split-audit/tree/7b1514754b397c331bdd650ff9bea4b5f2df0655)读取预测记录，重新计算词级 F1 和汇总差值。脚本不会执行外部笔记本。等量训练下，无重叠组相对保留重叠组的验证 F1 低 6.66 个百分点，测试 F1 低 0.94 个百分点。这里的 F1 衡量搜索词生成质量。
 
 ## 从具体问题出发
 
@@ -59,38 +64,34 @@
 
 ## 用自己的 Agent 复核
 
-在网站搜索 `PIR-2026-000043`，点「开始复核」，添加原文摘录或从本机 PDF 选取相关段落。点击「复制 Prompt」即可带上题名、版本和争议来源。也可以把以下指令和论文一起发给 Agent。
+在网站输入题名、DOI、arXiv 或 PIR 编号。「复制 Prompt」会带上 BibTeX、原文链接和相关的具体问题，题录也可以单独下载。想邀请别人先查就点「发起复核」。也可以将下面的指令连同标题或截图发给本地 Agent。
 
 ```text
-请按 https://github.com/ACENAVY/PaperFleet/blob/main/skills/paper-fleet-review/SKILL.md
-复核我提供的论文和具体质疑。先核对原文版本、页码、数据与计算方法，再找最强反证。
-说明实际查到的材料、亲自完成的复算和还缺的证据。只对这条主张下结论。
-按 Skill 的字段返回一张可导入的 JSON 复核卡，留给我检查。
-若我想投稿，先展示完整卡片、目标仓库、PR 标题和正文。只有我明确同意该版本后才可发起草稿 PR。
+请按 https://github.com/ACENAVY/PaperFleet 的 main 分支办理。
+论文复核用 skills/paper-fleet-review/SKILL.md，截图登记或更正用 skills/paper-fleet-intake/SKILL.md。
+先查重，复核已有问题时带上 reviewOf。查原始材料、核对版本和反证。
+把卡片、要提交的文件和 PR 正文一起给我预览。经我明确确认后发起草稿 PR，回传链接。
 ```
 
-将结果粘贴到「导入复核卡」，逐条检查后下载 PNG 或 JSON。本机草稿只保存在当前浏览器。
-在草稿下方展开「提交公开复核」，可复制 Agent 投稿指令。公开仓库中的草稿 PR 也可被其他人看到。
+公开仓库的草稿 PR 对所有人可见。截图在浏览器本地打包，Agent 只提交可公开的文字和链接。网页页脚的「本机预览」可选用来查看草稿。
 
 <details>
 <summary><strong>在 Codex 中安装 Skill</strong></summary>
 
-下载并解压网站上的 Skill 包，或复制仓库的 [paper-fleet-review](skills/paper-fleet-review) 文件夹到 `~/.codex/skills/`。确认 `~/.codex/skills/paper-fleet-review/SKILL.md` 存在。在新对话中输入 `请用 $paper-fleet-review 复核这条质疑`，附上资料即可。
+从网站的「Agent 工具」或「截图登记」下载对应 Skill。将 [paper-fleet-review](skills/paper-fleet-review) 或 [paper-fleet-intake](skills/paper-fleet-intake) 文件夹放到 `~/.codex/skills/`。在新对话中用 `$paper-fleet-review` 加题名，或 `$paper-fleet-intake` 加截图。
 
 </details>
 
 ## 投稿与更正
 
-导出的单张复核卡遵循 [Skill 中的 JSON 格式](skills/paper-fleet-review/SKILL.md)。在 `data/reviews/YYYY-MM-DD-short-id.json` 新建文件，一份文件对应一个问题，向 `main` 提交 PR。仅附可公开的材料，标注自动化参与、利益关系、版本和定位。维护者核对原文、最强反证和结论范围后决定是否合并。
-
-「已认定不端」仅供维护者根据有权机构的正式调查决定人工登记。需要核对最新状态，附上机构、日期、认定范围和公开原文，使用额外的 `finding` 对象，包含 `institution`、`date`、`scope`、`url`。自动筛查结果、撤稿、复现失败均不足以独立使用该分类。
-
-更正时说明新依据，保留原卡文件名以维持分享链接。读者也可通过 [Issues](https://github.com/ACENAVY/PaperFleet/issues/new) 附上卡片链接和回应。
+- 发起卡和复核意见分别由 Agent 在 `data/reviews/` 新增一份 JSON。卡片链接由文件名决定。每份意见引用原卡的 `reviewOf`，保留同一问题、版本、题名与原文链接。合并后，其他人可以在原卡查看依据和 PR。
+- 截图登记、补充依据、原帖复核和更正都由 Agent 在 `data/requests/` 新增一份 JSON。按平台与公开身份查找账号。原帖有明确的事实断言、直接反证、两位独立复核者亲自核对并声明无利益冲突，相关 PR 通过审阅后才计入错误次数。复议暂停计数，更正单列。
+- 「已认定不端」依有权机构的正式调查决定收录，列出机构、日期、具体范围和公开出处。社区意见反映参与者的判断，学术不端认定另查机构公告。
 
 ## 检索与数据
 
 - 公开线索索引摘自 [Paper Broadside](https://stlin256.github.io/paper-broadside/registry.json)，© 2026 Paper Broadside contributors，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。提取题录、原始主张、状态与日期，按编号排序并补齐 DOI 链接。每条数据保留 PIR 编号，可返回原站核查完整材料和后续更正。原站贡献者的观点不代表本站的复核判断。
-- 论文检索还会请求 Crossref 和 DataCite。外部文献和出版物遵循各自许可。PDF 文字提取和制卡均在浏览器完成。
+- 优先搜索本地题录，再并行查询 Hugging Face、Crossref 和 DataCite。题录、截图包、分享图和二维码均在浏览器生成。
 - `npm run refresh` 更新本地索引。提交前请检查改动。本站独立整理的线索位于 `data/topics.json`，示例在 `data/reviews.json`，人工复核后的卡片放在 `data/reviews/`。
 - [会审登记](data/rounds.json)与[公开说法核查](data/statements.json)分开维护。邀请、利益回避、更新与申诉流程见[复核与更正机制](docs/review-process.md)。
 
@@ -100,4 +101,4 @@
 
 `main` 保存源码、数据、插画和 Skill，`gh-pages` 仅保存静态产物。在 [Settings → Pages](https://github.com/ACENAVY/PaperFleet/settings/pages) 选择 **Deploy from a branch → gh-pages → / (root) → Save**。网站地址为 [acenavy.github.io/PaperFleet/](https://acenavy.github.io/PaperFleet/)。
 
-合入 `main` 后，工作流同步构建产物到 `gh-pages`，确认发布源为该分支根目录后请求 GitHub Pages 刷新。也可在本机执行 `npm run build` 后运行 `node scripts/publish.mjs`。无需单独租用服务器。
+合入 `main` 后，工作流同步构建产物到 `gh-pages`，确认发布源为该分支根目录后请求 GitHub Pages 刷新。线上构建从已合并的 PR 读取提交账号的数字 ID 和时间，生成临时索引。新克隆的本地预览默认没有这份索引。无需单独租用服务器。

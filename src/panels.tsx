@@ -157,7 +157,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     finally { setBusy(false) }
   }
   return <div className="reading">
-    <div className="detail-status"><Badge value={card.verdict} /><span>{card.kind === '已复核' ? (card.reviewOf ? '复核意见' : card.verdict==='待复核' ? '公开邀请' : '发起人初判') : card.kind} · {card.date}</span>
+    <div className="detail-status"><Badge value={card.verdict} active={opinions.count>0}/><span>{card.kind === '已复核' ? (card.reviewOf ? '复核意见' : card.verdict==='待复核' ? '公开邀请' : '发起人初判') : card.kind} · {card.date}</span>
       {opinions.owner && <Out href={repoUrl+'/pull/'+opinions.owner.pr}>发起 PR #{opinions.owner.pr}</Out>}
     </div>
     <h3 className="detail-head">{card.headline}</h3>
