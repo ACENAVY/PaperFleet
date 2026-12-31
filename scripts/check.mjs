@@ -1,5 +1,7 @@
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
+import { readdir,readFile } from 'node:fs/promises'
+import { unzipSync, strFromU8 } from 'fflate'
 
 // Load the same validators and Markdown as the browser, including cards from PRs.
 const server = await createServer({
@@ -8,9 +10,39 @@ const server = await createServer({
 })
 try {
   const { cards, parseDraft, verifyReview, buildPrompt, submissionPrompt, topics, headline, cardText } = await server.ssrLoadModule('/src/reviews.ts')
-  const { matchPapers, materialFor, searchOnline } = await server.ssrLoadModule('/src/papers.ts')
+  const { matchPapers, materialFor, searchOnline, paperPrompt, bibTeX, sameCitation } = await server.ssrLoadModule('/src/papers.ts')
+  const { validateIntake, intakePrompt, packScreenshots, platforms } = await server.ssrLoadModule('/src/intake.ts')
+  const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus } = await server.ssrLoadModule('/src/cases.ts')
-  const { statements, checkStatements, tally } = await server.ssrLoadModule('/src/statements.ts')
+  const { statements, checkStatements, tally, publicIdentity } = await server.ssrLoadModule('/src/statements.ts')
+  assert.ok(verdicts.every(v=>cards.filter(c=>c.verdict===v).length>=11))
+  assert.equal(new Set(cards.filter(c=>c.kind==='机构公告').map(c=>c.paperUrl)).size,12)
+  for (const c of featured) assert.ok(forIssue(linkedId(c)).includes(c))
+  assert.equal(matchPapers('Dong Guanting')[0].issue.id,'PF-2026-000002')
+  assert.equal(matchPapers('Stream 3D-VLM')[0].issue.id,'PF-2026-000003')
+  const rdtf=matchPapers('rdtf')[0]
+  assert.equal(rdtf.authors.length,8)
+  assert.ok(bibTeX(rdtf).includes('eprint = {2503.17735}'))
+  assert.ok(paperPrompt(rdtf).includes(bibTeX(rdtf)))
+  assert.ok(!sameCitation({...rdtf,url:rdtf.url+'v1'},{...rdtf,url:rdtf.url+'v2'}))
+  assert.ok(['小红书','抖音','脉脉'].every(p=>platforms.includes(p)))
+  const intake={kind:'登记说法',paper:headline.paper,paperUrl:headline.paperUrl,cardId:headline.id,
+    claim:'核对',note:'补充材料',evidence:headline.paperUrl,platform:'脉脉',account:'测试',date:'2025-01-04',url:'https://example.org/source'}
+  assert.equal(publicIdentity(intake),'')
+  assert.ok(validateIntake(intake))
+  for (const invalid of [{status:'已核实失实'},{url:'file:///tmp'},{date:'2026-02-30'},{cardId:'wrong'}]) {
+    assert.throws(()=>validateIntake({...intake,...invalid}))
+  }
+  const instruction=intakePrompt(intake.kind,{platform:intake.platform})
+  const packet=unzipSync(await packScreenshots([new File(['abc'],'private.png',{type:'image/png'})],instruction))
+  assert.deepEqual(Object.keys(packet),['TASK.md','screenshot-1.png'])
+  assert.equal(strFromU8(packet['TASK.md']),instruction)
+  await assert.rejects(()=>packScreenshots([new File(['x'],'bad.txt',{type:'text/plain'})],instruction))
+  for (const name of await readdir('data/requests').catch(e=>{if(e.code==='ENOENT')return [];throw e})) {
+    if (name==='README.md') continue
+    assert.match(name,/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.json$/)
+    validateIntake(JSON.parse(await readFile('data/requests/'+name,'utf8')))
+  }
   assert.equal(cards.length, new Set(cards.map(c => c.id)).size, 'Duplicate card ID')
   for (const card of cards) {
     if (card.finding) continue

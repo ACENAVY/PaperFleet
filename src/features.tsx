@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
 import { featured, headline, index, saveFile, topics, type Card } from './reviews'
 import { forIssue, roundFor, type RecordEntry } from './cases'
-import { statements, tally } from './statements'
+import { publicIdentity, statements, tally } from './statements'
 import { Out, useFeedback } from './ui'
 import { Handoff } from './handoff'
 import { intakePrompt, platforms } from './intake'
@@ -121,24 +121,26 @@ export function Statements({ show }: {show:(c:Card)=>void}) {
   const [platform, setPlatform] = useState('')
   const [account, setAccount] = useState('')
   const filter = account.trim().replace(/^@/,'').toLowerCase()
-  const found = statements.filter(s=>(!platform || s.platform === platform) && (!filter || s.account.toLowerCase().includes(filter)))
-  const exact = found.filter(s=>s.platform===platform && s.account.toLowerCase()===filter)
+  const found = statements.filter(s=>(!platform || s.platform === platform) && (!filter || s.account.toLowerCase().includes(filter) || s.profileUrl===account.trim()))
+  const matches = found.filter(s=>s.platform===platform && (s.account.toLowerCase()===filter || s.profileUrl===account.trim()))
+  const exact = matches.length && matches.length===found.length && publicIdentity(matches[0]) && new Set(matches.map(publicIdentity)).size===1 ? matches : []
   const counts = tally(exact)
   return <div className="reading">
     <h3>核对原帖究竟说了什么</h3>
     <p>提出质疑、报告代码问题和指控不端，含义各不相同。即使一篇论文得到澄清，也要独立核对原帖的具体说法。</p>
     <div className="query-line">
-      <input aria-label="公开账号" value={account} onChange={e=>setAccount(e.target.value)} placeholder="按公开账号搜索"/>
+      <input aria-label="查找具体用户" value={account} onChange={e=>setAccount(e.target.value)} placeholder={platform==='脉脉'?'脉脉用户名或公开主页链接':'输入具体用户名、@账号或主页链接'}/>
       <select aria-label="选择平台" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">全部平台</option>
         {platforms.map(p=><option key={p}>{p}</option>)}</select>
     </div>
-    {exact.length ? <div className="clue">收录 {counts.total} 条　复算吻合 {counts.supported} 条　失实说法 {counts.falseClaims} 条　已更正 {counts.corrected} 条
+    {exact.length ? <div className="clue"><strong>{platform} · @{exact[0].account}</strong><br/>收录 {counts.total} 条　复算吻合 {counts.supported} 条　失实说法 {counts.falseClaims} 条　已更正 {counts.corrected} 条
       <p className="hint">仅统计本站收录的独立事项。更正或复议中的记录不计入失实条数。</p></div> :
-      <p className="hint">匹配 {found.length} 条。选择平台并输入完整公开账号，可查看本站收录的分类数量。</p>}
+      <p className="hint">{found.length?'匹配 '+found.length+' 条。点击具体用户名可查看该账号的公开记录。':'暂未收录匹配的公开说法。可以用下方指令登记原帖。'}{platform==='脉脉' && ' 脉脉按公开主页区分同名用户，匿名帖只核对内容。'}</p>}
     <Handoff kind="登记说法" screenshots context={{平台提示:platform || '从截图识别',公开账号提示:account.trim()||'从原帖核实'}}/>
     {feedback.feedback}
     {found.map(s => <section key={s.id} className="statement">
-      <div className="detail-status"><strong className="progress-label">{s.status}</strong>{s.role} · {s.platform} · @{s.account} · {s.date}</div>
+      <div className="detail-status"><strong className="progress-label">{s.status}</strong>{s.role} · {s.platform} ·
+        {publicIdentity(s)?<button className="inline-link" onClick={()=>{setPlatform(s.platform);setAccount(s.profileUrl||s.account);document.querySelector('.modal-body')?.scrollTo({top:0})}}>@{s.account}</button>:s.account} · {s.date}</div>
       <h4>原帖要点</h4><p>{s.claim}</p>
       <h4>核查记录{s.reviewRequired && ' · 新材料待人工复核'}</h4><p>{s.explanation}</p>
       <div className="actions">

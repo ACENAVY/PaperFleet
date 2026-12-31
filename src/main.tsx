@@ -14,6 +14,7 @@ import { AgentPanel, CardPanel, Guidelines, ImportPanel, PaperActions, PaperPane
 import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Directory, Headline, Statements } from './features'
+import { StarLink } from './star'
 import './style.css'
 
 type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'statements' }
@@ -252,6 +253,7 @@ function App() {
           <button onClick={() => open({ page: 'statements' })}><Scale />说法核查</button>
         </nav>
         <div className="head-actions">
+          <StarLink/>
           <button className="icon-button switch-theme" aria-label={theme === 'light' ? '切换深色' : '切换浅色'}
             onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon /> : <Sun />}</button>
           <button className="button upload" onClick={() => open({ page: 'import' })}><FileUp size={17} />导入复核卡</button>

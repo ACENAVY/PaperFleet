@@ -129,7 +129,7 @@ export function Progress({ record, review, card, feedback }: {
   const cleared = current?.status === '已澄清'
   const related = forIssue(record.id)
   const reviewed = related.filter(c => c.kind === '已复核')
-  const samples = related.filter(c => c.kind === '示例' || c.kind === '复算记录')
+  const samples = related.filter(c => c.kind === '示例' || c.kind === '复算记录' || c.kind === '资料核对')
   const link = address(record.id)
   const votes = current?.publicEntries || []
   const experts = current?.invited || []

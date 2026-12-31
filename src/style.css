@@ -98,7 +98,10 @@ nav button svg, .quick svg { width: 17px; height: 17px; }
 nav button.active { color: var(--blue); font-weight: 650; }
 nav button.active::after { content: ""; height: 3px; position: absolute; inset: auto 0 0; border-radius: 4px 4px 0 0; background: var(--blue); }
 nav button:hover, .filters button:hover, .quick button:hover, .foot-actions button:hover, .text-button:hover { color: var(--blue); }
-.head-actions { margin-left: auto; gap: 18px; }
+.head-actions { margin-left: auto; gap: 10px; }
+.star-link {display:inline-flex; align-items:center; gap:6px; color:var(--navy); font-size:14px; font-weight:650; padding:8px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); text-decoration:none; white-space:nowrap;}
+.star-link:hover {background:var(--pale); border-color:#ebbc62; text-decoration:none}
+.star-link b {font-weight:600; font-variant-numeric:tabular-nums; border-left:1px solid var(--line); padding-left:9px; margin-left:3px;}
 .icon-button {
   display: inline-grid; place-items: center; width: 36px; height: 36px; color: var(--copy);
   flex-shrink: 0; border-radius: 10px;
@@ -591,4 +594,20 @@ details .text-button, .extraction .actions { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (min-width:761px) and (max-width:1180px) {
+  .head-inner,nav {gap:13px}
+  nav button svg {display:none}
+  .head-actions {gap:4px}
+}
+@media(max-width:960px) {
+  .head-actions .upload {font-size:0;gap:0;padding:0 9px}
+  .head-actions .upload svg {display:block}
+  .star-link {gap:4px; padding:7px 8px;font-size:13px}
+  .star-link b {padding-left:6px;}
+}
+@media(max-width:430px) {
+  .star-link span {display:none}
+  .head-actions .upload {padding:0 6px}
+  .star-link {padding:7px 6px;}
 }

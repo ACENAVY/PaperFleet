@@ -4,7 +4,7 @@ import config from '../skills/paper-fleet-intake/agents/openai.yaml?raw'
 import { cards, isLink, repoUrl, saveFile, topics } from './reviews'
 import { statements } from './statements'
 
-export const platforms = [...new Set(['小红书','抖音','微博','知乎','哔哩哔哩','微信公众号','视频号','快手','X','GitHub','Reddit','OpenReview',...statements.map(s=>s.platform)])]
+export const platforms = [...new Set(['脉脉','小红书','抖音','微博','知乎','哔哩哔哩','微信公众号','视频号','快手','X','GitHub','Reddit','OpenReview',...statements.map(s=>s.platform)])]
 const kinds = ['登记说法','申请澄清','补充证据','更正说法'] as const
 export type RequestKind = typeof kinds[number]
 export function intakePrompt(kind: RequestKind, context: object = {}) {
@@ -46,13 +46,14 @@ export function validateIntake(raw: unknown) {
   if (social) Object.assign(required,{platform:40,account:90,date:10,url:2048})
   if (row.kind==='更正说法') required.statementId=100
   for (const key of Object.keys(required)) if (!Object.hasOwn(row,key)) throw Error('申请缺少 '+key)
-  const allowed = {...required,cardId:120,topicId:32} as Record<string,number>
+  const allowed = {...required,cardId:120,topicId:32,...(social?{profileUrl:2048}:{})} as Record<string,number>
   for (const [key,value] of Object.entries(row)) {
     if (!Object.hasOwn(allowed,key) || typeof value!=='string' || !value.trim() || [...value].length>allowed[key]) throw Error('无效字段 '+key)
   }
   if (![row.paperUrl,row.evidence,...(social?[row.url]:[])].every(isLink)) throw Error('申请须提供公开的 HTTPS 链接')
   if (row.cardId && !cards.some(c=>c.id===row.cardId && c.paperUrl===row.paperUrl)) throw Error('请核对卡片和原文地址')
   if (row.topicId && !topics.some(t=>t.id===row.topicId && t.url===row.paperUrl)) throw Error('请核对问题和原文地址')
+  if (row.profileUrl && (!isLink(row.profileUrl) || row.profileUrl===row.url)) throw Error('请核对公开主页链接')
   if (social && (!/^\d{4}-\d{2}-\d{2}$/.test(row.date) || isNaN(Date.parse(row.date)) ||
      new Date(row.date).toISOString().slice(0,10)!==row.date || row.date>new Date(Date.now()+86400000).toISOString().slice(0,10)
      || row.account.trim().startsWith('@') || row.url===row.evidence)) throw Error('请核对原帖日期、公开账号和独立来源')
