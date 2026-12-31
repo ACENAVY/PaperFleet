@@ -21,7 +21,10 @@ for (const file of paths.filter(p=>/^data\/(reviews|requests)\/\d{4}-\d\d-\d\d-[
     '#### 来源',...item.sources.map(s=>escape(s.label)+'　<'+encodeURI(s.url).replaceAll('>','%3E')+'>'),
     item.reviewOf && '[查看原卡与分类支持人数]('+url+encodeURIComponent(item.reviewOf)+')',
     '[合并并部署后查看卡片]('+url+basename(file,'.json')+')',
-  ] : ['### '+escape(item.kind),escape(item.paper),escape(item.claim),escape(item.note)]
+  ] : ['### '+escape(item.kind),escape(item.paper),escape(item.claim),escape(item.note),
+      item.platform && escape(item.platform+' · '+item.account+' · '+item.date),
+      item.url && '[原帖](<'+encodeURI(item.url)+'>)','[核对依据](<'+encodeURI(item.evidence)+'>)',
+      escape(item.result||item.correction), '[关联卡片]('+url+(item.cardId||'request-'+basename(file,'.json'))+')']
   const output=values.filter(Boolean).join('\n\n')+'\n\n'
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,output)
   else process.stdout.write(output)

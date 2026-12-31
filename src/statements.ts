@@ -1,5 +1,7 @@
 import raw from '../data/statements.json'
 import { cards, isLink, type Card } from './reviews'
+import { requests, type Intake } from './requests'
+import { merged, mergeOrder, verified, type Merged } from './merged'
 
 const states = ['待核实','复算吻合','原文可核','证据不足','已核实失实','已更正','复议中']
 export interface Statement {
@@ -7,19 +9,31 @@ export interface Statement {
   claim: string; status: string; explanation: string; evidence: string
   role: string; group: string; reviewRequired?: boolean; profileUrl?: string
   response?: string; review?: { reviewers: number[]; decision: string; date: string; noConflict: boolean }
+  registration?:number
+  checks?:{pr:number; result:string; note:string; evidence:string}[]
+}
+
+export function canonicalLink(value:string) {
+  const link=new URL(value)
+  for (const key of [...link.searchParams.keys()]) if (/^(utm_|fbclid|gclid|share_|xsec_|spm$)/i.test(key)) link.searchParams.delete(key)
+  link.searchParams.sort()
+  if (!/^#(?:issuecomment-|discussion_r|comment-|pullrequestreview-)/.test(link.hash)) link.hash=''
+  return link.origin+link.pathname.replace(/\/+$/,'')+link.search+link.hash
 }
 
 export function publicIdentity(row:Statement) {
-  if (row.profileUrl) return row.profileUrl
-  if (row.platform==='脉脉') return ''
-  return row.account.trim().toLowerCase()
+  if (/^(?:匿名|已注销|未知|匿名用户|anonymous)$/i.test(row.account.trim())) return ''
+  if (['GitHub','X','Reddit'].includes(row.platform)) return row.account.trim().replace(/^@/,'').toLowerCase()
+  if (row.profileUrl && isLink(row.profileUrl)) return canonicalLink(row.profileUrl)
+  return ''
 }
 
 export function tally(rows: Statement[]) {
   return {
     total: rows.length,
     supported: rows.filter(s=>s.status === '复算吻合').length,
-    falseClaims: rows.filter(s=>s.status === '已核实失实').length,
+    falseClaims: new Set(rows.filter(s=>s.status === '已核实失实' && !s.reviewRequired && s.review && publicIdentity(s))
+      .map(s=>JSON.stringify([s.platform,publicIdentity(s),s.topic]))).size,
     corrected: rows.filter(s=>s.status === '已更正').length,
   }
 }
@@ -41,9 +55,7 @@ export function checkStatements(rows: Statement[], library: Card[]) {
       ![row.id,row.topic,row.platform,row.account,row.claim,row.explanation,row.role,row.group].every(s => typeof s === 'string' && s.trim())) {
       throw Error('公开说法缺少可核验的原帖、依据、日期、卡片或状态')
     }
-    const post = new URL(row.url)
-    for (const key of [...post.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/i.test(key)) post.searchParams.delete(key)
-    const key = post.origin + post.pathname.replace(/\/$/, '') + post.search + post.hash
+    const key = canonicalLink(row.url)
     const topic = [row.platform,publicIdentity(row)||row.url,row.topic].map(v=>v.trim().replace(/^@/,'')).join('|')
     if (seen.has(row.id) || posts.has(key) || topics.has(topic)) throw Error('同一原帖或同一事项不可重复计数')
     seen.add(row.id)
@@ -62,4 +74,50 @@ export function checkStatements(rows: Statement[], library: Card[]) {
   })
 }
 
-export const statements = checkStatements(raw, cards)
+export function resolveStatements(seed:Statement[], intake:Intake[], authors:Merged[], library:Card[]){
+  const identities=new Map(authors.filter(verified).map(a=>[a.cardId,a]))
+  const additions:Statement[]=intake.filter(r=>r.kind==='登记说法').map(r=>({
+    id:r.id,cardId:r.cardId||r.id,topic:r.cardId||r.id,platform:r.platform!,account:r.account!,
+    date:r.date!,url:r.url!,profileUrl:r.profileUrl,claim:r.claim,explanation:r.note,
+    evidence:r.evidence,group:r.evidence,role:'社区登记',status:'待核实',registration:identities.get(r.id)?.pr,
+  }))
+  const rows=checkStatements([...additions.reverse(),...seed],library)
+  return rows.map(row=>{
+    const history=intake.flatMap(r=>{
+      const author=identities.get(r.id)
+      return author && r.statementId===row.id ? [{r,author}] : []
+    }).sort((a,b)=>mergeOrder(a.author,b.author))
+    if (!history.length) return row
+    const latest=new Map<number,typeof history[number]>()
+    const checks:NonNullable<Statement['checks']>=[]
+    let correction: Intake | undefined
+    for (const entry of history) {
+      const {r,author}=entry
+      if (r.kind==='更正说法') {
+        correction=r
+        checks.push({pr:author.pr,result:r.correction||'请求复议',note:r.note,evidence:r.evidence})
+      }
+      if (r.kind!=='复核说法' || author.githubId===identities.get(row.id)?.githubId ||
+          author.githubId===identities.get(row.cardId)?.githubId || !r.result) continue
+      const personal=r.independentlyChecked===true && r.noConflict===true
+      checks.push({pr:author.pr,result:personal?r.result:'补充材料',note:r.note,evidence:r.evidence})
+      if (personal) latest.set(author.githubId,entry)
+      else latest.delete(author.githubId)
+    }
+    if (correction) return {...row,checks,status:correction.correction==='公开更正'?'已更正':'复议中',response:correction.evidence,review:undefined}
+    const peers=[...latest.values()].sort((a,b)=>mergeOrder(a.author,b.author))
+    const last=peers.at(-1)
+    if (!last || !publicIdentity(row) || row.reviewRequired || row.status==='已更正' || row.status==='复议中') return {...row,checks}
+    if (peers.some(({r})=>r.result!=='直接反证')) {
+      if (row.status==='已核实失实' || peers.some(({r})=>r.result==='直接反证')) return {...row,checks,status:'复议中',review:undefined}
+      return {...row,checks}
+    }
+    if (peers.length<2 || peers.some(({r})=>canonicalLink(r.evidence)===canonicalLink(row.url))) return {...row,checks}
+    return {...row,checks,status:'已核实失实',review:{
+      reviewers:peers.map(e=>e.author.githubId),noConflict:true,date:last.author.mergedAt.slice(0,10),
+      decision:'https://github.com/ACENAVY/PaperFleet/pull/'+last.author.pr,
+    }}
+  })
+}
+
+export const statements = resolveStatements(raw,requests,merged,cards)

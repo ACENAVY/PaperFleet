@@ -15,7 +15,7 @@ try {
   const { featured,verdicts } = await server.ssrLoadModule('/src/reviews.ts')
   const { participation,validateTarget,supportGroup } = await server.ssrLoadModule('/src/participation.ts')
   const { readRounds, linkedId, forIssue, splitOpinions, panelStatus } = await server.ssrLoadModule('/src/cases.ts')
-  const { statements, checkStatements, tally, publicIdentity } = await server.ssrLoadModule('/src/statements.ts')
+  const { statements, checkStatements, tally, publicIdentity, resolveStatements } = await server.ssrLoadModule('/src/statements.ts')
   assert.ok(verdicts.every(v=>cards.filter(c=>c.verdict===v).length>=11))
   assert.ok(new Set(cards.filter(c=>c.kind==='机构公告').map(c=>c.paperUrl)).size>=12)
   for (const c of featured) assert.ok(forIssue(linkedId(c)).includes(c))
@@ -41,6 +41,7 @@ try {
   await assert.rejects(()=>packScreenshots([new File(['x'],'bad.txt',{type:'text/plain'})],instruction))
   for (const name of await readdir('data/requests').catch(e=>{if(e.code==='ENOENT')return [];throw e})) {
     if (name==='README.md') continue
+    assert.ok(name.length<=117)
     assert.match(name,/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.json$/)
     validateIntake(JSON.parse(await readFile('data/requests/'+name,'utf8')))
   }
@@ -133,7 +134,37 @@ try {
   assert.throws(()=>run({},[{...tests[0],kind:'示例'},...tests.slice(1)]))
   assert.throws(()=>run({},[{...tests[0],verdict:'已认定不端'},...tests.slice(1)]))
 
-  const example = statements.find(s=>s.id==='webshop-search-68')
+  const example = JSON.parse(await readFile('data/statements.json','utf8')).find(s=>s.id==='webshop-search-68')
+  const input={...intake,platform:'脉脉',id:'request-open',profileUrl:'https://example.org/user/77?utm_source=ref'}
+  const checks=[1,2,3].map(n=>({...input,kind:'复核说法',id:'check-'+n,statementId:input.id,result:'直接反证',
+    independentlyChecked:true,noConflict:true,evidence:'https://example.org/source-'+n}))
+  const ids=[input,...checks].map((c,i)=>({cardId:c.id,githubId:i+1,pr:41+i,mergedAt:'2026-12-02T12:00:00Z'}))
+  const compute=(rows,accounts=ids)=>resolveStatements([],rows,accounts,cards)
+  const recorded=(rows,accounts)=>tally(compute(rows,accounts)).falseClaims
+  const reviewed=[input,...checks.slice(0,2)]
+  assert.equal(publicIdentity(input),'https://example.org/user/77')
+  assert.equal(recorded([input]),0)
+  assert.equal(recorded(reviewed.slice(0,2)),0)
+  assert.equal(recorded(reviewed),1)
+  assert.equal(recorded(reviewed,[]),0)
+  assert.equal(recorded(reviewed,ids.map(r=>({...r,githubId:2}))),0)
+  assert.equal(recorded(reviewed,[ids[0],{...ids[1],githubId:3},ids[2]]),0)
+  assert.equal(recorded(reviewed,[ids[0],{...ids[1],githubId:1},ids[2]]),0)
+  assert.equal(recorded([{...input,profileUrl:undefined},...checks]),0)
+  assert.equal(recorded([{...input,account:'匿名'},...checks]),0)
+  for (const patch of [{noConflict:false},{independentlyChecked:false},{evidence:input.url+'?utm_campaign=1'}]) {
+    assert.equal(recorded([input,checks[0],{...checks[1],...patch}]),0)
+  }
+  assert.equal(recorded([...reviewed,{...checks[2],result:'原帖有据'}]),0)
+  const fixed=compute([...reviewed,{...checks[2],kind:'更正说法',correction:'公开更正'}])
+  assert.equal(tally(fixed).corrected,1)
+  assert.equal(tally(fixed).falseClaims,0)
+  assert.throws(()=>compute([input,{...input,id:'repeat',url:input.url+'?utm_medium=x'}]))
+  const check={kind:'复核说法',platform:example.platform,account:example.account,date:example.date,
+    claim:example.claim,url:example.url,statementId:example.id,cardId:example.cardId,paper:headline.paper,
+    paperUrl:headline.paperUrl,note:'测试',evidence:example.evidence,result:'原帖有据',independentlyChecked:true,noConflict:true}
+  assert.ok(validateIntake(check))
+  for (const bad of [{claim:'篡改'},{result:'失实'},{noConflict:'true'},{statementId:'wrong'}]) assert.throws(()=>validateIntake({...check,...bad}))
   assert.equal(tally([example]).falseClaims,0)
   const disputed = {...example,status:'已核实失实'}
   assert.throws(()=>checkStatements([disputed],cards))

@@ -21,6 +21,14 @@ export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; 
   const [error,fail]=useState('')
   const [packing,setPacking]=useState(false)
   const prompt=intakePrompt(kind,context)
+  useEffect(()=>{
+    if (!screenshots) return
+    const paste=(e:ClipboardEvent)=>{
+      if(e.clipboardData?.files.length) {e.preventDefault();add(e.clipboardData.files)}
+    }
+    document.addEventListener('paste',paste)
+    return ()=>document.removeEventListener('paste',paste)
+  },[screenshots,files])
   function add(incoming:FileList) {
     const next=[...files,...Array.from(incoming)]
     if (next.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type))) return fail('请选择 PNG、JPEG 或 WebP 截图。')
@@ -37,9 +45,7 @@ export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; 
     } catch (e) { fail(e instanceof Error ? e.message : '打包失败，请重试') }
     finally { setPacking(false) }
   }
-  return <section className="handoff" onPaste={e=>{
-    if (screenshots && e.clipboardData.files.length) { e.preventDefault(); add(e.clipboardData.files) }
-  }} onDragOver={e=>{if(screenshots) e.preventDefault()}} onDrop={e=>{
+  return <section className="handoff" onDragOver={e=>{if(screenshots) e.preventDefault()}} onDrop={e=>{
     if (screenshots) { e.preventDefault(); add(e.dataTransfer.files) }
   }}>
     <strong><Bot size={20}/>{screenshots ? '截图登记' : kind + ' · 交给 Agent'}</strong>

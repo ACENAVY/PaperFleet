@@ -13,6 +13,8 @@ import { poster } from './poster'
 import { discussionFor, linkedId, type RecordEntry } from './cases'
 import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
+import { requests } from './requests'
+import { merged } from './merged'
 import { intakePrompt } from './intake'
 import { participation, supportGroup } from './participation'
 import { Share } from './share'
@@ -139,6 +141,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   const official = card.finding
   const opinions=participation(card)
   const group=supportGroup(card,opinions)
+  const additions=requests.filter(r=>r.cardId===card.id && ['补充证据','申请澄清'].includes(r.kind))
   const other=cards.filter(c=>c.reviewOf===opinions.root.id && !opinions.entries.some(e=>e.card.id===c.id))
   const json = JSON.stringify(verifyReview(card, true), null, 2)
   const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
@@ -179,6 +182,11 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>{linkedCase.id} · 查看进展或补充回应 <ArrowRight/></button>}
     {card.id === 'webshop' && <WebshopDetails/>}
     <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
+    {additions.map(item=>{
+      const pr=merged.find(row=>row.cardId===item.id)?.pr
+      return <section className="clue" key={item.id}><strong>{item.kind}</strong>
+        <p>{item.note}</p><Out href={item.evidence}>公开依据</Out>　{pr && <Out href={repoUrl+'/pull/'+pr}>PR #{pr}</Out>}</section>
+    })}
     {official && <div className="clue">
       <Out href={official.url}>{official.institution} · {official.date}</Out>
       <p>适用范围　{card.limit}</p>

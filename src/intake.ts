@@ -2,11 +2,12 @@ import { strToU8, zipSync } from 'fflate'
 import skill from '../skills/paper-fleet-intake/SKILL.md?raw'
 import config from '../skills/paper-fleet-intake/agents/openai.yaml?raw'
 import { cards, isLink, repoUrl, saveFile, topics } from './reviews'
-import { statements } from './statements'
+import { statements, canonicalLink } from './statements'
+import type { RequestKind } from './requests'
+export type { RequestKind } from './requests'
 
 export const platforms = [...new Set(['脉脉','小红书','抖音','微博','知乎','哔哩哔哩','微信公众号','视频号','快手','X','GitHub','Reddit','OpenReview',...statements.map(s=>s.platform)])]
-const kinds = ['登记说法','申请澄清','补充证据','更正说法'] as const
-export type RequestKind = typeof kinds[number]
+const kinds:RequestKind[] = ['登记说法','申请澄清','补充证据','更正说法','复核说法']
 export function intakePrompt(kind: RequestKind, context: object = {}) {
   return [
     '本次任务为「' + kind + '」。请直接整理随附截图、链接或论文。先给我可公开的 PR 预览，等我明确同意后再提交。',
@@ -36,28 +37,36 @@ export async function packScreenshots(files: File[], prompt:string) {
   return zipSync(packet, {level:0})
 }
 
-// Only used by the build checks. Intake PRs never directly enter public statistics.
+// Reject malformed or misdirected requests before publication.
 export function validateIntake(raw: unknown) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('每份申请须为一个对象')
   const row=raw as Record<string,string>
   if (!kinds.includes(row.kind as RequestKind)) throw Error('申请类型有误')
   const required:Record<string,number> = {kind:12,paper:600,paperUrl:2048,claim:1200,evidence:2048,note:3000}
-  const social=row.kind==='登记说法' || row.kind==='更正说法'
+  const check=row.kind==='复核说法'
+  const social=row.kind==='登记说法' || row.kind==='更正说法' || check
   if (social) Object.assign(required,{platform:40,account:90,date:10,url:2048})
-  if (row.kind==='更正说法') required.statementId=100
+  if (!row.cardId) required.version=250
+  if (row.kind==='更正说法' || check) Object.assign(required,{statementId:120,cardId:120})
+  if (row.kind==='更正说法' && !['公开更正','请求复议'].includes(row.correction)) throw Error('请选择公开更正或请求复议')
+  if (check && !['直接反证','原帖有据','证据不足'].includes(row.result)) throw Error('请核对原帖复核分类')
   for (const key of Object.keys(required)) if (!Object.hasOwn(row,key)) throw Error('申请缺少 '+key)
-  const allowed = {...required,cardId:120,topicId:32,...(social?{profileUrl:2048}:{})} as Record<string,number>
+  const allowed = {...required,cardId:120,version:250,topicId:32,...(social?{profileUrl:2048}:{}),
+    ...(check?{result:12}:{}),...(row.kind==='更正说法'?{correction:12}:{})} as Record<string,number>
   for (const [key,value] of Object.entries(row)) {
+    if (check && ['independentlyChecked','noConflict'].includes(key) && typeof value==='boolean') continue
     if (!Object.hasOwn(allowed,key) || typeof value!=='string' || !value.trim() || [...value].length>allowed[key]) throw Error('无效字段 '+key)
   }
   if (![row.paperUrl,row.evidence,...(social?[row.url]:[])].every(isLink)) throw Error('申请须提供公开的 HTTPS 链接')
-  if (row.cardId && !cards.some(c=>c.id===row.cardId && c.paperUrl===row.paperUrl)) throw Error('请核对卡片和原文地址')
+  if (row.cardId && !cards.some(c=>!c.reviewOf && c.id===row.cardId && c.paperUrl===row.paperUrl && c.paper===row.paper &&
+    (!row.version || c.version===row.version))) throw Error('请核对卡片和原文地址')
   if (row.topicId && !topics.some(t=>t.id===row.topicId && t.url===row.paperUrl)) throw Error('请核对问题和原文地址')
   if (row.profileUrl && (!isLink(row.profileUrl) || row.profileUrl===row.url)) throw Error('请核对公开主页链接')
   if (social && (!/^\d{4}-\d{2}-\d{2}$/.test(row.date) || isNaN(Date.parse(row.date)) ||
      new Date(row.date).toISOString().slice(0,10)!==row.date || row.date>new Date(Date.now()+86400000).toISOString().slice(0,10)
-     || row.account.trim().startsWith('@') || row.url===row.evidence)) throw Error('请核对原帖日期、公开账号和独立来源')
+     || row.account.trim().startsWith('@') || canonicalLink(row.url)===canonicalLink(row.evidence))) throw Error('请核对原帖日期、公开账号和独立来源')
   if (row.statementId && !statements.some(s=>s.id===row.statementId && s.url===row.url && s.card.paperUrl===row.paperUrl
-      && s.account===row.account && s.platform===row.platform && s.date===row.date)) throw Error('请核对待更正的原始记录')
+      && s.cardId===row.cardId && s.account===row.account && s.platform===row.platform && s.date===row.date &&
+      s.claim===row.claim && (!row.profileUrl || row.profileUrl===s.profileUrl))) throw Error('请核对原始记录和具体说法')
   return row
 }

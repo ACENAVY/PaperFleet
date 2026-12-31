@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Pause, Pin, Play, Search } from 'lucide-react'
-import { featured, headline, index, saveFile, topics, type Card } from './reviews'
+import { featured, headline, index, saveFile, topics, repoUrl, type Card } from './reviews'
 import { forIssue, roundFor, type RecordEntry } from './cases'
-import { publicIdentity, statements, tally } from './statements'
+import { publicIdentity, statements, tally, type Statement } from './statements'
 import { Out, useFeedback } from './ui'
 import { Handoff } from './handoff'
 import { participation } from './participation'
@@ -117,6 +117,11 @@ export function Directory({ show }: {show: (r:RecordEntry)=>void}) {
   </div>
 }
 
+function original(s:Statement & {card:Card}) {
+  return {statementId:s.id,url:s.url,claim:s.claim,platform:s.platform,account:s.account,profileUrl:s.profileUrl,
+    date:s.date,cardId:s.cardId,paper:s.card.paper,paperUrl:s.card.paperUrl,version:s.card.version,evidenceToCheck:s.evidence}
+}
+
 export function Statements({ show }: {show:(c:Card)=>void}) {
   const feedback=useFeedback()
   const [platform, setPlatform] = useState('')
@@ -124,33 +129,51 @@ export function Statements({ show }: {show:(c:Card)=>void}) {
   const filter = account.trim().replace(/^@/,'').toLowerCase()
   const found = statements.filter(s=>(!platform || s.platform === platform) && (!filter || s.account.toLowerCase().includes(filter) || s.profileUrl===account.trim()))
   const matches = found.filter(s=>s.platform===platform && (s.account.toLowerCase()===filter || s.profileUrl===account.trim()))
-  const exact = matches.length && matches.length===found.length && publicIdentity(matches[0]) && new Set(matches.map(publicIdentity)).size===1 ? matches : []
+  const exact = matches.length && publicIdentity(matches[0]) && new Set(matches.map(publicIdentity)).size===1 ? matches : []
   const counts = tally(exact)
+  const rows = exact.length ? exact : found
+  const [errorsOnly,only]=useState(false)
+  const errors=rows.filter(s=>tally([s]).falseClaims)
+  const shown=errorsOnly ? errors : rows
   return <div className="reading">
     <h3>核对原帖究竟说了什么</h3>
-    <p>提出质疑、报告代码问题和指控不端，含义各不相同。即使一篇论文得到澄清，也要独立核对原帖的具体说法。</p>
+    <p className="hint">按原帖的具体断言核查。每一笔错误记录都能追溯到原帖、反证和复核 PR。</p>
+    <Handoff kind="登记说法" screenshots context={{平台提示:platform || '从截图识别',公开账号提示:account.trim()||'从原帖核实'}}/>
+    <h4>按平台查账号</h4>
     <div className="query-line">
-      <input aria-label="查找具体用户" value={account} onChange={e=>setAccount(e.target.value)} placeholder={platform==='脉脉'?'脉脉用户名或公开主页链接':'输入具体用户名、@账号或主页链接'}/>
-      <select aria-label="选择平台" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">全部平台</option>
+      <input aria-label="查找具体用户" value={account} onChange={e=>{only(false);setAccount(e.target.value)}} placeholder={platform==='脉脉'?'脉脉用户名或公开主页链接':'输入具体用户名、@账号或主页链接'}/>
+      <select aria-label="选择平台" value={platform} onChange={e=>{only(false);setPlatform(e.target.value)}}><option value="">全部平台</option>
         {platforms.map(p=><option key={p}>{p}</option>)}</select>
     </div>
-    {exact.length ? <div className="clue"><strong>{platform} · @{exact[0].account}</strong><br/>收录 {counts.total} 条　复算吻合 {counts.supported} 条　失实说法 {counts.falseClaims} 条　已更正 {counts.corrected} 条
-      <p className="hint">仅统计本站收录的独立事项。更正或复议中的记录不计入失实条数。</p></div> :
-      <p className="hint">{found.length?'匹配 '+found.length+' 条。点击具体用户名可查看该账号的公开记录。':'暂未收录匹配的公开说法。可以用下方指令登记原帖。'}{platform==='脉脉' && ' 脉脉按公开主页区分同名用户，匿名帖只核对内容。'}</p>}
-    <Handoff kind="登记说法" screenshots context={{平台提示:platform || '从截图识别',公开账号提示:account.trim()||'从原帖核实'}}/>
+    {exact.length ? <div className="clue"><strong>{platform} · @{exact[0].account}</strong>　<Out href={exact[0].profileUrl}>公开主页</Out>
+      <p>已核实错误 <strong>{counts.falseClaims} 次</strong>　已更正 {counts.corrected} 条　共收录 {counts.total} 条</p>
+      <p className="hint">同一事项只计一次。复议期间暂停计数，公开更正后单列。</p></div> :
+      <p className="hint">{found.length?'匹配 '+found.length+' 条。点击账号查看错误次数和更正记录。':'暂未收录匹配的公开说法。可在上方登记原帖。'}{platform==='脉脉' && ' 脉脉按公开主页区分同名用户，匿名帖只核对内容。'}</p>}
+    <div className="switch-row">
+      <button aria-pressed={!errorsOnly} onClick={()=>only(false)}>全部记录 {rows.length}</button>
+      <button aria-pressed={errorsOnly} onClick={()=>only(true)}>已核实错误 {errors.length}</button>
+    </div>
+    {errorsOnly && !errors.length && <p className="hint" role="status">没有符合条件的错误记录。</p>}
     {feedback.feedback}
-    {found.map(s => <section key={s.id} className="statement">
+    {shown.map(s => <section key={s.id} className="statement">
       <div className="detail-status"><strong className="progress-label">{s.status}</strong>{s.role} · {s.platform} ·
-        {publicIdentity(s)?<button className="inline-link" onClick={()=>{setPlatform(s.platform);setAccount(s.profileUrl||s.account);document.querySelector('.modal-body')?.scrollTo({top:0})}}>@{s.account}</button>:s.account} · {s.date}</div>
+        {publicIdentity(s)?<button className="inline-link" onClick={()=>{only(false);setPlatform(s.platform);setAccount(s.profileUrl||s.account);document.querySelector('.modal-body .query-line')?.scrollIntoView({block:'start'})}}>@{s.account}</button>:s.account} · {s.date}</div>
       <h4>原帖要点</h4><p>{s.claim}</p>
       <h4>核查记录{s.reviewRequired && ' · 新材料待人工复核'}</h4><p>{s.explanation}</p>
       <div className="actions">
         <Out href={s.url}>原帖</Out><Out href={s.evidence}>核查依据</Out>
+        {s.registration && <Out href={repoUrl+'/pull/'+s.registration}>登记 PR #{s.registration}</Out>}
         {s.response && <Out href={s.response}>后续进展</Out>}
         {s.review && <Out href={s.review.decision}>人工复核决定</Out>}
         <button className="text-button" onClick={()=>show(s.card)}><Search/>对应复核卡</button>
       </div>
-      <p className="hint"><button className="text-button" onClick={()=>feedback.copy(intakePrompt('更正说法',{statementId:s.id,url:s.url,claim:s.claim,platform:s.platform,account:s.account,date:s.date,cardId:s.cardId,paper:s.card.paper,paperUrl:s.card.paperUrl,evidenceToCheck:s.evidence}), '已复制原帖和更正指令')}>复制反证或更正指令 <ArrowRight size={16}/></button></p>
+      {s.checks?.map(r=><div key={r.pr} className="timeline">
+        <Out href={repoUrl+'/pull/'+r.pr}>{r.result} · PR #{r.pr}</Out>　<Out href={r.evidence}>依据</Out><p>{r.note}</p>
+      </div>)}
+      <div className="actions">
+        <button className="text-button" onClick={()=>feedback.copy(intakePrompt('复核说法',original(s)), '已复制原帖和复核指令')}>复制原帖复核指令 <ArrowRight size={16}/></button>
+        <button className="text-button" onClick={()=>feedback.copy(intakePrompt('更正说法',original(s)), '已复制原帖和更正指令')}>复制反证或更正指令 <ArrowRight size={16}/></button>
+      </div>
     </section>)}
     <details><summary>什么情况下才会计为失实？ <ChevronDown/></summary>
       <p>原帖有可证伪的具体断言，直接证据明确推翻该断言，经过两位无利益冲突的人工复核者核对并公开依据，才计为已核实失实。仅提出问题、结论有分歧、证据不足、转发同一事项都不增加计数。收到实质反证后暂停计数，公开更正后单列。</p>

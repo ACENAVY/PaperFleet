@@ -8,6 +8,7 @@ import ownTopics from '../data/topics.json'
 import skill from '../skills/paper-fleet-review/SKILL.md?raw'
 import agentConfig from '../skills/paper-fleet-review/agents/openai.yaml?raw'
 import { strToU8, zipSync } from 'fflate'
+import { requests } from './requests'
 
 export const verdicts = ['原文支持', '合理解释', '质疑成立', '证据不足', '已认定不端'] as const
 export type Verdict = typeof verdicts[number] | '待复核'
@@ -120,9 +121,18 @@ export const featured:Card[] = [headline, ...news.map(item=>({
 }))]
 export const cards: Card[] = [
   ...featured,
+  ...requests.filter(r=>!r.cardId && !r.statementId).map(r=>{
+    const sources=[{label:'核对依据',url:r.evidence}]
+    if (r.url) sources.push({label:'公开原帖',url:r.url})
+    if (r.topicId) sources.push({label:'质疑登记',url:caseLink(r.topicId)})
+    return {...verifyReview({paper:r.paper,paperUrl:r.paperUrl,version:r.version,challenge:r.claim,sources,
+      verdict:'待复核',headline:[...r.claim].slice(0,60).join(''),summary:'请对照原帖和论文，核实这条说法的适用范围。',
+      evidence:r.note,alternative:'请检查版本差异、作者回应和已发布的更正。',limit:'按所列版本和具体问题复核。'}),
+      id:r.id,date:r.id.slice(8,18),kind:'已复核' as const}
+  }).reverse(),
   ...Object.entries(contributions).map(([file, obj]) => {
     const key = file.split('/').pop()!.replace('.json', '')
-    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(key)) throw Error('复核卡文件名格式应为 YYYY-MM-DD-short-id.json')
+    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(key) || key.length>120) throw Error('复核卡文件名格式应为 YYYY-MM-DD-short-id.json，编号最多 120 字符')
     return { ...verifyReview(obj), kind: '已复核' as const, id: key, date: key.slice(0, 10) }
   }).sort((a, b) => b.date.localeCompare(a.date)),
   ...[...examples, ...starter].map(item => ({ ...verifyReview(item), kind: '示例' as const, id: item.id, date: item.date })),
