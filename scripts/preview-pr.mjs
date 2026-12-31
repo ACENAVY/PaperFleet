@@ -19,7 +19,7 @@ for (const file of paths.filter(p=>/^data\/(reviews|requests)\/\d{4}-\d\d-\d\d-[
     '#### 核查依据',escape(item.evidence),escape(item.strength),
     '#### 其他解释与适用范围',escape(item.alternative),escape(item.limit),
     '#### 来源',...item.sources.map(s=>escape(s.label)+'　<'+encodeURI(s.url).replaceAll('>','%3E')+'>'),
-    item.reviewOf && '[原卡]('+url+encodeURIComponent(item.reviewOf)+')',
+    item.reviewOf && '[查看原卡与分类支持人数]('+url+encodeURIComponent(item.reviewOf)+')',
     '[合并并部署后查看卡片]('+url+basename(file,'.json')+')',
   ] : ['### '+escape(item.kind),escape(item.paper),escape(item.claim),escape(item.note)]
   const output=values.filter(Boolean).join('\n\n')+'\n\n'

@@ -608,6 +608,14 @@ details .text-button, .extraction .actions { margin-top: 10px; }
   .head-actions .upload {padding:0 4px}
 }
 .supported {padding-top:26px;}
+.invite-strip {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--copy);font-size:14px;line-height:1.6;padding:12px 16px;background:var(--pale);border:1px solid var(--line);border-radius:12px;margin:0 0 15px}
+.vote-line {font-size:13px;color:var(--copy);line-height:1.6;margin-bottom:10px}
+.votes .progress-label {margin-left:8px;}
+.votes .proportions {margin:8px 0 15px}
+.votes .hint {margin:10px 0 3px}
+.votes .bar {background:var(--line)}
+.bar i {flex-basis:0;border:0}
+.support-group>summary {font-size:16px;font-weight:650;color:var(--copy)}
 .share {margin:12px 0 18px}
 .share .actions {gap:12px;}
 .share-preview {display:grid; justify-items:center;gap:12px;margin-top:16px; padding:12px; border-radius:14px; background:var(--pale)}

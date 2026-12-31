@@ -14,8 +14,9 @@ import { discussionFor, linkedId, type RecordEntry } from './cases'
 import { Discussion, WebshopDetails } from './features'
 import { statements } from './statements'
 import { intakePrompt } from './intake'
-import { participation } from './participation'
+import { participation, supportGroup } from './participation'
 import { Share } from './share'
+import { Distribution } from './clarify'
 
 type Action = () => void
 const errText = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试'
@@ -137,6 +138,8 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   const draft = card.kind === '本机草稿'
   const official = card.finding
   const opinions=participation(card)
+  const group=supportGroup(card,opinions)
+  const other=cards.filter(c=>c.reviewOf===opinions.root.id && !opinions.entries.some(e=>e.card.id===c.id))
   const json = JSON.stringify(verifyReview(card, true), null, 2)
   const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
   function openPaper() {
@@ -151,19 +154,28 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     finally { setBusy(false) }
   }
   return <div className="reading">
-    <div className="detail-status"><Badge value={card.verdict} /><span>{card.kind === '已复核' ? '已人工复核' : card.kind + ' · 待人工复核'}　{card.date}</span></div>
+    <div className="detail-status"><Badge value={card.verdict} /><span>{card.kind === '已复核' ? (card.reviewOf ? '复核意见' : card.verdict==='待复核' ? '公开邀请' : '发起人初判') : card.kind} · {card.date}</span>
+      {opinions.owner && <Out href={repoUrl+'/pull/'+opinions.owner.pr}>发起 PR #{opinions.owner.pr}</Out>}
+    </div>
     <h3 className="detail-head">{card.headline}</h3>
     <Out href={card.paperUrl}>{card.paper}</Out>
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
-    <Share card={card} feedback={feedback}/>
-    {!draft && <section className="request-box">
-      <strong>独立复核 {opinions.count} 人 · {opinions.groups} 组依据</strong>
-      {opinions.count>0 && <p>{opinions.distribution.filter(r=>r.count).map(r=>r.value+' '+r.count+' 人').join('　')}　受邀专家 {opinions.experts} 人</p>}
-      <p className="hint">同一问题和版本，每个 GitHub 账号只计一份有效意见。按合并的独立复核 PR 统计，原卡与草稿单列。</p>
-      {opinions.entries.map(e=><div key={e.githubId}><Out href={repoUrl+'/pull/'+e.pr}>{e.expert?'受邀':'社区'} · {e.vote} · PR #{e.pr}</Out></div>)}
+    {!draft && <section className="request-box votes">
+      <strong>参与复核 {opinions.count} 人 · {opinions.groups} 组来源</strong>
+      {group && group!=='自拟核查示例' && <span className="progress-label resolved">{group}</span>}
+      <Distribution votes={opinions.entries.map(e=>e.vote)}/>
+      {!!opinions.count && <p className="hint">其中 {opinions.personal} 人声明已亲自核对且无利益冲突，{opinions.experts} 人为受邀专家。百分比表示参与者中支持该分类的比例。</p>}
       <button className="button primary" onClick={()=>feedback.copy(peerPrompt(card),'已复制原卡编号和问题，发给 Agent 独立核对')}><Bot size={17}/>我也来复核 · 复制 Prompt</button>
+      <p className="hint">发给 Agent 核查，确认后由它提 PR。合并后同一 GitHub 账号保留最新一票，发起人和有利益冲突的账号单列。</p>
+      {opinions.entries.map(e=><details key={e.githubId}><summary>{e.expert?'受邀':'社区'} · {e.vote} · PR #{e.pr}<ChevronDown size={15}/></summary>
+        <p>{e.card.summary}</p><p>{e.card.evidence}</p>
+        <Out href={e.card.sources[0].url}>{e.card.sources[0].label}</Out>　<Out href={repoUrl+'/pull/'+e.pr}>查看复核 PR</Out>
+      </details>)}
+      {!!other.length && <details><summary>补充与历史意见 · {other.length}<ChevronDown size={15}/></summary>
+        {other.map(c=><div key={c.id}><Out href={repoUrl+'/blob/main/data/reviews/'+c.id+'.json'}>{c.date} · {c.summary}</Out></div>)}</details>}
     </section>}
+    <Share card={card} feedback={feedback}/>
     {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>{linkedCase.id} · 查看进展或补充回应 <ArrowRight/></button>}
     {card.id === 'webshop' && <WebshopDetails/>}
     <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
@@ -202,7 +214,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       <div className="actions">
         <button className="text-button" onClick={()=>feedback.copy(submissionPrompt(card),'已复制投稿预览指令，尚未提交')}><Bot/>复制 Agent 投稿指令</button>
         <button className="text-button" onClick={() => feedback.copy(json, '投稿内容已复制')}>复制 JSON</button>
-        <Out href={repoUrl + '/new/main?filename=data/reviews/' + card.date + '-' + card.id + '.json'}>到 GitHub 投稿</Out>
       </div>
     </details>}
     {feedback.feedback}

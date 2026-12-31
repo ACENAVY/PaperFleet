@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BookOpenCheck, CircleAlert, CircleHelp, ExternalLink, Lightbulb, ShieldCheck, X } from 'lucide-react'
+import { BookOpenCheck, CircleAlert, CircleHelp, ExternalLink, Lightbulb, ShieldCheck, UsersRound, X } from 'lucide-react'
 import { type Verdict, isLink } from './reviews'
 
 export const styles = {
+  待复核: { name: 'explain', Icon: UsersRound, color: '#1566ca' },
   原文支持: { name: 'support', Icon: ShieldCheck, color: '#088363' },
   合理解释: { name: 'explain', Icon: Lightbulb, color: '#1566ca' },
   质疑成立: { name: 'problem', Icon: CircleAlert, color: '#c95129' },

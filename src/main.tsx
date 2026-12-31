@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Download, FileText, FileUp,
+  ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, Copy, Download, FileText, ImagePlus,
   House, Layers, LoaderCircle, Menu, Moon, Scale, Search, Sun, X, MessageSquareText, LibraryBig, UsersRound, BookOpenCheck,
 } from 'lucide-react'
 import {
-  buildPrompt, cards, downloadSkill, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
+  buildPrompt, cards, originals, invitePrompt, draftKey, featured, index, topics, loadDrafts, repoUrl, saveFile, verifyReview, verdicts, type Card,
   type Review, type Verdict,
 } from './reviews'
 import { cachedSearch, matchPapers, sameCitation, samePaper, searchOnline, withMetadata, type Paper } from './papers'
@@ -15,7 +15,7 @@ import { forIssue, linkedId, roundFor, type RecordEntry } from './cases'
 import { Clarifications, Progress } from './clarify'
 import { Directory, Headline, Statements } from './features'
 import { StarLink } from './star'
-import { participation } from './participation'
+import { participation, supportGroup } from './participation'
 import './style.css'
 
 type Panel = { page: 'guide' | 'sources' | 'tools' | 'import' | 'clarify' | 'records' | 'statements' }
@@ -32,12 +32,13 @@ const titles = {
 function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
   const votes=participation(card)
   return <button className={'review-tile ' + styles[card.verdict].name} onClick={onSelect}>
-    <div className="tile-top"><Badge value={card.verdict} /><span className="tile-count"><UsersRound size={15}/>独立复核 {votes.count} 人</span></div>
+    <div className="tile-top"><Badge value={card.verdict} /><span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span></div>
     <h3>{card.headline}</h3>
     <div className="paper-title"><FileText size={15} /><span>{card.paper}</span></div>
     <p>{card.summary}</p>
+    {votes.count>0 && <span className="vote-line">{votes.distribution.filter(r=>r.count).map(r=>r.value+' '+r.count).join(' · ')}</span>}
     <div className="tile-bottom">
-      <span>{card.kind === '示例' ? '复核示例' : card.kind} <b>·</b> {card.date}</span>
+      <span>{card.kind === '示例' ? '示例初判' : card.kind==='已复核'?'社区发起':card.kind} <b>·</b> {card.date}</span>
       <span>{votes.count?'查看意见':'我也来复核'} <ArrowRight size={16} /></span>
     </div>
   </button>
@@ -49,25 +50,31 @@ function searchLabel(count: number) {
 
 function Supported({show}:{show:(card:Card)=>void}) {
   const [term,setTerm]=useState('')
-  const all=cards.filter(c=>c.verdict==='原文支持' && !c.reviewOf)
-  const match=all.filter(c=>[c.paper,c.headline,c.summary,c.paperUrl,linkedId(c)].some(t=>t?.toLowerCase().includes(term.trim().toLowerCase())))
-  const demo=(c:Card)=>c.kind==='示例' && !linkedId(c)
-  const groups=[match.filter(c=>!demo(c)),match.filter(demo)]
+  const match=originals.filter(c=>[c.paper,c.headline,c.summary,c.paperUrl,linkedId(c)].some(t=>t?.toLowerCase().includes(term.trim().toLowerCase())))
+    .map(c=>({c,group:supportGroup(c)})).filter(r=>r.group)
+  const groups=[
+    ['会审已澄清','受邀专家已核对这条质疑，可以在原卡查看决定和依据。'],
+    ['社区复核支持','至少两个账号、两组来源，所有有效意见都支持原文或给出了合理解释。'],
+    ['原文对照','原文中的哪些细节回应了质疑？这里列出首轮核对的出处和结果，欢迎独立复算。'],
+    ['自拟核查示例','以下问题用来演示复算方法。'],
+  ]
   return <section className="supported">
     <div className="shore">
       <div>
-        <h1>原文支持</h1>
-        <p>把经得起核对的证据，放回质疑旁边。</p>
-        <span>按论文版本和具体问题收录。每张卡可分享、补证和独立复核。</span>
+        <h1>论文澄清馆</h1>
+        <p>让澄清和质疑一样容易被找到。</p>
+        <span>哪一版、哪一句、哪组数据支持原文，打开卡片就能查到。</span>
       </div>
       <img src="./art/shore.svg" width="840" height="240" alt="蓝色军舰向岸上阵地发射一架白色纸飞机"/>
     </div>
     <label className="support-search"><Search size={20}/><input type="search" placeholder="在原文支持中查找论文或问题" aria-label="搜索原文支持" value={term} onChange={e=>setTerm(e.target.value)}/></label>
-    {groups.map((rows,i)=>rows.length>0 && <section key={i} className="support-group">
-      <h2><BookOpenCheck size={22}/>{i?'自拟核查示例':'公开质疑的复核'} · {rows.length}</h2>
-      <p>{i?'用论文中的具体算例演示如何核对原文。':'对照原帖、各版原文和更正记录。会审结果单独标在相应的复核进展页。'}</p>
-      <div className="grid">{rows.map(c=><ReviewTile key={c.id} card={c} onSelect={()=>show(c)}/>)}</div>
-    </section>)}
+    {groups.map(([name,intro])=>{
+      const rows=match.filter(r=>r.group===name)
+      if (!rows.length) return null
+      const content=<><p>{intro}</p><div className="grid">{rows.map(({c})=><ReviewTile key={c.id} card={c} onSelect={()=>show(c)}/>)}</div></>
+      if (name==='自拟核查示例') return <details key={name} className="support-group" open={!!term.trim()}><summary>{name} · {rows.length} <ChevronDown size={16}/></summary>{content}</details>
+      return <section key={name} className="support-group"><h2><BookOpenCheck size={22}/>{name} · {rows.length}</h2>{content}</section>
+    })}
     {!match.length && <p role="status">这个题名或问题暂无匹配记录。</p>}
   </section>
 }
@@ -105,6 +112,10 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
       {state === 'loading' && !combined.length && <span><LoaderCircle className="spin" size={15} />查找论文中</span>}
       {state === 'partial' && !combined.length && <span>部分索引暂无响应，仍可交给 Agent 查找。</span>}
     </div>
+    <div className="invite-strip">
+      <span>把题目交给 Agent，查重后邀请大家复核。</span>
+      <button className="text-button" onClick={()=>feedback.copy(invitePrompt(query),'已复制发起指令，交给 Agent 核查题名并准备 PR')}><Copy size={16}/>发起复核 · 复制指令</button>
+    </div>
     <div className="results">
       {combined.slice(0, visible).map(p => <article className="paper-row" key={p.issue?.id || p.url}>
         <div className="paper-info">
@@ -113,7 +124,7 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
           {p.issue && <SearchProgress id={p.issue.id} open={open} />}
           <div className="paper-links">
             <Out href={p.url}>查看原文</Out>
-            {!p.issue && cards.filter(c => samePaper(c.paperUrl, p.url) && !linkedId(c)).map(c =>
+            {!p.issue && originals.filter(c => samePaper(c.paperUrl, p.url) && !linkedId(c)).map(c =>
               <button key={c.id} onClick={() => open({ page: 'card', card: c })}><Layers size={15} />{c.headline}</button>)}
           </div>
         </div>
@@ -262,12 +273,13 @@ function App() {
     browse('home')
     requestAnimationFrame(()=>inputRef.current?.focus())
   }
-  const library = [...drafts, ...cards]
+  const library = [...drafts, ...originals]
   const select = (f:Filter) => library.filter(c => f === '全部' || (f === '本机草稿' ? c.kind === f : c.verdict === f))
   const pinned = view === 'home' && filter === '全部'
   const visible = select(filter).filter(c=>!pinned || !featured.includes(c))
   const notices = visible.filter(c=>c.kind === '机构公告')
   const filters: Filter[] = ['全部', ...verdicts]
+  if (library.some(c=>c.verdict==='待复核')) filters.splice(1,0,'待复核')
   if (drafts.length) filters.push('本机草稿')
 
   const homeButton = <button className="brand" onClick={() => browse('home')} aria-label="Paper Fleet 首页">
@@ -280,7 +292,7 @@ function App() {
         <nav className={menu ? 'expanded' : ''}>
           <button className={view === 'home' ? 'active' : ''} onClick={() => browse('home')}><House />首页</button>
           <button className={view === 'cards' ? 'active' : ''} onClick={() => browse('cards')}><Layers />复核卡库</button>
-          <button className={view === 'supported' ? 'active' : ''} onClick={()=>browse('supported')}><BookOpenCheck/>原文支持</button>
+          <button className={view === 'supported' ? 'active' : ''} onClick={()=>browse('supported')}><BookOpenCheck/>论文澄清馆</button>
           <button onClick={() => open({ page: 'records' })}><LibraryBig />质疑线索</button>
           <button onClick={() => open({ page: 'clarify' })}><MessageSquareText />澄清与回应</button>
           <button onClick={() => open({ page: 'statements' })}><Scale />说法核查</button>
@@ -289,7 +301,7 @@ function App() {
           <StarLink/>
           <button className="icon-button switch-theme" aria-label={theme === 'light' ? '切换深色' : '切换浅色'}
             onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon /> : <Sun />}</button>
-          <button className="button upload" onClick={() => open({ page: 'import' })}><FileUp size={17} />导入复核卡</button>
+          <button className="button upload" aria-label="Agent 工具" onClick={() => open({ page: 'tools' })}><Bot size={17} />Agent 工具</button>
           <button className="icon-button menu" aria-label="导航菜单" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -311,9 +323,12 @@ function App() {
             <button className="button primary" type="submit">搜索论文 <ArrowRight size={18} /></button>
           </form>
           <div className="quick">
-            <button onClick={() => open({ page: 'tools' })}><Copy />复制 Prompt</button>
-            <button onClick={downloadSkill}><Download />下载 Skill</button>
-            <button onClick={() => open({ page: 'clarify' })}><BookOpen />申请澄清</button>
+            <button onClick={() => {
+              if (text.trim()) feedback.copy(invitePrompt(text),'已复制题目与发起指令，发给 Agent 即可')
+              else {inputRef.current?.focus();feedback.toast('先输入论文题目，再点发起复核复制指令')}
+            }}><UsersRound />发起复核</button>
+            <button onClick={() => open({page:'statements'})}><ImagePlus />截图登记</button>
+            <button onClick={() => browse('supported')}><BookOpenCheck />论文澄清馆</button>
           </div>
         </div>
       </section>
@@ -328,7 +343,8 @@ function App() {
               </button>)}
             </div>
           </div>
-          {filter === '已认定不端' && <p className="sources-note">{notices.length} 篇论文涉及 {new Set(notices.map(c=>c.finding?.url)).size} 份美国 ORI 公告。按论文列卡，认定仅限公告指定的当事人和事项。中文摘录待人工核对。</p>}
+          {filter === '已认定不端' ? <p className="sources-note">{notices.length} 篇论文涉及 {new Set(notices.map(c=>c.finding?.url)).size} 份美国 ORI 公告。按论文列卡，认定仅限公告指定的当事人和事项。中文摘录待人工核对。</p> :
+            <p className="sources-note">标签按发起时的分类筛选。点开卡片复制复核指令，Agent 提交的 PR 合并后，按 GitHub 账号更新各类支持人数。</p>}
           <div className="grid">
             {visible.slice(0,limit).map(c => <ReviewTile key={c.id} card={c} onSelect={() => open({ page: 'card', card: c })} />)}
           </div>
@@ -347,6 +363,7 @@ function App() {
         <div><strong>Paper Fleet</strong> <span>每张卡只讨论一个可核查的问题。</span></div>
         <div className="foot-actions">
           <button onClick={() => open({ page: 'guide' })}>复核标准</button>
+          <button onClick={() => open({ page: 'import' })}>本机预览</button>
           <button onClick={() => open({ page: 'sources' })}>数据来源与许可</button>
           <button onClick={() => saveFile('paper-fleet.json', JSON.stringify(cards, null, 2), 'application/json')}>
             公开卡库 JSON <Download size={14} />

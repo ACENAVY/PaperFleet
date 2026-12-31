@@ -63,7 +63,7 @@ export function Headline({ show,suspended }: { show: (c:Card) => void; suspended
         <span className="pin-paper">{card.paper}</span>
         <small>{card.summary}</small>
       </span>
-      <span className="pin-link">独立复核 {participation(card).count} 人 <ArrowRight size={16}/></span>
+      <span className="pin-link">参与复核 {participation(card).count} 人 <ArrowRight size={16}/></span>
     </button>
   </section>
 }

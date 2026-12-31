@@ -1,5 +1,5 @@
-import { attribution, buildPrompt, cards, caseLink, topics, isLink } from './reviews'
-import { discussionFor } from './cases'
+import { attribution, buildPrompt, originals as cards, caseLink, topics, isLink, peerPrompt } from './reviews'
+import { discussionFor, forIssue } from './cases'
 import { statements } from './statements'
 
 export interface Paper {
@@ -282,9 +282,13 @@ export function bibTeX(p:Paper) {
 
 export function paperPrompt(p:Paper) {
   const pdf=p.pdf || pdfUrl(p.url)
-  return buildPrompt([
+  const matches=p.issue ? forIssue(p.issue.id) : cards.filter(c=>samePaper(p.url,c.paperUrl))
+  const target=matches.length===1 ? matches[0] : matches.find(c=>p.question===c.challenge)
+  const material=[
     '请自行获取原文、附录和勘误，查找已有公开质疑及作者回应，核对一项具体主张，完成复核卡和面向 main 的草稿 PR 预览。等我明确同意再提交。',
     bibTeX(p), pdf && 'PDF　'+pdf,
     materialFor(p,p.question || '', ''),
-  ].filter(Boolean).join('\n\n'))
+    !target && matches.length>1 && '相关问题，按实际核查的问题匹配原卡　'+JSON.stringify(matches.map(c=>({reviewOf:c.id,challenge:c.challenge,version:c.version}))),
+  ].filter(Boolean).join('\n\n')
+  return target ? peerPrompt(target,material) : buildPrompt(material)
 }

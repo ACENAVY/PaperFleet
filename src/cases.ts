@@ -3,7 +3,7 @@ import { cards, topics, isLink, verdicts, type Card, type Topic, type Verdict } 
 import { statements } from './statements'
 
 export type RecordEntry = Topic
-export type Opinion = Exclude<Verdict, '已认定不端'>
+export type Opinion = Exclude<Verdict, '已认定不端'|'待复核'>
 export const opinions = verdicts.filter((v): v is Opinion => v !== '已认定不端')
 type Expert = { githubId: number; institution: string; fields: string[]; record: string }
 type Entry = {
@@ -70,7 +70,7 @@ export function readRounds(data: Ledger, library: Card[], records: RecordEntry[]
     const seenCards = new Set<string>()
     const entries = round.entries.map(entry => {
       const card = library.find(c => c.id === entry.cardId)
-      if (!card || card.kind !== '已复核' || card.verdict === '已认定不端' ||
+      if (!card || card.kind !== '已复核' || card.verdict === '已认定不端' || card.verdict==='待复核' ||
         card.version !== round.version || card.paperUrl !== record.url || linkedId(card) !== record.id) {
         return invalid('必须使用同一版本、同一质疑的已复核技术卡')
       }
@@ -112,7 +112,7 @@ export function readRounds(data: Ledger, library: Card[], records: RecordEntry[]
 export const rounds = readRounds(ledger as Ledger, cards, topics)
 export type CaseRound = typeof rounds[number]
 export const roundFor = (id: string) => rounds.find(r => r.record.id === id)
-export const forIssue = (id: string, all = cards) => all.filter(c => linkedId(c) === id &&
+export const forIssue = (id: string, all = cards) => all.filter(c => !c.reviewOf && linkedId(c) === id &&
   topics.some(r => r.id === id && r.url === c.paperUrl))
 export function progressText(record: RecordEntry, link: string) {
   const current = roundFor(record.id)
