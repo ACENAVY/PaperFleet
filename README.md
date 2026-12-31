@@ -61,7 +61,7 @@
 
 每张卡只回答一个问题。[示例卡](data/reviews.json)均由 AI 辅助核对公开材料，保留了原始出处、其他解释和结论范围。请勿将局部差异外推为对作者或整篇论文的评价。
 
-在[质疑线索库](https://acenavy.github.io/PaperFleet/#records)按题名、编号和类型定位问题。原文更正、回应、各方复核卡和专家意见保留在同一链接。读者可在[公开说法核查](https://acenavy.github.io/PaperFleet/#statements)核对原帖和后续更正。AI 示例、本机草稿和重复记录不计入有效意见。
+[论文质疑](https://acenavy.github.io/PaperFleet/#records)按问题列出原帖、作者回应和版本更正。想找一条还没人建卡的问题，选「还没有复核卡」。想看查证结果，去[复核卡库](https://acenavy.github.io/PaperFleet/#cards)。[说法核查](https://acenavy.github.io/PaperFleet/#statements)可以查具体账号的原帖和更正记录。
 
 ## 用自己的 Agent 复核
 
@@ -71,7 +71,8 @@
 请按 https://github.com/ACENAVY/PaperFleet 的 main 分支办理。
 论文复核用 skills/paper-fleet-review/SKILL.md，截图登记或更正用 skills/paper-fleet-intake/SKILL.md。
 先查重，复核已有问题时带上 reviewOf。查原始材料、核对版本和反证。
-把卡片、要提交的文件和 PR 正文一起给我预览。经我明确确认后发起草稿 PR，回传链接。
+把卡片作为 PR 正文给我看一遍，附上要提交的 JSON。最后直接问我「要我帮你提交 PR 吗？」
+我可以回复「帮我提交 PR」「先修改」或「暂不提交」。等我明确同意后，再提交公开的草稿 PR 并发回链接。
 ```
 
 公开仓库的草稿 PR 对所有人可见。截图在浏览器本地打包，Agent 只提交可公开的文字和链接。网页页脚的「本机预览」可选用来查看草稿。

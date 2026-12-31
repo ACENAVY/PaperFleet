@@ -774,6 +774,8 @@ details .text-button, .extraction .actions { margin-top: 10px; }
 .votes .progress-label {margin-left:8px;}
 .votes .proportions {margin:8px 0 15px}
 .votes .hint {margin:10px 0 3px}
+.votes .hint + .actions {margin-top:13px}
+.reading .hint strong {color:var(--copy)}
 .votes .bar {background:var(--line)}
 .bar i {flex-basis:0;border:0}
 .support-group>summary {font-size:16px;font-weight:650;color:var(--copy)}

@@ -65,8 +65,10 @@ export function useFeedback() {
     try {
       await navigator.clipboard.writeText(text)
       toast(label)
+      return true
     } catch {
       setManual(text)
+      return false
     }
   }
   return {

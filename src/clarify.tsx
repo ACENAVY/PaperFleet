@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ResponseTask } from './handoff'
-import { ArrowRight, BookOpen, ChevronDown, Copy, FilePenLine, Link2, Search, MessageSquareText } from 'lucide-react'
+import { ArrowRight, ChevronDown, Copy, FilePenLine, Link2, Search, MessageSquareText } from 'lucide-react'
 import type { ReplyTarget } from './intake'
 import { requests } from './requests'
 import { merged } from './merged'
@@ -57,9 +57,9 @@ export function Clarifications({show,card,supported}: {
     <div className="account-hero">
       <div>
         <h1>作者回应与更正</h1>
-        <p>想补充回应？把指令和论文题目、链接或截图发给 Agent。它会查证并起草，等你确认后再提 PR。</p>
+        <p>作者怎么回应的？新版改了哪一处？原帖和修订记录放在一起看。</p>
         <div className="actions">
-          <button className="button primary" onClick={preview}><FilePenLine size={17}/>预览给 Agent 的指令</button>
+          <button className="button primary" onClick={preview}><FilePenLine size={17}/>补充回应 · 预览指令</button>
           <button className="text-button" onClick={supported}>去论文澄清馆 <ArrowRight/></button>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function Clarifications({show,card,supported}: {
           {root&&<button className="text-button" onClick={()=>card(root)}>查看复核卡 <ArrowRight/></button>}</div>
       </article>
     })}
-    <p className="hint">读者提交的材料在 PR 合并后收录到“社区补证”。</p>
+    {tab==='社区补证' && <p className="hint">PR 合并后，读者补充的材料会出现在这里。</p>}
     {task && <Modal title="补充作者回应或更正" close={()=>setTask(null)}><ResponseTask target={task}/></Modal>}
   </section>
 }
@@ -133,11 +133,13 @@ export function Progress({ record, review, card, feedback }: {
     <h3 className="detail-head">{record.title}</h3>
     <Out href={record.url}>{record.journal || '查看论文原文'}</Out>
     {current && <div className="small-meta">复核范围　{current.version}</div>}
-    <div className="conclusion">
-      {decision ? <><Badge value={decision.verdict} /><p>{decision.text}</p><Out href={decision.url}>{decision.date} · 会审依据</Out></> :
-        current?.stale ? '登记内容或证据发生变化，前次结论已暂停展示，等待重新复核。' :
-          votes.length ? '已有 '+votes.length+' 个社区账号参与复核。下方可查看分类支持和来源。' : '欢迎复核。可补充原始记录、复算过程或作者回应。'}
+    <div className="clue">
+      <strong>原始质疑</strong><p>{record.claim}</p>
+      <Out href={caseLink(record.id)}>{record.sourceUrl?'查看出处':'Paper Broadside 原帖'} · {record.updated}</Out>
+      {!record.sourceUrl && <span className="hint">　<Out href={index.license}>CC BY 4.0</Out></span>}
     </div>
+    {decision && <div className="conclusion"><Badge value={decision.verdict} /><p>{decision.text}</p><Out href={decision.url}>{decision.date} · 会审依据</Out></div>}
+    {current?.stale && <p className="hint">有新材料，正在重新核对。</p>}
     {current?.events.map((item, i) => <div className="timeline" key={i}>
       <Out href={item.url}>{item.date} · {item.kind}</Out><p>{item.text}</p>
     </div>)}
@@ -150,26 +152,21 @@ export function Progress({ record, review, card, feedback }: {
       <ResponseTask target={{topic:record,card:related.find(c=>c.version===current?.version) ?? (related.length===1 ? related[0] : undefined)}}/>
     </details>
     <Discussion posts={discussionFor(record.id)} expanded/>
-    <details className="original"><summary><BookOpen /> 查看原始质疑与限定条件 <ChevronDown /></summary>
-      <p>{record.claim}</p>
-      <Out href={caseLink(record.id)}>原登记与后续说明 · {record.updated}</Out>
-      {!record.sourceUrl && <p className="hint">摘录自 Paper Broadside contributors · <Out href={index.license}>CC BY 4.0</Out></p>}
-    </details>
-    {!!samples.length && <><h4>原文对照与复算</h4><p className="hint">以下内容由 AI 辅助整理，未经人工会审，不计入意见统计。</p>
+    {!!samples.length && <><h4>原文对照与复算</h4><p className="hint">AI 辅助整理。参与人数只计入读者提交的有效复核。</p>
       {samples.map(c => <button key={c.id} className="case-ref" onClick={() => card(c)}>{c.headline} <ArrowRight size={15}/><small>{c.summary}</small></button>)}</>}
-    {polls.length>1 ? polls.map(p=><div key={p.root.id}>
+    {polls.length>1 ? polls.filter(p=>p.community.length).map(p=><div key={p.root.id}>
       <h4>{p.root.headline} · 社区复核 {p.community.length} 人</h4>
       {!!p.community.length && <Distribution votes={p.community.map(e=>e.vote)}/>}
-    </div>) : <>
+    </div>) : !!votes.length && <>
       <h4>社区复核 · {votes.length} 人</h4>
-      {votes.length ? <>
-        <Distribution votes={votes.map(e=>e.vote)} />
-        <p className="hint">共 {new Set(votes.map(e => e.group)).size} 组材料。百分比按参与者的有效意见计算。</p>
-      </> : <p className="hint">第一份社区复核 PR 合并后，这里会显示各类意见的人数与占比。</p>}
+      <Distribution votes={votes.map(e=>e.vote)} />
+      <p className="hint">共 {new Set(votes.map(e => e.group)).size} 组材料。百分比按参与者的有效意见计算。</p>
     </>}
-    <h4>受邀专家 · {experts.length} 人</h4>
-    <p className="hint">{experts.length ? current!.panel + ' · ' + current!.field + ' · ' + current!.institutions + ' 家机构' : '尚无已登记的专家意见。'}</p>
-    {experts.length > 0 && <p>{opinions.map(v => [v,experts.filter(e=>e.vote === v).length] as const).filter(([,n])=>n).map(([v,n])=>v+' '+n+' 人').join(' · ')}</p>}
+    {current && experts.length > 0 && <>
+      <h4>受邀专家 · {experts.length} 人</h4>
+      <p className="hint">{current.panel} · {current.field} · {current.institutions} 家机构</p>
+      <p>{opinions.map(v => [v,experts.filter(e=>e.vote === v).length] as const).filter(([,n])=>n).map(([v,n])=>v+' '+n+' 人').join(' · ')}</p>
+    </>}
     {!!reviewed.length && <><h4>查阅各方证据</h4>
       {reviewed.map(c => {
         const e = current?.entries.find(r => r.cardId === c.id)

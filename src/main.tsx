@@ -39,7 +39,7 @@ function ReviewTile({ card, onSelect }: { card: Card; onSelect: () => void }) {
     <div className="tile-top">
       <div className="tile-meta">
         <Badge value={card.verdict} active={votes.count>0}/>
-        <span className="tile-count"><UsersRound size={15}/>参与复核 {votes.count} 人</span>
+        <span className="tile-count"><UsersRound size={15}/>{votes.count} 人参与复核</span>
       </div>
       {crew(card.verdict)}
     </div>
@@ -63,17 +63,17 @@ function Supported({show}:{show:(card:Card)=>void}) {
   const match=originals.filter(c=>[c.paper,c.headline,c.summary,c.paperUrl,linkedId(c)].some(t=>t?.toLowerCase().includes(term.trim().toLowerCase())))
     .map(c=>({c,group:supportGroup(c)})).filter(r=>r.group)
   const groups=[
-    ['会审已澄清','受邀专家已核对这条质疑，可以在原卡查看决定和依据。'],
-    ['社区复核支持','至少两个账号、两组来源，所有有效意见都支持原文或给出了合理解释。'],
-    ['原文对照','原文中的哪些细节回应了质疑？这里列出首轮核对的出处和结果，欢迎独立复算。'],
-    ['自拟核查示例','以下问题用来演示复算方法。'],
+    ['会审已澄清','受邀专家的意见和依据都在卡片里。'],
+    ['社区复核支持','至少两个账号核对了两组来源。每份有效意见都支持原文或给出了合理解释。'],
+    ['原文对照','打开卡片，逐项对照论文里的表格、公式和版本。'],
+    ['自拟核查示例','用这些例题试试怎么复算。'],
   ]
   return <section className="supported">
     <div className="shore">
       <div>
         <h1>论文澄清馆</h1>
-        <p>哪些质疑已经有了原文依据？</p>
-        <span>哪一版、哪一句、哪组数据支持原文，打开卡片就能查到。</span>
+        <p>哪些疑问，回到原文就能说清？</p>
+        <span>每张卡对照一个问题，列出原文位置和复算结果。</span>
       </div>
       <img src="./art/shore.svg" width="840" height="240" alt="蓝色军舰向岸上阵地发射一架白色纸飞机"/>
     </div>
@@ -123,7 +123,7 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
       {state === 'partial' && !combined.length && <span>部分索引暂无响应，仍可交给 Agent 查找。</span>}
     </div>
     <div className="invite-strip">
-      <span>把题目交给 Agent，查重后邀请大家复核。</span>
+      <span>想请大家一起查这篇论文？</span>
       <button className="text-button" onClick={()=>feedback.copy(invitePrompt(query),'已复制发起指令，交给 Agent 核查题名并准备 PR')}><Copy size={16}/>发起复核 · 复制指令</button>
     </div>
     <div className="results">
@@ -365,7 +365,7 @@ function App() {
             </div>
           </div>
           {filter === '已认定不端' ? <p className="sources-note">{notices.length} 篇论文涉及 {new Set(notices.map(c=>c.finding?.url)).size} 份美国 ORI 公告。按论文列卡，认定仅限公告指定的当事人和事项。中文摘录待人工核对。</p> :
-            <p className="sources-note">标签按发起时的分类筛选。点开卡片复制复核指令，Agent 提交的 PR 合并后，按 GitHub 账号更新各类支持人数。</p>}
+            <p className="sources-note">标签是发起时的判断。点开卡片看依据和复核意见，或从<button className="inline-link" onClick={()=>browse('records')}>公开质疑</button>里挑一条来查。</p>}
           <div className="grid">
             {visible.slice(0,limit).map(c => <ReviewTile key={c.id} card={c} onSelect={() => open({ page: 'card', card: c })} />)}
           </div>

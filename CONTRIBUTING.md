@@ -5,7 +5,8 @@
 | 我想做什么 | 从哪里开始 | 需要准备什么 |
 | --- | --- | --- |
 | 邀请大家复核 | [首页](https://acenavy.github.io/PaperFleet/) → 发起复核 | 论文题目、DOI 或 arXiv 编号，任选一个 |
-| 独立核对已有问题 | [复核卡库](https://acenavy.github.io/PaperFleet/) → 打开卡片 → 我也来复核 | 卡片会带上原题、版本和问题 |
+| 找一个还没人建卡的问题 | [论文质疑](https://acenavy.github.io/PaperFleet/#records) → 还没有复核卡 → 开始复核 | 已附原帖和题录 |
+| 独立核对已有问题 | [复核卡库](https://acenavy.github.io/PaperFleet/#cards) → 打开卡片 → 我也来复核 | 卡片会带上原题、版本和问题 |
 | 登记公开说法 | [截图登记](https://acenavy.github.io/PaperFleet/#registration) | 公开原帖链接或遮住私人信息的截图 |
 | 补充反证或申请更正 | [说法核查](https://acenavy.github.io/PaperFleet/#statements) → 找到原帖 | 直接证据或公开更正链接 |
 | 补充作者说明 | [作者回应与更正](https://acenavy.github.io/PaperFleet/#clarify) → 补充此文回应 | 论文题目、作者回应链接或截图 |
@@ -14,7 +15,7 @@
 
 1. 让 Agent 查找[已有投稿](https://github.com/ACENAVY/PaperFleet/pulls)，核对原文、版本和具体问题，给你看卡片与拟提交的内容。
 2. 确认来源和引用位置，说明自己亲自核对了哪些材料、有无利益冲突。草稿 PR 也会公开，请移除私信、联系方式和原始截图。
-3. 你确认后，Agent 用你的 GitHub 账号向本仓库的 `main` 分支提交 PR，返回链接。每次投稿只新增一份 JSON。合并后可在原卡或对应页面查看更新。
+3. 看到「要我帮你提交 PR 吗？」时，想公开就回「帮我提交 PR」，想改就说要改哪里。回复「暂不提交」可以留作本地草稿。提交后 Agent 会发回 GitHub 链接，合并后就能在网站看到更新。
 
 可直接使用网页里的 Prompt，也可以安装[论文复核 Skill](skills/paper-fleet-review/SKILL.md) 或[说法核查 Skill](skills/paper-fleet-intake/SKILL.md)。各类意见如何计数见[复核与更正机制](docs/review-process.md)。
 

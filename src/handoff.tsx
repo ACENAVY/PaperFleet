@@ -28,7 +28,7 @@ export function ResponseTask({target}:{target:ReplyTarget}) {
       <p>{copied?'现在打开 Codex 或其他 Agent，粘贴到聊天框。':'复制下方文字，粘贴到 Codex 等工具的聊天框。'}
         {specific?'已带上论文和质疑，有新材料可以一起发。':target.query?.trim()?'已带上搜索词，也可以附上回应链接或截图。':'再附上论文题目、回应链接或截图，任选一样即可。'}</p>
     </div>
-    <p>Agent 会查原文、整理回应，先给你看草稿。你确认后，它才会向 GitHub 提交公开的修改申请（PR）。</p>
+    <p>看过草稿，想公开就回「帮我提交 PR」。还想改哪一句，直接告诉它。</p>
     <div className="reply-caption">完整指令</div>
     <textarea aria-label="发给 Agent 的完整回应指令" ref={preview} readOnly rows={7} value={prompt}/>
     <div className="actions">
@@ -83,7 +83,7 @@ export function Handoff({kind, context, screenshots=false}: { kind:RequestKind; 
     if (screenshots) { e.preventDefault(); add(e.dataTransfer.files) }
   }}>
     <strong><Bot size={20}/>{screenshots ? '截图登记' : kind + ' · 交给 Agent'}</strong>
-    <p>{screenshots ? '把指令和截图或分享链接发给能看图的 Agent。它会找原帖、辨认账号和日期、关联论文，整理好 PR 等你确认。' : '把指令和已有材料发给 Agent。它会找到原文、核对版本并起草 PR，等你确认再提交。'}</p>
+    <p>{screenshots ? '把指令和截图发给能看图的 Agent，也可以直接附原帖链接。它会查找原帖、账号和论文。' : '把指令和材料交给 Agent 核对。'}看过草稿，想公开就回「帮我提交 PR」。</p>
     <div className="actions">
       <button className="button primary" onClick={()=>feedback.copy(prompt, '已复制，附上截图或链接发给 Agent')}><Copy size={16}/>{screenshots ? '复制登记 Prompt' : '复制'+kind+'指令'}</button>
       <button className="button" onClick={downloadIntake}><Download size={16}/>下载登记 Skill</button>

@@ -49,7 +49,7 @@ export function Questions({show,card,review,library}:{
     <div className="question-hero">
       <div>
         <h1>论文被质疑了什么？</h1>
-        <p>这里收集公开质疑和原帖。选一条交给 Agent 核对，或去<button className="inline-link" onClick={library}>复核卡库 <ArrowRight size={15}/></button>看证据和各方意见。</p>
+        <p>这里看原帖和作者回应。查证结果见<button className="inline-link" onClick={library}>复核卡库 <ArrowRight size={15}/></button></p>
         <div className="query-line">
           <label><Search size={18}/><input type="search" aria-label="搜索论文质疑" placeholder="论文、质疑内容、DOI 或编号" value={search}
             onChange={e=>{searchFor(e.target.value);more(pageSize)}}/></label>
@@ -65,7 +65,7 @@ export function Questions({show,card,review,library}:{
         {tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{select(t);more(pageSize)}}>{t}<span>{groups[t].length}</span></button>)}
       </div>
       <span role="status">{search.trim()||category||tab!=='全部' ? <button className="text-button" onClick={reset}>清除筛选</button> :
-        <>收录 {index.records.length} 条 Paper Broadside 质疑 · 本站整理 {topics.length-index.records.length} 条</>}</span>
+        <>来自 Paper Broadside 的 {index.records.length} 条 · 本站整理的 {topics.length-index.records.length} 条</>}</span>
     </div>
     {!visible.length && <div className="empty-board">当前筛选下没有匹配的质疑。<button className="text-button" onClick={reset}>查看全部问题 <ArrowRight/></button></div>}
     <div className="question-list">

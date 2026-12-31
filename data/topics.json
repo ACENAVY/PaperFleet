@@ -5,7 +5,7 @@
     "url": "https://arxiv.org/abs/2207.01206v3",
     "published": "2022",
     "journal": "NeurIPS 2022",
-    "claim": "GitHub Issue #63 指出搜索模型的公开训练脚本将验证样本纳入训练，另有部分指令在清理空格后无法匹配。本站进一步核查该发现与论文实验之间的证据。",
+    "claim": "GitHub Issue #63 指出，公开脚本从索引 500 开始取训练样本，和验证集的 500 至 1499 重叠。清理末尾空格后，部分指令也匹配不上。",
     "updated": "2026-12-31",
     "assessment": "公开代码问题",
     "category": "数据划分",

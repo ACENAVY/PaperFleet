@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import {
-  ArrowRight, BookOpen, Bot, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
+  ArrowRight, BookOpen, Bot, Check, ChevronDown, ClipboardPaste, Copy, Download, FileJson,
   FileUp, ImageDown, Trash2,
 } from 'lucide-react'
 import {
@@ -65,12 +65,27 @@ export function Sources() {
   </div>
 }
 
+function PromptButton({prompt,feedback,peer=false}:{prompt:()=>string;feedback:Feedback;peer?:boolean}) {
+  const [copied,setCopied]=useState(false)
+  async function copy() {
+    setCopied(await feedback.copy(prompt(),'已复制，粘贴到 Codex 或你常用的 Agent 里'))
+  }
+  return <button className="button primary" onClick={copy}>
+    {copied?<Check size={17}/>:<Copy size={16}/>}{copied?'已复制 · 再复制':peer?'我也来复核 · 复制 Prompt':'复制 Prompt'}
+  </button>
+}
+
+function PromptHint() {
+  return <p className="hint">把指令发给 Codex 或你常用的 Agent。看过草稿，想公开就回<strong>「帮我提交 PR」</strong>。</p>
+}
+
 function PromptBox({ prompt, feedback, importCard }: { prompt: string; feedback: Feedback; importCard: Action }) {
   return <>
     <div className="actions main-actions">
-      <button className="button primary" onClick={() => feedback.copy(prompt, 'Prompt 已复制，可粘贴给 Agent')}><Copy size={17} />复制 Prompt</button>
+      <PromptButton prompt={()=>prompt} feedback={feedback}/>
       <button className="button" onClick={downloadSkill}><Download size={17} />下载 Skill</button>
     </div>
+    <PromptHint/>
     <details>
       <summary>预览完整 Prompt <ChevronDown size={16} /></summary>
       <textarea className="mono" aria-label="完整提示词" readOnly rows={9} value={prompt} />
@@ -87,8 +102,8 @@ export function AgentPanel({ feedback, begin, importCard }: { feedback: Feedback
   return <div className="reading">
     <div className="agent-intro">
       {crew('合理解释')}
-      <div><h3>把复核任务交给你的 Agent</h3>
-        <p>给出论文名或截图，Agent 会查原文、核实证据、生成 PR 预览。也可以先<button className="inline-link" onClick={begin}>搜索论文</button>，自动带上对应的来源和材料。</p>
+      <div><h3>从一篇论文开始</h3>
+        <p>带上题目或截图就能查。也可以先<button className="inline-link" onClick={begin}>搜索论文</button>，把原文和相关质疑一起带进指令。</p>
       </div>
     </div>
     <p>常用 Codex 时，解压 Skill 包，把整个 <code>paper-fleet-review</code> 文件夹放到 <code>~/.codex/skills/</code>，在新对话中用 <code>$paper-fleet-review</code> 调用。</p>
@@ -111,7 +126,7 @@ export function PaperActions({ paper, feedback }: { paper: Paper; feedback: Feed
   return <div className="paper-actions">
     <button className="button" onClick={download} disabled={busy}><Download size={16}/>{busy?'获取题录中…':'下载 BibTeX'}</button>
     <div className="copy-prompt">
-      <button className="button primary" onClick={()=>feedback.copy(paperPrompt(paper),'已复制含 BibTeX 的指令，粘贴给 Agent 即可')}><Copy size={16}/>复制 Prompt</button>
+      <PromptButton prompt={()=>paperPrompt(paper)} feedback={feedback}/>
       <button className="button primary" title="下载 Prompt" aria-label="下载 Prompt" onClick={()=>saveFile(bibKey(paper)+'-prompt.txt',paperPrompt(paper),'text/plain;charset=utf-8')}><Download size={16}/></button>
     </div>
   </div>
@@ -126,7 +141,7 @@ export function PaperPanel({ initial, feedback }: { initial: Paper; feedback: Fe
       <p>{initial.issue.claim}</p><Out href={caseLink(initial.issue.id)}>查看质疑出处</Out>
     </div>}
     <PaperActions paper={initial} feedback={feedback}/>
-    <p className="hint">把 Prompt 粘贴到 Codex 等 Agent 的聊天框。指令已带上题录{initial.issue?'、质疑和出处':''}，Agent 会先给你看复核卡，等你确认后再提 PR。</p>
+    <PromptHint/>
     <div className="paper-links">
       <Out href={initial.url}>查看原文</Out>
       {pdf && <Out href={pdf}>下载 PDF</Out>}
@@ -168,15 +183,18 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     <div className="small-meta">{card.version}</div>
     <p className="conclusion">{card.summary}</p>
     {!draft && <section className="request-box votes">
-      <strong>累计复核 {opinions.count} 人 · 近 {windowDays} 天 {recentVotes(opinions.entries,Date.now()).recent} 人 · {opinions.groups} 组来源</strong>
-      {group && group!=='自拟核查示例' && <span className="progress-label resolved">{group}</span>}
-      <Distribution votes={opinions.entries.map(e=>e.vote)}/>
-      {!!opinions.count && <p className="hint">其中 {opinions.personal} 人声明已亲自核对且无利益冲突，{opinions.experts} 人为受邀专家。百分比表示参与者中支持该分类的比例。</p>}
+      {!!opinions.count && <>
+        <strong>{opinions.count} 人参与复核 · {opinions.groups} 组来源</strong>
+        {group && group!=='自拟核查示例' && <span className="progress-label resolved">{group}</span>}
+        <Distribution votes={opinions.entries.map(e=>e.vote)}/>
+        <p className="hint">近 {windowDays} 天有 {recentVotes(opinions.entries,Date.now()).recent} 人参与。{opinions.personal} 人声明亲自核对且无利益冲突，{opinions.experts} 人受邀会审。</p>
+      </>}
       <div className="actions">
-        <button className="button primary" onClick={()=>feedback.copy(peerPrompt(card),'已复制原卡编号和问题，发给 Agent 独立核对')}><Bot size={17}/>我也来复核 · 复制 Prompt</button>
+        <PromptButton prompt={()=>peerPrompt(card)} feedback={feedback} peer/>
         <button className="text-button" onClick={()=>saveFile(opinions.root.id+'-review.txt',peerPrompt(card),'text/plain;charset=utf-8')}><Download/>下载 Prompt</button>
       </div>
-      <p className="hint">发给 Agent 核查，确认后由它提 PR。合并后同一 GitHub 账号保留最新一票，发起人和有利益冲突的账号单列。</p>
+      <PromptHint/>
+      {!!opinions.count && <p className="hint">百分比按参与者的意见计算。同一账号取最新一份，发起人和声明有利益冲突的账号单列。</p>}
       {opinions.entries.map(e=><details key={e.githubId}><summary>{e.expert?'受邀':'社区'} · {e.vote} · PR #{e.pr}<ChevronDown size={15}/></summary>
         <p>{e.card.summary}</p><p>{e.card.evidence}</p>
         <Out href={e.card.sources[0].url}>{e.card.sources[0].label}</Out>　<Out href={repoUrl+'/pull/'+e.pr}>查看复核 PR</Out>
@@ -227,7 +245,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     </div>}
     {draft && repoUrl && <details>
       <summary>提交公开复核 <ChevronDown /></summary>
-      <p>可先让本地 Agent 列出拟提交的 JSON 和声明，等你明确同意后再发起 PR。请核对来源并删除私人信息。公开仓库的草稿 PR 也会公开。</p>
+      <p>指令里有这张卡的完整内容。提交前请核对来源、删掉私人信息。GitHub 的草稿 PR 也会公开。</p>
       <div className="actions">
         <button className="text-button" onClick={()=>feedback.copy(submissionPrompt(card),'已复制投稿预览指令，尚未提交')}><Bot/>复制 Agent 投稿指令</button>
         <button className="text-button" onClick={() => feedback.copy(json, '投稿内容已复制')}>复制 JSON</button>
