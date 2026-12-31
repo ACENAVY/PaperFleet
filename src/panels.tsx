@@ -120,7 +120,6 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
   const group=supportGroup(card,opinions)
   const additions=requests.filter(r=>r.cardId===card.id && ['补充证据','申请澄清'].includes(r.kind))
   const other=cards.filter(c=>c.reviewOf===opinions.root.id && !opinions.entries.some(e=>e.card.id===c.id))
-  const json = JSON.stringify(verifyReview(card, true), null, 2)
   const linkedCase = topics.find(r => r.id === linkedId(card) && r.url === card.paperUrl)
   function openPaper() {
     const found = linkedCase && matchPapers(linkedCase.id)[0]
@@ -155,7 +154,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       {!!other.length && <details><summary>补充与历史意见 · {other.length}<ChevronDown size={15}/></summary>
         {other.map(c=><div key={c.id}><Out href={repoUrl+'/blob/main/data/reviews/'+c.id+'.json'}>{c.date} · {c.summary}</Out></div>)}</details>}
     </section>}
-    <Share card={card} feedback={feedback}/>
+    <Share key={card.id} card={card} feedback={feedback}/>
     {linkedCase && <button className="text-button" onClick={()=>progress(linkedCase)}>复核进展 <ArrowRight/></button>}
     {card.id === 'webshop' && <WebshopDetails/>}
     <Discussion posts={linkedCase ? discussionFor(linkedCase.id) : statements.filter(p=>p.cardId===card.id)}/>
@@ -180,6 +179,7 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
     </div>
     <div className="next-step">
       <button className="text-button" onClick={openPaper}><BookOpen />论文与 BibTeX</button>
+      {draft && <button className="text-button" onClick={()=>saveFile(card.id+'.json',JSON.stringify(verifyReview(card),null,2),'application/json')}><FileJson/>下载草稿</button>}
       {draft && <button className="text-button danger" onClick={() => setConfirmDelete(!confirmDelete)}><Trash2 />删除草稿</button>}
     </div>
     {!draft && <details className="request-box">
@@ -192,11 +192,10 @@ export function CardPanel({ card, feedback, remove, review, progress }: {
       <button className="text-button" onClick={() => setConfirmDelete(false)}>取消</button>
     </div>}
     {draft && repoUrl && <details>
-      <summary>提交公开复核 <ChevronDown /></summary>
+      <summary>准备投稿 <ChevronDown /></summary>
       <p>指令里有这张卡的完整内容。提交前请核对来源、删掉私人信息。GitHub 的草稿 PR 也会公开。</p>
       <div className="actions">
         <button className="text-button" onClick={()=>feedback.copy(submissionPrompt(card),'已复制投稿预览指令，尚未提交')}><Bot/>复制 Agent 投稿指令</button>
-        <button className="text-button" onClick={()=>saveFile(card.id+'.json',json,'application/json')}><FileJson/>下载草稿</button>
       </div>
     </details>}
     {feedback.feedback}

@@ -120,7 +120,7 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
     <div className="result-info" role="status">
       <span>“{query}”{(combined.length > 0 || state!=='loading') && ' · '+searchLabel(combined.length)}</span>
       {state === 'loading' && !combined.length && <span><LoaderCircle className="spin" size={15} />查找论文中</span>}
-      {state === 'partial' && !combined.length && <span>部分索引暂无响应，仍可交给 Agent 查找。</span>}
+      {state === 'partial' && !combined.length && <span>部分文献索引暂时没响应。</span>}
     </div>
     <div className="results">
       {combined.slice(0, visible).map(p => <article className="paper-row" key={p.issue?.id || p.url}>
@@ -139,8 +139,7 @@ function SearchResults({ query, open, reset }: { query: string; open: (panel: Pa
       {combined.length > visible && <button className="button more" onClick={() => setVisible(n => n + 10)}>显示更多结果 <ChevronDown size={16} /></button>}
     </div>
     {!combined.length && state!=='loading' && <div className="manual-row">
-      <span>可以用这个题目继续查。</span>
-      <button className="text-button" onClick={()=>feedback.copy(buildPrompt('仅有检索词，请先查找论文并核实版本。检索词为 '+JSON.stringify(query)), '已复制查找与复核指令')}><Copy size={16}/>交给 Agent 查找</button>
+      <button className="text-button" onClick={()=>feedback.copy(buildPrompt('仅有检索词，请先查找论文并核实版本。检索词为 '+JSON.stringify(query)), '已复制查找与复核指令，粘贴给 Agent 即可')}><Copy size={16}/>复制指令，让 Agent 继续查</button>
     </div>}
     {local.some(p => p.origin === 'Paper Broadside') && <button className="credit-link" onClick={() => open({ page: 'sources' })}>
       线索来自 Paper Broadside contributors · CC BY 4.0 · 数据截至 {index.date}

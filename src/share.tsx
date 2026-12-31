@@ -4,17 +4,25 @@ import {poster, shareImage} from './poster'
 import {cardAddress, cardText, saveFile, type Card} from './reviews'
 import {styles, type Feedback} from './ui'
 
-export function Share({card,feedback}:{card:Card;feedback:Feedback}) {
+type ShareProps = {card:Card;feedback:Feedback}
+
+export function Share({card,feedback}:ShareProps) {
+  const [preview,setPreview]=useState(false)
+  return <div className="share">
+    <div className="actions">
+      <button className="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}><Share2 size={16}/>{preview?'收起分享':'分享卡片'}</button>
+      {card.kind!=='本机草稿'&&<button className="text-button" onClick={()=>feedback.copy(cardAddress(card),'已复制线上复核卡链接')}><Link2/>复制链接</button>}
+    </div>
+    {preview && <SharePreview card={card} feedback={feedback}/>}
+  </div>
+}
+
+function SharePreview({card,feedback}:ShareProps) {
   const [image,setImage]=useState<{url:string;file:File}>()
   const [failed,fail]=useState(false)
-  const [preview,setPreview]=useState(false)
   const [busy,setBusy]=useState(false)
-  const draft=card.kind==='本机草稿'
   useEffect(()=>{
     let active=true, url=''
-    setImage(undefined)
-    setPreview(false)
-    fail(false)
     shareImage(card,styles[card.verdict].color).then(blob=>{
       if(!active) return
       url=URL.createObjectURL(blob)
@@ -46,27 +54,21 @@ export function Share({card,feedback}:{card:Card;feedback:Feedback}) {
       await navigator.share({files:[image.file],title:card.headline})
     } catch(e) {
       if (e instanceof Error && e.name==='AbortError') return
-      feedback.toast('可直接保存图片或复制链接')
+      feedback.toast('可以下载分享图再发送')
     }
   }
-  return <div className="share">
-    <div className="actions">
-      <button className="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}><Share2 size={16}/>{preview?'收起分享':'分享卡片'}</button>
-      {!draft&&<button className="text-button" onClick={()=>feedback.copy(cardAddress(card),'已复制线上复核卡链接')}><Link2/>复制链接</button>}
-    </div>
-    {preview && <div className="share-preview">
-      {image ? <>
-        <div className="actions">
-          {navigator.canShare?.({files:[image.file]}) && <button className="button primary" onClick={share}><Send size={16}/>发送</button>}
-          <button className="button" onClick={copy}><Copy size={16}/>复制图片</button>
-          <button className="button" onClick={save}><Download size={16}/>下载分享图</button>
-        </div>
-        <img src={image.url} alt={'分享图 · '+card.paper}/>
-      </> : <p role="status" className="hint">{failed?'分享图生成失败，可以下载长图或复制文字。':'正在生成分享图…'}</p>}
+  return <div className="share-preview">
+    {image ? <>
       <div className="actions">
-        <button className="text-button" disabled={busy} onClick={longImage}><Download/>下载完整长图</button>
-        <button className="text-button" onClick={()=>feedback.copy(cardText(card),'复核卡文字已复制')}><Copy/>复制文字</button>
+        {navigator.canShare?.({files:[image.file]}) && <button className="button primary" onClick={share}><Send size={16}/>发送</button>}
+        <button className="button" onClick={copy}><Copy size={16}/>复制图片</button>
+        <button className="button" onClick={save}><Download size={16}/>下载分享图</button>
       </div>
-    </div>}
+      <img src={image.url} alt={'分享图 · '+card.paper}/>
+    </> : <p role="status" className="hint">{failed?'分享图生成失败，可以下载长图或复制文字。':'正在生成分享图…'}</p>}
+    <div className="actions">
+      <button className="text-button" disabled={busy} onClick={longImage}><Download/>下载完整长图</button>
+      <button className="text-button" onClick={()=>feedback.copy(cardText(card),'复核卡文字已复制')}><Copy/>复制文字</button>
+    </div>
   </div>
 }
