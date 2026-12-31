@@ -4,7 +4,7 @@ import { headline, index, saveFile, topics, repoUrl, type Card } from './reviews
 import { forIssue, roundFor, type RecordEntry } from './cases'
 import { accountRows, counted, publicIdentity, statements, tally, type Statement } from './statements'
 import { Out, useFeedback } from './ui'
-import { windowDays, type highlights } from './participation'
+import type { highlights } from './participation'
 import { intakePrompt, platforms } from './intake'
 import checkWebshop from '../scripts/check-webshop.mjs?raw'
 import checkAudit from '../scripts/check-webshop-audit.py?raw'
@@ -35,7 +35,7 @@ export function Headline({items,show,suspended}: {items:ReturnType<typeof highli
   const [at,go]=useState(0)
   const [paused,pause]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [hover,inside]=useState(false)
-  const {card,recent,count}=items[at]
+  const {card,recent}=items[at]
   const offset=Math.max(0,Math.min(items.length-3,Math.floor(at/3)*3))
   useEffect(()=>{
     if (suspended || paused || hover) return
@@ -64,7 +64,7 @@ export function Headline({items,show,suspended}: {items:ReturnType<typeof highli
         <span className="pin-paper">{card.paper}</span>
         <small>{card.summary}</small>
       </span>
-      <span className="pin-link">近 {windowDays} 天 {recent} 人 · 累计复核 {count} 人 <ArrowRight size={16}/></span>
+      <span className="pin-link">查看复核卡 <ArrowRight size={16}/></span>
     </button>
   </section>
 }
