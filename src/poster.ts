@@ -108,6 +108,20 @@ export async function poster(card: Card, accent: string) {
   saveFile('paper-fleet-' + card.id + '.png', blob, 'image/png')
 }
 
+async function cardCode(url:string) {
+  try {
+    const {default:qr}=await import('qrcode-generator')
+    const graphic=qr(0,'M')
+    graphic.addData(encodeURI(url))
+    graphic.make()
+    return graphic
+  } catch (error) {
+    // An old open tab can lose its lazy chunk after a new deployment.
+    if (import.meta.env.DEV) console.warn('Using a plain link on the share image',error)
+    return null
+  }
+}
+
 export async function shareImage(card:Card,accent:string) {
   const local = card.kind==='本机草稿'
   const canvas=document.createElement('canvas')
@@ -115,11 +129,8 @@ export async function shareImage(card:Card,accent:string) {
   const ctx=canvas.getContext('2d')!
   const scene=new Image()
   scene.src='./art/shore.svg'
-  const [qr]=await Promise.all([import('qrcode-generator'),scene.decode().catch(()=>null)])
-  const graphic=qr.default(0,'M')
   const url=local ? card.paperUrl : cardAddress(card)
-  graphic.addData(encodeURI(url))
-  graphic.make()
+  const [graphic]=await Promise.all([cardCode(url),scene.decode().catch(()=>null)])
   const text:{x:number;y:number;font:string;value:string;color:string}[]=[]
   let y=310
   function part(value:string,size:number,weight:number,color:string,gap:number,max=Infinity,width=928) {
@@ -140,8 +151,13 @@ export async function shareImage(card:Card,accent:string) {
   part(card.evidence,32,400,'#36506e',25,7)
   const divider=y
   y+=28
-  part(local?'本机草稿  ·  扫码读原文':'扫码查看原文、复核依据与后续进展',28,650,'#1c4f85',10,2,690)
-  part('来源  ·  '+card.sources[0].label,25,400,'#496382',12,3,690)
+  if (graphic) {
+    part(local?'本机草稿  ·  扫码读原文':'扫码查看原文、复核依据与后续进展',28,650,'#1c4f85',10,2,690)
+  } else {
+    part(local?'本机草稿  ·  论文原文':'复核卡与后续进展',28,650,'#1c4f85',6)
+    part(url,26,500,'#184f86',12)
+  }
+  part('来源  ·  '+card.sources[0].label,25,400,'#496382',12,3,graphic?690:928)
   part(card.date+'   /   Paper Fleet',24,450,'#536c87',18)
   canvas.height=Math.max(y+40,divider+265)
   ctx.fillStyle='#e6f3ff'
@@ -165,11 +181,13 @@ export async function shareImage(card:Card,accent:string) {
   for (const t of text) {
     ctx.font=t.font;ctx.fillStyle=t.color;ctx.fillText(t.value,t.x,t.y)
   }
-  ctx.fillStyle='#112d4c'
-  const n=graphic.getModuleCount()
-  const unit=Math.max(1,Math.floor(188/n))
-  for(let i=0;i<n;i++) for(let j=0;j<n;j++) {
-    if (graphic.isDark(i,j)) ctx.fillRect(1000-(n-j)*unit,divider+29+i*unit,unit,unit)
+  if (graphic) {
+    ctx.fillStyle='#112d4c'
+    const n=graphic.getModuleCount()
+    const unit=Math.max(1,Math.floor(188/n))
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++) {
+      if (graphic.isDark(i,j)) ctx.fillRect(1000-(n-j)*unit,divider+29+i*unit,unit,unit)
+    }
   }
   return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('图片生成失败')),'image/png'))
 }
